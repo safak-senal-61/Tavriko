@@ -2594,6 +2594,30 @@ export class PrismaService {
     if (!record) return null;
     return this.toProfile(record);
   }
+  /** Atomically spend coins for the account identified by the verified session token. */
+  public async spendCoins(userId: string, amount: number): Promise<UserProfile> {
+    if (!Number.isSafeInteger(amount) || amount <= 0 || amount > 1_000_000) {
+      throw new Error('Geçersiz altın harcama miktarı.');
+    }
+    try {
+      const saved = await this.rawClient.user.update({
+        where: { id: userId, coins: { gte: amount } },
+        data: { coins: { decrement: amount } },
+        include: { inventoryItems: true },
+      });
+      const record = this.prismaUserToRecord(saved);
+      this.users.set(record.id, record);
+      if (record.username) this.users.set(record.username, record);
+      if (record.email) this.users.set(record.email.toLowerCase(), record);
+      return this.toProfile(record);
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+        const existing = await this.rawClient.user.findUnique({ where: { id: userId }, select: { id: true } }).catch(() => null);
+        throw new Error(existing ? 'Yetersiz altın.' : 'Kullanıcı bulunamadı.');
+      }
+      throw error;
+    }
+  }
 
   /** Etkinlik ilerlemesini veritabanına yazar (sunucusuz ortamda bellek kaybolduğu için şart). */
   private async persistEventStart(record: UserRecord, eventId: string): Promise<void> {

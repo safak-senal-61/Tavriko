@@ -126,6 +126,7 @@ router.post('/login', async (req: Request, res: Response): Promise<void> => {
 // Only the Tavriko Supabase project can issue an accepted session. Raw Google
 // access/ID tokens are not credentials for this endpoint.
 const googleLoginLimit = rateLimit({ ...rateLimitOptions, windowMs: 60_000, limit: 30 });
+const spendCoinsLimit = rateLimit({ ...rateLimitOptions, windowMs: 60_000, limit: 30 });
 
 router.get('/google/callback', (req: Request, res: Response): void => {
   res.set({ 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
@@ -520,7 +521,25 @@ router.post('/sync-wallet', requireUserAuth, async (req: Request, res: Response)
     res.status(400).json({ error: err.message });
   }
 });
-
+router.post('/spend-coins', spendCoinsLimit, requireUserAuth, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const userId = req.authUserId;
+    if (!userId) {
+      res.status(401).json({ error: 'Kullanıcı oturumu doğrulanamadı.' });
+      return;
+    }
+    const amount = Number(req.body?.amount);
+    if (!Number.isSafeInteger(amount) || amount <= 0 || amount > 1_000_000) {
+      res.status(400).json({ error: 'Geçersiz altın harcama miktarı.' });
+      return;
+    }
+    const user = await db.spendCoins(userId, amount);
+    res.json({ success: true, user });
+  } catch (err: any) {
+    const message = err instanceof Error ? err.message : 'Altın harcanamadı.';
+    res.status(message === 'Yetersiz altın.' ? 409 : 400).json({ error: message });
+  }
+});
 router.get('/me', sessionProfileLimit, async (req: Request, res: Response): Promise<void> => {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
