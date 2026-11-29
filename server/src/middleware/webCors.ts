@@ -1,5 +1,6 @@
 const baseOrigins = new Set([
   'https://tavriko-app.vercel.app',
+  'https://quizakademi-bdnqkget.manus.game',
   'http://localhost:8080',
   'http://localhost:8081',
   'http://localhost:19006',
