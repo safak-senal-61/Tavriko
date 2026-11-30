@@ -1,5 +1,5 @@
 import { Linking, Platform } from 'react-native';
-import { CLOUD_API_URL } from '../config';
+import { CLOUD_API_URL, CLOUD_BASE_URL } from '../config';
 import { useGameStore } from '../store/gameStore';
 
 /**
@@ -10,9 +10,13 @@ import { useGameStore } from '../store/gameStore';
  * devir kodu alınır ve URL'in hash bölümünde Akademi'ye taşınır. Hash sunucuya
  * gönderilmez ve Akademi kodu okur okumaz adresten temizler.
  */
-export const QUIZ_ACADEMY_URL = (
-  process.env.EXPO_PUBLIC_QUIZ_ACADEMY_URL?.trim() || 'https://quizakademi-bdnqkget.manus.game'
-).replace(/\/+$/, '');
+const configuredAcademyUrl = process.env.EXPO_PUBLIC_QUIZ_ACADEMY_URL?.trim();
+const sameOriginAcademyUrl = Platform.OS === 'web' && typeof window !== 'undefined'
+  ? `${window.location.origin}/akademi`
+  : `${CLOUD_BASE_URL}/akademi`;
+
+// Varsayılan: Akademi Tavriko'nun kendi alanında /akademi yolunda yayınlanır.
+export const QUIZ_ACADEMY_URL = (configuredAcademyUrl || sameOriginAcademyUrl).replace(/\/+$/, '');
 
 export const buildQuizAcademyUrl = (code: string): string =>
   `${QUIZ_ACADEMY_URL}/#tavriko=${encodeURIComponent(code)}`;

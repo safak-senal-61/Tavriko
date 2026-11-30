@@ -655,6 +655,21 @@ export function createApp() {
       sendIndexHtml(res);
     });
 
+    // 4b. Quiz Akademisi (/akademi)
+    // Ayrı bir Vite build'i olarak aynı origin'de servis edilir; böylece
+    // oyuncunun Tavriko oturumu ve cüzdanı ek bir giriş adımı gerektirmeden
+    // Akademi'de görünür. Build: client/public/academy (bkz. scripts/build-academy.mjs)
+    const academyDir = path.join(clientDistDir, 'academy');
+    if (fs.existsSync(path.join(academyDir, 'index.html'))) {
+      app.use('/akademi/assets', express.static(path.join(academyDir, 'assets'), { maxAge: '1y', immutable: true }));
+      app.use('/akademi', express.static(academyDir, { index: 'index.html', maxAge: '1h' }));
+      app.get('/akademi/*', (req, res, next) => {
+        if (req.path.includes('.')) return next();
+        res.setHeader('Cache-Control', 'no-cache');
+        res.sendFile(path.join(academyDir, 'index.html'));
+      });
+    }
+
     // Short URLs redirect to /app
     app.get(['/play', '/game'], (req, res) => {
       res.redirect('/app');
