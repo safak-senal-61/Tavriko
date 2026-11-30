@@ -443,6 +443,31 @@ export const RootNavigator: React.FC = () => {
     }
   }, [setUser, syncWithFreshUser]);
 
+  // Quiz Akademi ayrı sekmede Tavriko altını harcar. Oyuna dönüldüğünde
+  // cüzdan sunucudan tazelenir, böylece iki taraftaki bakiye aynı kalır.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const refreshWallet = () => {
+      const current = useGameStore.getState();
+      if (!current.user || !current.token || current.token === 'mock_token') return;
+      void fetch(`${API_BASE}/auth/sync-wallet`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${current.token}`, 'Content-Type': 'application/json' },
+        body: '{}',
+      })
+        .then(res => (res.ok ? res.json() : null))
+        .then((data: { user?: UserProfile } | null) => { if (data?.user) syncWithFreshUser(data.user); })
+        .catch(() => {});
+    };
+    const onVisible = () => { if (!document.hidden) refreshWallet(); };
+    window.addEventListener('focus', refreshWallet);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('focus', refreshWallet);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [syncWithFreshUser]);
+
   forceLogoutRef.current = (notice: string) => {
     clearAllAccountStorage();
     setUser(null, null);

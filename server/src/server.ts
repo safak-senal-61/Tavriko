@@ -661,12 +661,21 @@ export function createApp() {
     // Akademi'de görünür. Build: client/public/academy (bkz. scripts/build-academy.mjs)
     const academyDir = path.join(clientDistDir, 'academy');
     if (fs.existsSync(path.join(academyDir, 'index.html'))) {
+      // Doğrudan bağlantıyla giriş yok: erişim çerezi yoksa kilit sayfası döner.
+      const hasAcademyAccess = (req: express.Request): boolean =>
+        /(?:^|;\s*)tavriko_academy_access=1(?:;|$)/.test(req.headers.cookie || '');
+      app.use('/akademi', (req, res, next) => {
+        if (req.path !== '/' && req.path !== '/index.html') return next();
+        // Önbelleğe alınmış kabuk, çerezi olmayan ziyaretçiye oyunu göstermesin.
+        res.setHeader('Cache-Control', 'no-store');
+        return res.sendFile(path.join(academyDir, hasAcademyAccess(req) ? 'index.html' : 'lock.html'));
+      });
       app.use('/akademi/assets', express.static(path.join(academyDir, 'assets'), { maxAge: '1y', immutable: true }));
-      app.use('/akademi', express.static(academyDir, { index: 'index.html', maxAge: '1h' }));
+      app.use('/akademi', express.static(academyDir, { index: false, maxAge: '1h' }));
       app.get('/akademi/*', (req, res, next) => {
         if (req.path.includes('.')) return next();
         res.setHeader('Cache-Control', 'no-cache');
-        res.sendFile(path.join(academyDir, 'index.html'));
+        res.sendFile(hasAcademyAccess(req) ? path.join(academyDir, 'index.html') : path.join(academyDir, 'lock.html'));
       });
     }
 

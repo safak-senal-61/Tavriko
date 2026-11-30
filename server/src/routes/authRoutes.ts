@@ -548,6 +548,19 @@ router.post('/spend-coins', spendCoinsLimit, requireUserAuth, async (req: Reques
 // konmaz: yalnızca 3 dakika geçerli, tek amaçlı bir devir kodu üretilir ve
 // Akademi bu kodu kendi oturumuna çevirir.
 const ACADEMY_HANDOFF_SCOPE = 'quiz-academy-handoff';
+// /akademi yalnızca Tavriko içinden açılabilir: buton devir kodu üretirken
+// kısa ömürlü, oturum açılınca uzun ömürlü bir erişim çerezi bırakılır.
+const ACADEMY_ACCESS_COOKIE = 'tavriko_academy_access';
+
+function grantAcademyAccess(req: Request, res: Response, maxAgeMs: number): void {
+  res.cookie(ACADEMY_ACCESS_COOKIE, '1', {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: req.secure || req.get('x-forwarded-proto') === 'https',
+    path: '/akademi',
+    maxAge: maxAgeMs,
+  });
+}
 
 router.post('/academy-handoff', requireUserAuth, async (req: Request, res: Response): Promise<void> => {
   res.set('Cache-Control', 'no-store');
@@ -563,6 +576,9 @@ router.post('/academy-handoff', requireUserAuth, async (req: Request, res: Respo
   }
   try {
     const code = jwt.sign({ userId, scope: ACADEMY_HANDOFF_SCOPE }, secret, { expiresIn: '3m' });
+    // Akademi sayfası bu çerezle bir kez açılabilir; asıl oturum
+    // /academy-session çağrısında kurulur.
+    grantAcademyAccess(req, res, 10 * 60 * 1000);
     res.json({ success: true, code, expiresIn: 180 });
   } catch {
     logger.error('AUTH', 'Akademi devir kodu üretilemedi.');
@@ -602,6 +618,7 @@ router.post('/academy-session', academyHandoffLimit, async (req: Request, res: R
     // Devir kodu tek amaçlıdır; burada üretilen oturum normal bir Tavriko
     // oturumudur ve Akademi cüzdan uçlarını onunla kullanır.
     const token = jwt.sign({ userId: profile.id, username: profile.username }, secret, { expiresIn: '30d' });
+    grantAcademyAccess(req, res, 30 * 24 * 60 * 60 * 1000);
     res.json({ success: true, token, user: profile });
   } catch {
     logger.error('AUTH', 'Akademi oturumu açılamadı.');
