@@ -1,443 +1,378 @@
 <div align="center">
 
-# ⚡ TAVRİKO
+<img src="client/assets/splash-logo.png" alt="Tavriko" width="132" />
 
-### Yeni Nesil Gerçek Zamanlı Multiplayer Bilgi Yarışması
+# TAVRİKO
 
-Modern, rekabetçi, stüdyo kalitesinde ve yapay zekâ destekli çok oyunculu (multiplayer) mobil & web bilgi yarışması platformu.
+### Bilgiyi yarışa çeviren, gerçek zamanlı Türkçe quiz platformu
 
-**iOS, Android ve Mobil Web** üzerinde eş zamanlı çalışır.
+Tek dokunuşla rakibini bul, 22 jokerle taktik kur, ligde yüksel, sezonu bitir.
+**iOS · Android · Mobil Web** — aynı hesap, aynı ilerleme, aynı oyun.
 
-[![React Native + Expo](https://img.shields.io/badge/React_Native-Expo-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://expo.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Durable_Objects-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://workers.cloudflare.com)
-[![Supabase PostgreSQL](https://img.shields.io/badge/Supabase-PostgreSQL-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com)
-[![Vercel](https://img.shields.io/badge/Vercel-Serverless-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com)
+[![Web'de Oyna](https://img.shields.io/badge/▶_Hemen_Oyna-tavriko--app.vercel.app-6D28D9?style=for-the-badge&logoColor=white)](https://tavriko-app.vercel.app/)
+[![Telegram](https://img.shields.io/badge/Telegram-Bot-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://tavriko-app.vercel.app/api/telegram/webhook)
+[![Durum](https://img.shields.io/uptimerobot/status/m804699286-323356092af4c666101fc89a?style=for-the-badge&label=CANLI%20DURUM)](https://stats.uptimerobot.com/5TKKlcUCpU)
 
-[![Uptime](https://img.shields.io/uptimerobot/ratio/m804699286-323356092af4c666101fc89a?style=for-the-badge)](https://stats.uptimerobot.com/5TKKlcUCpU)
-[![Durum](https://img.shields.io/uptimerobot/status/m804699286-323356092af4c666101fc89a?style=for-the-badge)](https://stats.uptimerobot.com/5TKKlcUCpU)
-
-🎮 **[Canlı Web Sürümünü Oyna](https://tavriko-app.vercel.app/)** ·
-🤖 **[Telegram Botu](https://tavriko-app.vercel.app/api/telegram/webhook)** ·
-🟢 **[Canlılık Durumu](https://stats.uptimerobot.com/5TKKlcUCpU)** ·
-⚡ Realtime: `wss://tavriko-realtime.uncertainidentity8.workers.dev/ws`
+![React Native](https://img.shields.io/badge/React_Native-Expo_58-61DAFB?style=flat-square&logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Cloudflare](https://img.shields.io/badge/Cloudflare-Durable_Objects-F38020?style=flat-square&logo=cloudflare&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3FCF8E?style=flat-square&logo=supabase&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-6.x-2D3748?style=flat-square&logo=prisma&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-Serverless-000000?style=flat-square&logo=vercel&logoColor=white)
 
 </div>
 
+> **Durum:** Canlı. Web sürümü açık, Android paketi mağaza öncesi son doğrulamalarda, iOS derleme hattı hazır. Tek geliştiriciyle, gerçek kullanıcı geri bildirimiyle büyüyen bir proje.
+
 ---
 
-## 🌐 Erişilebilir Sayfalar
+## Bu proje ne, neden var?
 
-### Oyun
+Türkiye'de quiz oyunları ya çok basit ya da tamamen reklamla dolu. Tavriko bunun ortasındaki boşluğu doldurmak için çıktı: **hızlı eşleşen, adil puanlayan, kozmetikle kendini ifade etmeye izin veren ve mobilde akıcı çalışan** bir bilgi yarışması.
 
-| Sayfa | Adres | Açıklama |
+Yıllardır web ve mobil ürün geliştiriyorum; Tavriko'yu tek başıma, ürünün her katmanını kendim yazarak kurdum — sunucu, gerçek zamanlı oda motoru, istemci, ekonomi, moderasyon ve mağaza. Bu yüzden burada anlatılan her şeyin arkasında gerçekten çalışan kod var, sunum değil.
+
+Oyunun tasarım ilkesi tek cümlede: **şansı değil bilgiyi ve zamanlamayı ödüllendirmek.** Doğru cevap puanı sabit; farkı yaratan hız, seri ve joker kararları.
+
+---
+
+## Sponsorluk
+
+Tavriko şu an kendi kaynaklarıyla ayakta duran bir proje. Büyümesi için gereken şey büyük bir yatırım turu değil; **sunucu, mağaza hesapları, içerik ve test cihazı maliyetlerini karşılayacak öngörülebilir bir destek.**
+
+### Neye destek oluyorsunuz
+
+| Kalem | Neden gerekli |
+|---|---|
+| **Altyapı** | Cloudflare Durable Objects, Vercel, Supabase ve Redis benzeri katmanlar canlı trafikte ücretli. Yeni oyuncu = yeni gerçek zamanlı oda. |
+| **Mağaza hesapları** | Apple Developer (yıllık) ve Google Play Console. iOS'ta yayın olmadan pazarın yarısı kapalı. |
+| **İçerik ve soru havuzu** | 16 kategoride kaliteli, doğrulanmış Türkçe soru üretimi; editör kontrolü ve kaynak doğrulaması. |
+| **Görsel ve ses üretimi** | Kozmetik illüstrasyonları, animasyonlu isim efektleri, maç içi ses tasarımı. |
+| **Test cihazları** | Düşük segment Android telefonlarda akıcılık doğrulaması — oyunun en kritik performans hedefi. |
+
+### Ne karşılığında
+
+| Paket | Katkı | Karşılığı |
 |---|---|---|
-| 🎮 **Web Oyun** | [tavriko-app.vercel.app](https://tavriko-app.vercel.app/) | Tarayıcıdan direkt oynanabilir sürüm |
-| 📱 **Oyun (/app)** | [tavriko-app.vercel.app/app](https://tavriko-app.vercel.app/app) | Aynı oyun, kalıcı bağlantı |
-| ⚡ **Kısa Yol** | [/play](https://tavriko-app.vercel.app/play) · [/game](https://tavriko-app.vercel.app/game) | Oyuna yönlendiren kısa adresler |
-| 🤝 **Odaya Hızlı Katılım** | `?joinRoom=KOD` | `https://tavriko-app.vercel.app/?joinRoom=KOD` ile tek tıkla özel odaya giriş |
+| **Destekçi** | Aylık küçük destek | README ve oyun içi *Teşekkürler* ekranında adınız |
+| **Ortak** | Orta ölçekli destek | Yukarıdakiler + oyun içi sponsor alanı (lobi/maç sonu ekranı) |
+| **Kurucu Ortak** | Sürdürülebilir destek | Yukarıdakiler + özel kozmetik serisi, yol haritasında söz hakkı, doğrudan iletişim hattı |
 
-### Yasal Metinler ve KVKK
+Sponsorluk dışında **marka iş birlikleri** de mümkün: kurumsal quiz geceleri, marka soru kategorileri, etkinlik turnuvaları (8/16/32 kişilik eleme bracketleri yol haritasında hazır).
 
-| Sayfa | Adres |
-|---|---|
-| 📚 Tüm Yasal Metinler | [tavriko-app.vercel.app/legal](https://tavriko-app.vercel.app/legal) |
-| 🔔 KVKK Aydınlatma Metni | [/aydinlatma-metni](https://tavriko-app.vercel.app/aydinlatma-metni) |
-| 🔒 Gizlilik Politikası | [/gizlilik-politikasi](https://tavriko-app.vercel.app/gizlilik-politikasi) |
-| 📜 Kullanım Koşulları | [/kullanim-kosullari](https://tavriko-app.vercel.app/kullanim-kosullari) |
-| 💳 Satış Sözleşmesi | [/satis-sozlesmesi](https://tavriko-app.vercel.app/satis-sozlesmesi) |
-| 🍪 Çerez Politikası | [/cerez-politikasi](https://tavriko-app.vercel.app/cerez-politikasi) |
-| 🛡️ Topluluk Kuralları | [/topluluk-kurallari](https://tavriko-app.vercel.app/topluluk-kurallari) |
-| 🗑️ **Hesabımı Sil** | [/remove-account](https://tavriko-app.vercel.app/remove-account) |
+### İletişim
 
-> `/remove-account` sayfasından e-posta + doğrulama kodu ile tüm verilerinizi (profil, cüzdan, kozmetikler, maç geçmişi, arkadaş listesi) kalıcı olarak silebilirsiniz — KVKK uyumlu.
+Fikir sormak, teklif vermek veya sadece projeyi konuşmak için: GitHub üzerinden **issue** açın ya da profilden doğrudan yazın — [@safak-senal-61](https://github.com/safak-senal-61). Her mesaja dönüyorum.
 
-### Yönetim ve API
-
-| Sayfa | Adres |
-|---|---|
-| 🔐 Yönetim Portalı | [tavriko-app.vercel.app/admin/login](https://tavriko-app.vercel.app/admin/login) |
-| 📡 Yasal Metinler API (JSON) | [tavriko-app.vercel.app/api/legal](https://tavriko-app.vercel.app/api/legal) |
+> Şeffaflık notu: Bu README'de abartılı kullanıcı sayısı, uydurma metrik veya "yakında" diye pazarlanan çalışmayan özellik yok. Canlı olan canlı yazılı, planlanan planlanan olarak duruyor.
 
 ---
 
-## 🌟 Öne Çıkan Sistemler ve Özellikler
+## Öne çıkanlar
 
-### 1. ⚔️ Gerçek Zamanlı Multiplayer ve Eşleşme
-- **Cloudflare Durable Objects ve Native WebSockets**: Düşük gecikmeli, küresel dağıtık gerçek zamanlı oda ve eşleşme motoru (`GAME_ROOMS` ve `MATCHMAKER` Durable Objects).
-- **Hızlı Eşleşme (1v1 Quick Match)**: Tek dokunuşla radar animasyonlu 2 oyunculu eşleşme.
-- **Yapay Zekâ Bot Rakip Desteği**: Gerçek oyuncu bulunamadığında otomatik devreye giren, insansı gecikmeyle cevap veren bilgisayar rakip.
-- **Arkadaşlarla Özel Oda (Custom Room)**: 6 haneli oda koduyla anında özel lobi, doğrudan katılım bağlantısı paylaşımı.
-- **Kesintisiz Bağlantı Deneyimi**: İnternet kesildiğinde şık bir animasyon belirir, oyuna kısa bir koruma süresi tanınır; süre dolarsa oyuncu nazikçe maça alınır — akış bozulmadan geri dönüş sağlanır.
-
-### 2. 🏆 Pro Lig ve Sezon 1: Bilgi Çağı
-- **7 Aşamalı Lig Sistemi**: Bronz, Gümüş, Altın, Platin, Elmas, Şampiyon ve Efsane.
-- **Yükselme ve Düşme Potası**: Haftalık puanlama, ilk 3 için podyum (`🥇 🥈 🥉`) ve sezon sonu ödülleri.
-- **50 Kademeli Savaş Bileti (Season Pass)**: Ücretsiz ve Premium kulvarlar, Sezon XP ile açılan mitolojik kozmetikler, altın, elmas ve sandıklar. Sezon kozmetikleri 30 gün süreyle kuşanılır.
-
-### 3. 💎 WePlay Tarzı Süreli Kozmetikler ve Temalar
-- **Çalışan Rozetler**: Mağazadan alınan rozetler profil kartında gerçek görselleriyle görünür; süre sayaçlarıyla birlikte kuşanılır.
-- **İsim Efektleri**: Parıltı, ateş gradyanı, zümrüt, şeker, void, plazma dahil 8+ animasyonlu isim efekti.
-- **Güçlendirici İksirler**: 2x/3x XP ve 2x Altın iksirleri — kullanınca süresi başlar, maç ödüllerine uygulanır, üst üste kullanım süreyi uzatır.
-- **PRO/VIP Arka Planlar**: Kuşanılan arka plan yalnızca duvar değil — tüm arayüzün vurgu renkleri (butonlar, parlamalar, çubuklar) arka plan temasına bürünür; süre bitince otomatik eski haline döner.
-- **Esnek Süre Seçimi**: Kozmetikler 1 saat, 1 gün, 3 gün, 1 hafta veya 1 aylık alınabilir; fiyat süreye göre ölçeklenir.
-- **Envanterden Kuşanma**: Kuşanınca süre başlar, altındaki bar dolunca kozmetik otomatik düşer.
-
-### 4. 📅 Canlı Etkinlikler ve Görev Takibi
-- **3 Dinamik Görev Kategorisi**: Günlük Görevler, Haftalık Hedefler ve Özel Turnuvalar.
-- **Gerçek Zamanlı İlerleme**: Görevler "BAŞLA" dendikten sonra aktifleşir; yalnızca oturumdaki ilerleme kaydedilir.
-- **Tek Tıkla Ödül Toplama**: `TOPLA` butonuyla ses ve haptik eşliğinde anında ödül.
-
-### 5. 🛒 Tavriko Mağazası, Envanter ve Sandıklar
-- **11 Ürün Kategorisi**: Öne Çıkanlar, Elmas Paketleri, Altın Keseleri, Sandıklar, Anahtarlar, Avatarlar, Çerçeveler, Rozetler, İsim Efektleri, Güçlendiriciler ve Arka Planlar.
-- **Sandık Açma Sistemi**: Anahtarlarla açılan sandıklar, parıltı animasyonları ve rastgele kozmetik düşürme.
-- **Her Ürünün Gerçek Görseli**: Envanter ve sezon ödüllerinde her ürün türü kendi görselini kullanır (animasyonlu çerçeveler, isim efektleri, arka plan önizlemeleri).
-
-### 6. 👥 Arkadaşlık ve Profil Sistemi (KVKK Uyumlu)
-- **Arkadaş Kodu ve Davet**: `TV-XXXXX` koduyla arkadaş ekleme, düello istekleri, canlı çevrimiçi durumu.
-- **Tam Ekran Arkadaş Profili**: Arkadaşının profili kendi profil sayfan gibi görünür; ancak Ayar ve Hesap bölümleri, düzenleme butonları KVKK gereği gizlidir.
-- **Arkadaşın Teması**: Görüntülediğin kişinin kuşandığı arka plan ve tema renkleri profilinde aynen yansır.
-- **Rozet ve Kozmetik Önizleme**: Rozete basınca isim, açıklama ve kalan süre pencerede açılır.
-- **Kalıcı Hesap Silme**: `/remove-account` sayfasından veya ayarlardan tüm veriler veritabanından kalıcı olarak silinir.
-
-### 7. 🤖 SSB EVREN GLM-5.3 ve Gemini Yapay Zekâ Soru Motoru
-- T.C. SSB EVREN platformu **GLM-5.3** ve **Google Gemini** LLM modelleriyle 16 kategoride dinamik soru üretimi.
-- Otomatik içerik karmaşıklığı analizi, 4 seçenekli şık dengelemesi, açıklama ve doğrulama kaynağı kontrolü.
-
-### 8. 📱 Telegram Yönetim ve Topluluk Botu
-- **Vercel Serverless Uyumlu Webhook**: `POST /api/telegram/webhook`.
-- **Hedef Soru Havuzları**: `[✅ Normal Kategoriye Al]`, `[📅 Günlük Meydan Okuma]`, `[⚔️ Özel Oda / Arkadaş]`.
-- **Topluluk Komutları**: `/profil`, `/lig`, `/siralama`, `/oda_kur`, `/gunun_sorusu`, `/quiz`, `/soru_uret`, `/ara_soru` ve daha fazlası.
+| | |
+|---|---|
+| **⚔️ Gerçek zamanlı düello**<br>Cloudflare Durable Objects üzerinde oda başına tek otorite. 1v1 hızlı eşleşme, 6 haneli kodla özel oda, arkadaş daveti, insansı gecikmeyle cevap veren bot rakip. | **🃏 22 joker, gerçek taktik**<br>Tek Eleme'den Zaman Dondurma'ya 22 joker; her biri yalnızca uygun modda aktif. Stok, satın alma ve kullanım sunucuda doğrulanır. |
+| **🏆 7 kademeli Pro Lig**<br>Bronz → Efsane. Haftalık puan, yükselme/düşme potası, sezon sonu ödülleri. | **🎟️ 50 kademeli Sezon Bileti**<br>Ücretsiz ve Premium kulvar, Sezon 1: Bilgi Çağı. Kozmetik, elmas, altın ve joker ödülleri. |
+| **💎 Süreli kozmetikler**<br>Rozet, çerçeve, animasyonlu isim efekti, güçlendirici ve tema arka planı. Süre bitince otomatik düşer. | **🤖 AI soru motoru**<br>SSB EVREN GLM-5.3 ve Gemini ile 16 kategoride dinamik soru üretimi, şık dengelemesi ve kaynak doğrulaması. |
 
 ---
 
-## 🗺️ Yol Haritası (Roadmap)
-
-### ✅ Tamamlananlar
-
-<details open>
-<summary><b>🚀 Çekirdek Sistem</b></summary>
-
-- [x] Gerçek zamanlı multiplayer altyapısı (Cloudflare Durable Objects + WebSockets)
-- [x] 1v1 hızlı eşleşme + radar animasyonu
-- [x] Yapay zekâ bot rakip desteği (insansı gecikme)
-- [x] Özel odalar (6 haneli kod + hızlı katılım bağlantısı)
-- [x] 7 aşamalı Pro Lig sistemi (Bronz → Efsane)
-- [x] 50 kademeli Sezon Bileti (ücretsiz + premium kulvar)
-- [x] Canlı etkinlikler: günlük görevler, haftalık hedefler, turnuvalar
-- [x] 16 kategori + karma mod, AI soru üretim motoru
-- [x] Telegram yönetim ve topluluk botu
-- [x] Günlük meydan okuma sistemi
-- [x] Skor matematiği: hız bonusu, seri çarpanı, eşitlik çözümü
-
-</details>
-
-<details open>
-<summary><b>💎 Ekonomi ve Kozmetikler</b></summary>
-
-- [x] 11 kategorili mağaza (elmas, altın, sandık, anahtar, avatar, çerçeve, rozet, isim efekti, iksir, arka plan)
-- [x] Sandık açma ve rastgele kozmetik düşürme sistemi
-- [x] WePlay tarzı süreli kozmetikler (rozetler, isim efektleri, iksirler)
-- [x] Çalışan rozetler: gerçek görseller + profil kartında süre sayacı
-- [x] 8+ animasyonlu isim efekti (parıltı, ateş, zümrüt, şeker, void, plaza…)
-- [x] Güçlendirici iksirler: 2x/3x XP, 2x Altın (1 saat / 24 saat)
-- [x] PRO/VIP arka planlar: tüm arayüzün vurgu renklerini değiştirir
-- [x] Esnek süre seçimi: 1 saat / 1 gün / 3 gün / 1 hafta / 1 ay
-- [x] Envanterden kuşanma + süre barı + otomatik düşme
-- [x] Her ürün türü için gerçek önizleme görselleri (envanter + sezon)
-
-</details>
-
-<details open>
-<summary><b>🛡️ Güvenlik, KVKK ve Deneyim</b></summary>
-
-- [x] Kayıt sırasında zorunlu yasal metin onayı (sunucu tarafında doğrulanır)
-- [x] Tüm yasal metinler için herkese açık web sayfaları (`/legal`, `/aydinlatma-metni`…)
-- [x] `/remove-account` web sayfası: e-posta + doğrulama kodu ile tüm verilerin kalıcı silinmesi
-- [x] Veritabanı öncelikli hesap silme (maç geçmişi, arkadaş listeleri, kodlar dahil)
-- [x] Salt-okunur arkadaş profili görünümü (ayarlar/hesap bölümleri gizli)
-- [x] Arkadaşın kuşandığı arka plan ve temanın profilinde yansıması
-- [x] İnternet kesintisinde şık animasyon + koruma süresi + nazik çıkış
-- [x] Cüzdan sahteciliğine karşı sunucu-otoriter ekonomi modeli
-- [x] Kullanıcı sayımını (enumeration) engelleyen güvenli kimlik doğrulama
-
-</details>
-
-### 🚀 Eklenebilecek Yeni Özellikler
+## Özellikler
 
 <details open>
 <summary><b>🎮 Oynanış</b></summary>
 
-- [ ] **2v2 ve Takım Modları (3v3)**: Arkadaşınla aynı takımda lig maçları
-- [ ] **Turnuva Modu**: Eleme usulü (bracket) 8/16/32 kişilik turnuvalar, ödül havuzları
-- [ ] **İzleyici (Spectator) Modu**: Canlı maçları izleme + yorum satırı
-- [ ] **Maç Tekrarları (Replay)**: Podyum sonrası maçın özet kaydı
-- [ ] **Günlük Çark (Spin Wheel)**: Ücretsiz günlük ödül çarkı
-- [ ] **Mini Oyunlar**: Kelime avı, hızlı yazma düellosu, hafıza eşleştirme
-- [ ] **Dinamik Zorluk (Adaptif AI)**: Yapay zekânın oyuncu seviyesine göre soru seçmesi
-- [ ] **Sorulan Zaman Modu**: 60 saniyede kaç doğru? Blitz modu
-- [ ] **Topluluk Soru Havuzu**: Oyuncuların soru önermesi + moderasyon akışı
-- [ ] **Revans (Rövanş) Sistemi**: Kaybedilen maçtan sonra tek tıkla rövanş
-- [ ] **Dostluk Maçı Kazanımları**: Arkadaş maçlarında küçük ödüller
-- [ ] **Bilgi Maratonu (Endless)**: Seri bozulana kadar süren tek kişilik mod
+- **Modlar:** Hızlı eşleşme (1v1), arkadaşla özel oda, botlu düello, tek kişilik antrenman, 16 kategorili keşif ve günlük meydan okuma.
+- **Skor matematiği:** Taban 1000 puan + kalan süreye bağlı 500 hız puanı + seri bonusu. Eşitlikte toplam cevap süresi (ms) belirleyici.
+- **Zorluk seçimi:** Kolay / Orta / Zor / Uzman; antrenmanda XP çarpanı x1 → x2.
+- **22 joker:** Eleme, ipucu, taktik ve rakip etkileşimi gruplarında. Canlı maçta gizli etki, antrenmanda serbest kullanım.
+- **Bağlantı kopması:** Şık bir yeniden bağlanma ekranı, kısa koruma süresi, süre dolarsa nazik çıkış — maç akışı bozulmaz.
+- **Maç sonu:** Podyum, ödül özeti, kategori bazlı doğruluk, revanş akışı.
+
+</details>
+
+<details open>
+<summary><b>💎 Ekonomi, mağaza ve kozmetikler</b></summary>
+
+- **İki para birimi:** Altın (oynanarak kazanılır) ve Elmas (nadir/premium).
+- **11 ürün kategorisi:** Öne çıkanlar, elmas, altın, sandık, anahtar, avatar, çerçeve, rozet, isim efekti, güçlendirici, arka plan.
+- **Sunucu-otoriter cüzdan:** Bakiye yalnızca sunucuda değişir; idempotent harcama, yarış koşulu koruması, `Server-Timing` ile ölçülen işlem süresi.
+- **Sandık ve anahtar sistemi:** Rastgele kozmetik düşürme, parıltı animasyonu, nadirlik seviyeleri.
+- **Süreli kozmetikler:** 1 saat / 1 gün / 3 gün / 1 hafta / 1 ay; fiyat süreye göre ölçeklenir, envanterde geri sayım çubuğu.
+- **Tema arka planları:** Kuşanılan arka plan tüm arayüzün vurgu renklerini değiştirir; süre bitince eski temaya döner.
+- **Ödüllü reklam (AdMob SSV):** Sunucu taraflı doğrulama, günlük limit ve bekleme süresi; tek doğrulanmış olay tek ödül.
+- **Satın alma:** Android'de Google Play Billing, web'de Polar checkout, sezon bileti için imzalı webhook doğrulaması.
 
 </details>
 
 <details open>
 <summary><b>👥 Sosyal</b></summary>
 
-- [ ] **Klan / Lonca Sistemi**: Klan kurma, klan savaşları, klan ligleri
-- [ ] **Klan Savaşları**: Haftalık klan vs klan toplam puan yarışı
-- [ ] **Sesli Sohbet / Hızlı Mesajlar**: Maç içi önceden tanımlı hızlı mesajlar
-- [ ] **Arkadaş Karşılaştırma**: İstatistiklerini arkadaşınla yan yana karşılaştırma
-- [ ] **Düello Geçmişi**: Arkadaşınla olan tüm maçların kaydı ve skor tablosu
-- [ ] **Profil Bannerları ve Galeri**: Kazanılan anlara ayrılmış vitrin bölümü
-- [ ] **Emote / Tepki Sistemi**: Maç içi emoji ve tepkiler
-- [ ] **Günün Oyuncusu**: Toplulukta günün en iyisi vitrini
+- **Arkadaş kodu:** `TV-XXXXX` ile ekleme, karşılıklılık kontrolü, canlı çevrimiçi durumu.
+- **Düello daveti:** Maç içinden doğrudan davet, bildirim merkezine düşen istek.
+- **Arkadaş profili:** Arkadaşının kuşandığı tema ve kozmetikler kendi profilinde görünür; KVKK gereği hesap/ayar bölümleri gizli.
+- **Lobi sohbeti ve hızlı mesajlar:** Özel odada maç öncesi iletişim.
+- **Bildirim merkezi:** Düello, arkadaşlık, ödül ve sistem bildirimleri tek ekranda.
+- **Destek ve şikâyet:** Oyun içi destek talebi, dosya eki, oyuncu şikâyeti akışı.
 
 </details>
 
 <details open>
-<summary><b>💎 Ekonomi ve Kozmetik</b></summary>
+<summary><b>📅 Etkinlikler ve ilerleme</b></summary>
 
-- [ ] **Oyuncu Pazarı**: Kozmetik takası ve satış (kırılmaz eşya modeli)
-- [ ] **Kozmetik Setleri**: Aynı setin parçalarını toplayınca koleksiyon bonusu
-- [ ] **Kozmetik Üretimi (Crafting)**: Fazla kozmetikleri birleştirip yeni kozmetik üretme
-- [ ] **Sezon Mirası (Legacy) Kozmetikleri**: Eski sezon kozmetiklerini açma anahtarı
-- [ ] **Avatar Animasyonları**: Maç başında oynatan giriş animasyonları
-- [ ] **Profil Müzikleri**: Profile girenlerde çalan tema müzikleri
-- [ ] **Sınırlı Üretim (Limited Edition) Kozmetikler**: Sezonla birlikte yok olan nadir eşyalar
-- [ ] **Ödül Sandığı Serileri**: Temalı sandık setleri (mitoloji, uzay, korsan…)
+- **Günlük görevler, haftalık hedefler ve özel turnuvalar:** "BAŞLA" ile aktifleşen, oturum bazlı ilerleme; tek dokunuşla ödül toplama.
+- **Oynanış ödülleri:** 8 / 20 / 45 / 90 maç eşiklerinde sandık; yalnızca normal biten maçlar ilerleme sayar (erken çıkış, boş bekleme veya bağlantısız bitiş saymaz).
+- **Rozet hedefleri:** 5 karşılıklı arkadaş, 50 geçerli maç, 250 doğru cevap, 14 farklı gün, 15 tam maç.
+- **Sezon bileti:** 50 kademe, her kademe 400 Sezon XP, iki kulvar.
 
 </details>
 
 <details open>
-<summary><b>🛡️ Güvenlik ve Platform</b></summary>
+<summary><b>🤖 Yapay zekâ</b></summary>
 
-- [ ] **PWA Desteği**: Telefona kurulabilir web uygulaması + offline maç modu
-- [ ] **Push Bildirimleri**: Düello istekleri, görev hatırlatmaları, sezon duyuruları
-- [ ] **Çoklu Dil (i18n)**: İngilizce ve diğer diller
-- [ ] **Erişilebilirlik**: Sesli okuma, renk körlüğü modu, büyük yazı tipi
-- [ ] **Anti-Cheat Geliştirmeleri**: Cevap süresi anomalisi tespiti, davranış analizi
-- [ ] **Hesap Bağlama**: E-posta ↔ Google hesap birleştirme
-- [ ] **İki Adımlı Doğrulama (2FA)**: Hesap güvenliği
-- [ ] **Doğrulanmış Rozetler**: Gerçek kimlik doğrulaması
+- **Soru üretimi:** SSB EVREN GLM-5.3 ve Google Gemini; 16 kategori, zorluk etiketi, açıklama ve doğrulama kaynağı.
+- **Kalite kontrolü:** Şık dengelemesi, tekrar tespiti, cevap tutarlılığı; üretilen soru insan onayına düşer.
+- **Bot rakipler:** İnsansı düşünme gecikmesi ve doğruluk profiliyle, oyuncuyu bekletmeyen eşleşme.
+- **Quiz Akademi:** Tavriko hesabı ve altınıyla açılan ayrı çalışma alanı (`/akademi`).
 
 </details>
 
 <details open>
-<summary><b>🤖 Yapay Zekâ</b></summary>
+<summary><b>🛡️ Güvenlik, KVKK ve platform</b></summary>
 
-- [ ] **AI Maç Analizi**: Güçlü ve zayıf kategorilerinin AI analizi
-- [ ] **Kişisel Soru Tavsiyeleri**: Eksik kategorilere göre çalışma önerileri
-- [ ] **AI Maç Özeti**: Maç sonrası otomatik yazılan renkli özet
-- [ ] **Daha Zeki Botlar**: Oyuncu seviyesine uyum sağlayan bot rakipler
+- **Kayıtta zorunlu yasal onay:** Sunucu tarafında doğrulanır, sürüm numarasıyla saklanır.
+- **Kalıcı hesap silme:** `/remove-account` üzerinden e-posta + doğrulama kodu; profil, cüzdan, kozmetik, maç geçmişi ve arkadaş listesi veritabanından silinir.
+- **Herkese açık yasal metinler:** KVKK aydınlatma, gizlilik, kullanım koşulları, satış sözleşmesi, çerez politikası, topluluk kuralları.
+- **Kimlik doğrulama:** JWT + yenileme akışı, kullanıcı sayımını (enumeration) engelleyen hata mesajları, hız sınırlama.
+- **Push bildirimleri:** Android'de FCM doğrudan backend'den, iOS'ta Expo push; geçersiz token otomatik temizlenir.
+- **Gözlemlenebilirlik:** Sentry (Worker + istemci), PostHog ürün analitiği, UptimeRobot canlı durum sayfası, operasyon panosu.
 
 </details>
 
 <details open>
-<summary><b>📡 Dağıtım</b></summary>
+<summary><b>🛠️ Yönetim ve otomasyon</b></summary>
 
-- [ ] **App Store (iOS) ve Google Play** yayını
-- [ ] **Discord Botu**: Sunucu içi lig tablosu ve quiz entegrasyonu
-- [ ] **Canlı Quiz Şovları**: Toplulukla aynı anda oynanan canlı etkinlikler
-- [ ] **Ekip/Destek Sistemi**: Oyun içi bildirim ve destek talebi
+- **Yönetim portalı:** `/admin` altında ayrı oturum, hesap yönetimi, soru moderasyonu, operasyon sayfaları.
+- **Telegram botu:** Vercel serverless webhook; soru havuzuna yönlendirme (`Normal Kategori`, `Günlük Meydan Okuma`, `Özel Oda`), topluluk komutları (`/profil`, `/lig`, `/siralama`, `/oda_kur`, `/gunun_sorusu`, `/quiz`, `/soru_uret`, `/ara_soru`).
+- **CDN hattı:** Cloudflare CDN üzerinde manifestli görsel/ses dağıtımı — uygulama paketi küçük kalır.
+- **Otomatik testler:** shared, server, client ve cloudflare için ayrı Vitest paketleri; joker, cüzdan, puanlama ve oda yaşam döngüsü birim testleri.
 
 </details>
 
 ---
 
-## 🏗️ Mimari Yapı
+## Teknoloji
+
+| Katman | Teknoloji | Rol |
+|---|---|---|
+| **İstemci** | React Native + Expo 58, TypeScript, Zustand | iOS / Android / web tek kod tabanı, tema tokenları, 3D butonlar |
+| **Gerçek zamanlı** | Cloudflare Workers + Durable Objects, native WebSocket | Oda başına otorite, tur zamanlayıcı, eşleştirme kuyruğu, bot atama |
+| **API** | Node.js + Express, Prisma 6 | REST, kimlik doğrulama, ekonomi, sosyal, joker, ödeme |
+| **Veri** | Supabase PostgreSQL | Kullanıcı, maç, cüzdan, envanter, sezon kayıtları |
+| **Dağıtım** | Vercel (web + serverless API), EAS (mobil paketler), Wrangler (Worker) | Otomatik build ve yayın |
+| **AI** | SSB EVREN GLM-5.3, Google Gemini | Dinamik soru üretimi ve doğrulama |
+| **Ödeme** | Google Play Billing, Polar | Mobil ve web satın alma, imzalı webhook |
+| **Gözlem** | Sentry, PostHog, UptimeRobot | Hata, ürün analitiği, canlılık |
+
+---
+
+## Mimari
+
+```mermaid
+flowchart LR
+    subgraph İstemci["📱 İstemci — Expo / React Native"]
+        UI["Screens & Theme"]
+        ST["Zustand Store"]
+        WS["Realtime Client"]
+    end
+
+    subgraph Edge["⚡ Cloudflare Edge"]
+        MDO["MatchmakerDO<br/>eşleştirme + bot"]
+        GDO["GameRoomDO<br/>tur, skor, senkron"]
+    end
+
+    subgraph API["🖥️ Vercel Serverless"]
+        EX["Express API"]
+        TG["Telegram Webhook"]
+        AI["AI Soru Motoru"]
+    end
+
+    DB[("Supabase<br/>PostgreSQL")]
+    CDN["Cloudflare CDN<br/>görsel + ses"]
+
+    UI --> ST --> WS
+    WS <-->|WebSocket| MDO
+    WS <-->|WebSocket| GDO
+    ST -->|REST| EX
+    EX --> DB
+    EX --> AI
+    TG --> EX
+    UI -.-> CDN
+```
 
 ```
 Tavriko/
-├── shared/                         # Ortak TypeScript tipleri, kontratlar ve formüller
-│   ├── src/
-│   │   ├── types.ts                # Soru, Oyuncu, Lig, Mağaza, Etkinlik, Pass tipleri
-│   │   ├── legal.ts                # KVKK ve yasal metin içerikleri
-│   │   ├── cosmetics.ts            # Kozmetik tanımları (rozet, çerçeve, isim efekti…)
-│   │   ├── events.ts               # Socket.IO & WebSocket mesaj sabitleri
-│   │   ├── scoring.ts              # Hız bonusu, seri çarpanı ve sıralama matematiği
-│   │   └── categories.ts           # 16 kategori metadata ve renk paleti
-│   └── test/
-├── cloudflare/                     # Cloudflare Workers & Durable Objects Gerçek Zamanlı Katman
-│   ├── src/
-│   │   ├── index.ts                # Worker giriş noktası ve WebSocket yönlendirme
-│   │   ├── GameRoomsDO.ts          # Canlı oda yönetimi, timer ve durum senkronizasyonu
-│   │   └── MatchmakerDO.ts         # Global eşleştirme kuyruğu ve bot atama motoru
-│   └── wrangler.toml               # Cloudflare Durable Objects bağlayıcıları
-├── server/                         # Node.js + Express + Prisma + Telegram Server
-│   ├── src/
-│   │   ├── ai/evrenLlmGenerator.ts # SSB EVREN GLM-5.3 soru üretim motoru
-│   │   ├── telegram/telegramBot.ts # Telegraf Vercel Webhook bot servisi
-│   │   ├── db/prismaClient.ts      # Dual Persistence: Supabase PostgreSQL + Bellek İçi Cache
-│   │   ├── engine/                 # GameRoomManager, GameStateMachine, Matchmaker
-│   │   ├── routes/                 # Auth, Social, Trivia, Telegram, QR, Legal REST API
-│   │   └── server.ts               # Express bootstrap, Webhook rotaları ve CORS
-│   └── test/                       # Birim, entegrasyon ve Telegram bot testleri
-├── client/                         # Expo / React Native Çok Platformlu İstemci
-│   ├── src/
-│   │   ├── theme/tokens.ts         # Mor, lacivert, altın & nane koyu oyun teması
-│   │   ├── services/               # Realtime WebSocket, ses (SoundService) ve API
-│   │   ├── store/gameStore.ts      # Zustand merkezi durum yönetimi
-│   │   ├── components/             # TavrikoIcons, Button3D, TopBar, BottomNav, StoreKit
-│   │   ├── screens/                # Events, Shop, ProLeague, Season, Profile, Friends…
-│   │   └── navigation/             # RootNavigator & sayfa geçişleri
-│   └── App.tsx                     # Mobil/Web giriş noktası
-├── api/                            # Vercel Serverless Function Giriş Noktası
-│   └── index.js                    # Express uygulamasını Vercel Lambda olarak çalıştırır
-└── vercel.json                     # Vercel Build & Route yapılandırması
+├── shared/        # Tipler, puanlama, jokerler, kozmetikler, yasal metinler (tek doğruluk kaynağı)
+├── cloudflare/    # GameRoomDO, MatchmakerDO, WebSocket protokolü
+├── server/        # Express rotaları, Prisma, AI motoru, Telegram, ödeme
+├── client/        # 75 ekran/bileşen dosyası, tema, servisler, store
+├── api/           # Vercel serverless giriş noktası
+├── cdn/           # Varlık manifesti ve dağıtım
+├── monitor/       # Operasyon ve sağlık kontrolü
+└── docs/          # Doğrulanmış mimari, veritabanı, realtime, test notları
 ```
+
+Ayrıntılı ve kodla doğrulanmış anlatım: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · [`docs/REALTIME.md`](docs/REALTIME.md) · [`docs/DATABASE.md`](docs/DATABASE.md) · [`docs/MODULE_MAP.md`](docs/MODULE_MAP.md)
 
 ---
 
-## 🎮 16 Yarışma Kategorisi
+## 16 kategori
 
-| Kategori | İkon / Renk | Kapsam |
+| Kategori | Renk | Kapsam |
 |---|---|---|
-| **Coğrafya** | 🌍 `#3B82F6` | Ülkeler, başkentler, coğrafi keşifler, yer şekilleri |
-| **Matematik** | 📐 `#10B981` | Aritmetik, geometri, cebir, mantık ve formüller |
-| **Genel Kültür** | ✨ `#F59E0B` | Dünya rekorları, popüler kültür, ilginç bilgiler |
-| **Tarih** | 🏛️ `#8B5CF6` | Medeniyetler, savaşlar, antlaşmalar, tarihi şahsiyetler |
-| **Bilim ve Teknoloji** | 💻 `#06B6D4` | Yazılım, yapay zekâ, donanım, icatlar ve mucitler |
-| **Uzay ve Astronomi** | 🚀 `#6366F1` | Gezegenler, galaksiler, uydular ve uzay görevleri |
-| **Spor** | ⚽ `#EF4444` | Futbol, basketbol, olimpiyatlar, e-spor ve rekorlar |
-| **Sinema ve Dizi** | 🎬 `#EC4899` | Kült yapımlar, yönetmenler, ödüller ve replikler |
-| **Müzik** | 🎵 `#14B8A6` | Enstrümanlar, besteciler, yerli & yabancı türler |
-| **Edebiyat** | 📖 `#D97706` | Dünya ve Türk klasikleri, şairler, edebi akımlar |
-| **Biyoloji** | 🧬 `#22C55E` | Canlılar alemi, anatomi, genetik ve evrim |
-| **Fizik ve Kimya** | 🧪 `#A855F7` | Elementler, periyodik tablo, kuantum ve yasalar |
-| **Mantık ve Zeka** | 💡 `#E11D48` | Sayı dizileri, akıl yürütme, paradokslar ve bulmacalar |
-| **Dil ve Kelime** | 📝 `#0284C7` | Deyimler, atasözleri, etimoloji ve yazım kuralları |
-| **Sanat ve Kültür** | 🎨 `#F97316` | Tablolar, heykeller, mimari şaheserler ve müzeler |
-| **Karma Mod** | 🎲 `#8B5CF6` | Tüm kategorilerden sürpriz sorular |
+| 🌍 Coğrafya | `#3B82F6` | Ülkeler, başkentler, yer şekilleri |
+| 📐 Matematik | `#10B981` | Aritmetik, cebir, geometri, mantık |
+| ✨ Genel Kültür | `#F59E0B` | Rekorlar, popüler kültür, ilginç bilgiler |
+| 🏛️ Tarih | `#8B5CF6` | Medeniyetler, antlaşmalar, şahsiyetler |
+| 💻 Bilim ve Teknoloji | `#06B6D4` | Yazılım, donanım, icatlar |
+| 🚀 Uzay ve Astronomi | `#6366F1` | Gezegenler, galaksiler, görevler |
+| ⚽ Spor | `#EF4444` | Futbol, basketbol, olimpiyat, e-spor |
+| 🎬 Sinema ve Dizi | `#EC4899` | Kült yapımlar, yönetmenler, ödüller |
+| 🎵 Müzik | `#14B8A6` | Enstrümanlar, besteciler, türler |
+| 📖 Edebiyat | `#D97706` | Klasikler, şairler, akımlar |
+| 🧬 Biyoloji | `#22C55E` | Canlılar, anatomi, genetik |
+| 🧪 Fizik ve Kimya | `#A855F7` | Elementler, kuantum, yasalar |
+| 💡 Mantık ve Zekâ | `#E11D48` | Diziler, paradokslar, bulmacalar |
+| 📝 Dil ve Kelime | `#0284C7` | Deyimler, etimoloji, yazım |
+| 🎨 Sanat ve Kültür | `#F97316` | Tablolar, mimari, müzeler |
+| 🎲 Karma Mod | `#8B5CF6` | Tüm kategorilerden sürpriz |
 
 ---
 
-## ⚡ Skor ve Puanlama Matematiği
+## Puanlama
 
-$$\text{Puan} = \text{Temel Puan (1000)} + \left(\frac{\text{Kalan Süre}}{\text{Toplam Süre}} \times 500\right) + \text{Seri Bonusu}$$
-
-- **Hız Çarpanı**: 15 saniyelik soruda ilk saniyede doğru cevap veren +500 ek hız puanı kazanır.
-- **Seri Bonusu (Streak)**: Art arda gelen her doğru cevap +50, +100, +150 puan katar.
-- **Eşitlik Çözümü (Tie-Breaker)**: Eşit puanda toplam cevap süresi (milisaniye) daha düşük olan üst sıraya yerleşir.
-
----
-
-## 🚀 Kurulum ve Yerel Geliştirme
-
-### Gereksinimler
-- Node.js 18+
-- npm veya yarn
-- (İsteğe bağlı) Wrangler CLI (Cloudflare geliştirmesi için)
-
-### 1. Bağımlılıkları Yükleme
-```bash
-npm install
-npm --prefix shared install
-npm --prefix server install
-npm --prefix client install
+```text
+Puan = 1000 + (Kalan Süre / Toplam Süre × 500) + Seri Bonusu
 ```
 
-### 2. Ortam Değişkenleri (.env)
-Kök dizindeki `.env` dosyasını yapılandırın:
+- **Hız:** 15 saniyelik soruda ilk saniyede doğru cevap +500'e kadar hız puanı.
+- **Seri:** Art arda doğru cevapta +50, +100, +150…
+- **Eşitlik:** Toplam cevap süresi daha düşük olan üstte.
+- **Ödül:** XP, altın ve Sezon XP'si `shared/src/rewards.ts` içindeki tek kaynaktan hesaplanır — ekranda görünen ile cüzdana yazılan her zaman aynıdır.
+
+---
+
+## Kurulum
+
+<details>
+<summary><b>Yerel geliştirme</b></summary>
+
+```bash
+git clone https://github.com/safak-senal-61/Tavriko.git
+cd Tavriko
+npm install
+npm --prefix shared install && npm --prefix server install && npm --prefix client install
+```
+
+Kök `.env`:
+
 ```env
 PORT=4000
-JWT_SECRET=super_secret_tavriko_jwt_key
-DATABASE_URL=postgresql://postgres:...@...supabase.co:5432/postgres
-TELEGRAM_BOT_TOKEN=123456789:AA...
-TELEGRAM_ADMIN_IDS=123456789
-EVREN_API_KEY=your_ssb_evren_token
-PUBLIC_APP_URL=https://tavriko-app.vercel.app
+JWT_SECRET=change_me
+DATABASE_URL=postgresql://...
+TELEGRAM_BOT_TOKEN=...
+TELEGRAM_ADMIN_IDS=...
+EVREN_API_KEY=...
+PUBLIC_APP_URL=http://localhost:4000
 ```
 
-### Push Bildirimleri (FCM) — Firebase Bağlantısı
-Android push bildirimleri Firebase Cloud Messaging (FCM) üzerinden **doğrudan backend'den** gönderilir (Expo push servisine bağımlı değildir):
-
-- **Server** (iki yöntemden biri; Vercel'de **ayrı değişkenler** tercih edilir — JSON'un tamamını panele yapıştırmak satır sonu karakterlerinden dolayı bozulabiliyor):
-  - **Ayrı değişkenler (önerilen)**: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` (ve isteğe bağlı `FIREBASE_PRIVATE_KEY_ID`). `FIREBASE_PRIVATE_KEY` tek satır olarak da verilebilir; `\n` dizileri ve tek satır PEM otomatik düzeltilir.
-  - **Tek değişken**: `FIREBASE_SERVICE_ACCOUNT` ortam değişkenine Firebase service account JSON'unun **tam içeriği** (düz JSON veya base64) verilir.
-  - Vercel'de Project → Settings → Environment Variables bölümüne ekleyin. Bu anahtar **asla** Git'e, istemci koduna veya loglara yazılmaz (Supabase `service_role` anahtarıyla aynı kural).
-- **Client**: `client/google-services.json` dosyası build sırasında Android paketine gömülür (`app.json` → `android.googleServicesFile`). Mobil uygulama açılışta FCM device token alır ve `POST /api/push/register` ile sunucuya kaydeder; iOS cihazlar Expo push token kullanmaya devam eder.
-- Anahtar sızarsa (sohbete yapıştırıldıysa dâhil) Firebase Console → Project Settings → Service Accounts bölümünden **rotate** edin.
-
-Akış: bildirim → `queuePushForNotification()` → token FCM ise `fcmService.sendFcmToTokens()` (firebase-admin), Expo token ise Expo push API. Kaydı düşen tokenlar her iki yolda da otomatik temizlenir.
-
-### 3. Paketleri Derleme ve Testleri Çalıştırma
 ```bash
-# Shared paketini derleyin:
 npm run build:shared
-
-# Server paketini derleyin:
-npm run build:server
-
-# Web istemcisini derleyin:
-npm run build:client:web
-
-# Telegram bot testlerini koşturun:
-npm --prefix server test -- test/telegramBot.test.ts --forceExit
-```
-
-### 4. Geliştirme Sunucularını Başlatma
-```bash
-# Arka plan sunucusunu başlatın (http://localhost:4000):
-npm run dev:server
-
-# Mobil/Web istemciyi başlatın:
+npm run dev:server      # http://localhost:4000
 cd client && npm run web
 ```
 
----
+</details>
 
-## 🌐 Canlı Dağıtım (Production Deployment)
+<details>
+<summary><b>Testler</b></summary>
 
-- **Vercel (Client Web & Serverless API)**: `git push origin main` komutuyla Vercel otomatik olarak `vercel.json` derleme komutunu çalıştırır ve `https://tavriko-app.vercel.app/` üzerinde yayına alır.
-- **Cloudflare Workers (Realtime DO)**: `cloudflare/` dizini altından `npx wrangler deploy` ile `GAME_ROOMS` ve `MATCHMAKER` Durable Objects içeren iş parçacığı canlıya alınır.
-- **Telegram Webhook**: Canlı dağıtımda `https://tavriko-app.vercel.app/api/telegram/webhook` adresine bağlanır; bot `/start` veya diğer komutları milisaniyeler içinde sunucusuz olarak yanıtlar.
-
----
-
-## 📱 Mobil Uygulama Derleme (EAS Build)
-
-iOS ve Android uygulama paketleri **Expo Application Services (EAS)** ile bulutta derlenir — bilgisayarında Android Studio veya Xcode kurulu olmasına gerek yok.
-
-### Hazırlık (bir kez)
 ```bash
-# 1. Expo hesabı oluştur (ücretsiz): https://expo.dev/signup
-cd client
-npx eas login          # Expo hesabınla giriş yap
-npx eas init           # Projeyi EAS'a kaydet (app.json'e proje kimliği yazar)
+npm run test:all                 # shared + server + client + cloudflare
+npm --prefix server test -- test/telegramBot.test.ts --forceExit
 ```
 
-### Android
-```bash
-# Telefona direkt kurulabilir APK (test / paylaşım için):
-npm run build:android:apk        # → eas build -p android --profile preview
-# Kurulum: indirilen APK'yı telefona aç, "Bilinmeyen kaynaklardan kurulum" izni ver
+Test notları: [`docs/TESTING.md`](docs/TESTING.md)
 
-# Google Play için AAB (mağaza paketi):
-npm run build:android:store      # → eas build -p android --profile production
-```
+</details>
 
-### iOS
-```bash
-npm run build:ios                # → eas build -p ios --profile production
-# Not: iOS derlemesi Apple Developer hesabı ($99/yıl) ister; simulator için
-# "internal" dağıtımıyla TestFlight'a gerek kalmadan cihazda test edebilirsin.
-```
+<details>
+<summary><b>Yayın</b></summary>
 
-### Önemli Notlar
-- Uygulama, API ve gerçek zamanlı bağlantı için `https://tavriko-app.vercel.app` ve Cloudflare WebSocket adresini kullanır — mobil derleme ek yapılandırma istemez.
-- Görsel ve ses dosyaları Cloudflare CDN'den yüklendiği için uygulama paketi küçük kalır.
-- Build profilleri `client/eas.json` dosyasında tanımlıdır (`preview` = APK, `production` = mağaza paketi, otomatik sürüm artışı açık).
-- Derleme durumu ve indirilebilir dosyalar [expo.dev/accounts/.../projects/tavriko](https://expo.dev) panelinden takip edilir; tamamlanınca QR kod veya indirme bağlantısı verilir.
+- **Web + API:** `main` dalına push → Vercel `vercel.json` ile derler ve yayınlar.
+- **Realtime:** `cd cloudflare && npx wrangler deploy` → `GAME_ROOMS` ve `MATCHMAKER`.
+- **Mobil:** `cd client && npx eas build -p android --profile production` (AAB) veya `--profile preview` (APK). iOS için Apple Developer hesabı gerekir.
+- **Telegram:** Webhook `https://tavriko-app.vercel.app/api/telegram/webhook`.
+
+Yayın öncesi kontrol listeleri: [`docs/PLAY-RELEASE-CHECKLIST.md`](docs/PLAY-RELEASE-CHECKLIST.md) · [`docs/WALLET_ROLLOUT.md`](docs/WALLET_ROLLOUT.md) · [`docs/REWARDED-ADS-ROLLOUT.md`](docs/REWARDED-ADS-ROLLOUT.md)
+
+</details>
 
 ---
 
-## 📄 Lisans
+## Yasal sayfalar
 
-Bu proje özel olarak geliştirilmiştir. Tüm hakları saklıdır.
+| Sayfa | Adres |
+|---|---|
+| Tüm yasal metinler | [/legal](https://tavriko-app.vercel.app/legal) |
+| KVKK aydınlatma | [/aydinlatma-metni](https://tavriko-app.vercel.app/aydinlatma-metni) |
+| Gizlilik politikası | [/gizlilik-politikasi](https://tavriko-app.vercel.app/gizlilik-politikasi) |
+| Kullanım koşulları | [/kullanim-kosullari](https://tavriko-app.vercel.app/kullanim-kosullari) |
+| Satış sözleşmesi | [/satis-sozlesmesi](https://tavriko-app.vercel.app/satis-sozlesmesi) |
+| Çerez politikası | [/cerez-politikasi](https://tavriko-app.vercel.app/cerez-politikasi) |
+| Topluluk kuralları | [/topluluk-kurallari](https://tavriko-app.vercel.app/topluluk-kurallari) |
+| Hesap silme | [/remove-account](https://tavriko-app.vercel.app/remove-account) |
+
+---
+
+## Yol haritası
+
+<details>
+<summary><b>✅ Tamamlanan</b></summary>
+
+- Gerçek zamanlı multiplayer (Durable Objects + WebSocket), eşleştirme ve bot rakip
+- Özel oda, arkadaş daveti, lobi sohbeti, bağlantı kurtarma
+- 7 kademeli Pro Lig, 50 kademeli Sezon 1 bileti
+- 22 joker, sunucu-otoriter stok ve kullanım
+- 11 kategorili mağaza, sandık, süreli kozmetikler, tema arka planları
+- Görevler, oynanış ödülleri, rozet hedefleri
+- AI soru motoru, Telegram botu, yönetim portalı
+- KVKK metinleri, hesap silme, ödüllü reklam SSV, Play Billing, Polar
+
+</details>
+
+<details>
+<summary><b>🚀 Sırada</b></summary>
+
+- **Oynanış:** 2v2 / 3v3 takım modu, eleme turnuvaları, izleyici modu, maç tekrarı, günlük çark, blitz ve sonsuz mod
+- **Sosyal:** Klan sistemi ve klan savaşları, maç içi emote, arkadaş istatistik karşılaştırma, profil galerisi
+- **Ekonomi:** Oyuncu pazarı, kozmetik setleri ve crafting, sezon mirası eşyaları, sınırlı üretim kozmetikler
+- **Platform:** PWA + offline mod, çoklu dil, erişilebilirlik modları, 2FA, App Store ve Google Play yayını
+- **AI:** Kişisel maç analizi, adaptif bot zorluğu, otomatik maç özeti
+
+</details>
+
+---
 
 <div align="center">
-  <sub>Built with ⚡ by <b>Tavriko Team</b></sub>
+
+### Sponsorluk ve iş birliği
+
+Projeyi büyütmek isterseniz bir issue açmanız yeterli — teknik detaydan ticari modele kadar her şeyi konuşabiliriz.
+
+**[github.com/safak-senal-61](https://github.com/safak-senal-61)**
+
+<sub>Bu proje özel olarak geliştirilmiştir. Tüm hakları saklıdır. · Tavriko</sub>
+
 </div>
