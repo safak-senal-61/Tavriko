@@ -18,8 +18,13 @@ const sameOriginAcademyUrl = Platform.OS === 'web' && typeof window !== 'undefin
 // Varsayılan: Akademi Tavriko'nun kendi alanında /akademi yolunda yayınlanır.
 export const QUIZ_ACADEMY_URL = (configuredAcademyUrl || sameOriginAcademyUrl).replace(/\/+$/, '');
 
+// Web'de çerez taşınır, kod hash'te kalır. Mobil uygulamada çerez olmadığı
+// için kod tek seferlik sorgu parametresiyle gider; sunucu onu doğrulayıp
+// erişim çerezini bıraktıktan sonra adresten temizler.
 export const buildQuizAcademyUrl = (code: string): string =>
-  `${QUIZ_ACADEMY_URL}/#tavriko=${encodeURIComponent(code)}`;
+  Platform.OS === 'web'
+    ? `${QUIZ_ACADEMY_URL}/#tavriko=${encodeURIComponent(code)}`
+    : `${QUIZ_ACADEMY_URL}/?oturum=${encodeURIComponent(code)}`;
 
 export type QuizAcademyOpenResult = 'opened' | 'auth-required';
 

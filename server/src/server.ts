@@ -7,6 +7,7 @@ import path from 'path';
 import fs from 'fs';
 // @ts-ignore
 import QRCode from 'qrcode';
+import jwt from 'jsonwebtoken';
 import { Server as SocketIOServer } from 'socket.io';
 import { WebSocketServer, WebSocket as WsWebSocket } from 'ws';
 import { prisma, db } from './db/prismaClient';
@@ -33,7 +34,7 @@ import { polarSeasonPlayerRoutes, polarSeasonWebhook } from './routes/polarSeaso
 import { handlePlayRtdnWebhook, handlePlayVoidedCron, playBillingPlayerRoutes } from './routes/playBillingRoutes';
 import referralRoutes from './routes/referralRoutes';
 import pushRoutes from './routes/pushRoutes';
-import { requireAdminAuth, getAdminSessionFromRequest, isPortalConfigured, setTelegramAdminVerifier } from './middleware/auth';
+import { requireAdminAuth, getAdminSessionFromRequest, isPortalConfigured, setTelegramAdminVerifier, getJwtSecret } from './middleware/auth';
 import { renderAdminLoginHtml, sanitizeNextPath } from './routes/adminLoginPage';
 import { adminPageHeaders, adminPages, adminSessionScript, adminTheme, dashboardPages, renderAdminHeader, renderAdminHero } from './routes/adminShell';
 import { legalRouter } from './routes/legalRoutes';
@@ -668,7 +669,29 @@ export function createApp() {
         if (req.path !== '/' && req.path !== '/index.html') return next();
         // Önbelleğe alınmış kabuk, çerezi olmayan ziyaretçiye oyunu göstermesin.
         res.setHeader('Cache-Control', 'no-store');
-        return res.sendFile(path.join(academyDir, hasAcademyAccess(req) ? 'index.html' : 'lock.html'));
+        if (hasAcademyAccess(req)) return res.sendFile(path.join(academyDir, 'index.html'));
+        // Mobil uygulama çerez taşıyamaz: butonun ürettiği tek kullanımlık
+        // kodu doğrula, erişim çerezini bırak ve kodu hash'e taşı.
+        const handoff = typeof req.query.oturum === 'string' ? req.query.oturum : undefined;
+        if (handoff) {
+          try {
+            const secret = getJwtSecret();
+            const payload = secret ? jwt.verify(handoff, secret) as { scope?: string } : undefined;
+            if (payload?.scope === 'quiz-academy-handoff') {
+              res.cookie('tavriko_academy_access', '1', {
+                httpOnly: true,
+                sameSite: 'lax',
+                secure: req.secure || req.get('x-forwarded-proto') === 'https',
+                path: '/akademi',
+                maxAge: 10 * 60 * 1000,
+              });
+              return res.redirect(302, `/akademi/#tavriko=${encodeURIComponent(handoff)}`);
+            }
+          } catch {
+            // Geçersiz veya süresi dolmuş kod: kilit sayfası gösterilir.
+          }
+        }
+        return res.sendFile(path.join(academyDir, 'lock.html'));
       });
       app.use('/akademi/assets', express.static(path.join(academyDir, 'assets'), { maxAge: '1y', immutable: true }));
       app.use('/akademi', express.static(academyDir, { index: false, maxAge: '1h' }));
