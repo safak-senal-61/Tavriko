@@ -78,6 +78,7 @@ interface HomeScreenProps {
   onRewards?: () => void;
   onProLeague?: () => void;
   onLoginPrompt?: () => void;
+  onQuizAcademy?: () => void;
 }
 
 const useNative = Platform.OS !== 'web';
@@ -181,8 +182,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onRewards,
   onProLeague,
   onLoginPrompt,
+  onQuizAcademy,
 }) => {
   const navPad = useNavBottomPad(104);
+  const academyAccount = user.email || user.displayName;
   // Giriş animasyonu + OYNA butonu nabız efekti
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(18)).current;
@@ -493,7 +496,41 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           </Reanimated.View>
           </View>
 
-          <Reanimated.View entering={FadeInDown.delay(270).duration(380)}>
+          <Reanimated.View entering={FadeInDown.delay(250).duration(380)}>
+          {/* Quiz Akademisi: Tavriko hesabı ve altınıyla açılan konağa giriş */}
+          <TouchableOpacity
+            style={styles.academyCard}
+            onPress={() => {
+              sound.playSound('tap');
+              sound.triggerHaptic('light');
+              onQuizAcademy?.();
+            }}
+            disabled={!onQuizAcademy}
+            activeOpacity={0.9}
+            accessibilityRole="button"
+            accessibilityLabel={`Quiz Akademi, ${academyAccount}, ${formatNumberTR(user.coins)} altın`}
+          >
+            <GradientFill
+              colors={['rgba(255, 200, 87, 0.26)', 'rgba(122, 74, 14, 0.34)', 'rgba(255, 200, 87, 0.16)']}
+              direction="horizontal"
+            />
+            <View style={styles.academyIconWrap}>
+              <CoinIcon size={24} />
+            </View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.academyTitle} numberOfLines={1}>Quiz Akademi</Text>
+              <Text style={styles.academySub} numberOfLines={2}>
+                {academyAccount} · {formatNumberTR(user.coins)} altınla konağını büyüt
+              </Text>
+            </View>
+            <View style={styles.academyButton}>
+              <Text style={styles.academyButtonText}>GİR ›</Text>
+            </View>
+          </TouchableOpacity>
+
+          </Reanimated.View>
+
+          <Reanimated.View entering={FadeInDown.delay(300).duration(380)}>
           {/* Günlük Seri Bandı */}
           <TouchableOpacity
             style={styles.streakCard}
@@ -1048,6 +1085,53 @@ const styles = StyleSheet.create({
     marginTop: -3,
   },
   // ---- Seri Bandı ----
+  academyCard: {
+    marginTop: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 12,
+    paddingLeft: 12,
+    paddingRight: 10,
+    borderRadius: 20,
+    overflow: 'hidden',
+    backgroundColor: 'rgba(74, 42, 16, 0.72)',
+    borderWidth: 1.5,
+    borderColor: 'rgba(255, 200, 87, 0.7)',
+  },
+  academyIconWrap: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255, 200, 87, 0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 200, 87, 0.45)',
+  },
+  academyTitle: {
+    fontFamily: THEME.fonts.display,
+    fontSize: 18,
+    color: '#FFE7B0',
+  },
+  academySub: {
+    fontFamily: THEME.fonts.body,
+    fontSize: 12,
+    marginTop: 2,
+    color: 'rgba(255, 240, 214, 0.82)',
+  },
+  academyButton: {
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: 14,
+    backgroundColor: '#FFC857',
+  },
+  academyButtonText: {
+    fontFamily: THEME.fonts.display,
+    fontSize: 13,
+    color: '#3A2408',
+    letterSpacing: 0.4,
+  },
   streakCard: {
     marginTop: 14,
     flexDirection: 'row',

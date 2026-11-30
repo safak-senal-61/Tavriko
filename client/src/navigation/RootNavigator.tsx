@@ -21,6 +21,7 @@ import {
 import { useGameStore, clearAllAccountStorage } from '../store/gameStore';
 import { NATIVE_QUIZ_TABLET_FRAME_WIDTH } from '../utils/quizArenaLayout';
 import { authHeaders } from '../utils/apiAuth';
+import { openQuizAcademy } from '../utils/quizAcademy';
 import { PAGE_TTL, PageDataError, pageDataCache } from '../utils/pageDataCache';
 import { eventsUrl, friendsChanged, gameplayRewardsUrl, leaderboardUrl, prefetchGameplayRewards, profileUrl, referralUrl } from '../utils/pageResources';
 import { shuffleOptionsForPlayer } from '../utils/optionShuffle';
@@ -1957,6 +1958,24 @@ export const RootNavigator: React.FC = () => {
             onLoginPrompt={() => {
               setAuthRedirectNotice('Tüm oyun modlarını açmak için giriş yapın!');
               navigateTo('auth');
+            }}
+            onQuizAcademy={() => {
+              // Quiz Akademi ayrı bir sayfada açılır; oturum tek amaçlı bir
+              // devir koduyla taşınır (bkz. utils/quizAcademy).
+              void openQuizAcademy()
+                .then(result => {
+                  if (result === 'auth-required') {
+                    setAuthRedirectNotice('Quiz Akademi’ye girmek için Tavriko hesabına giriş yapın!');
+                    navigateTo('auth');
+                  }
+                })
+                .catch(error => {
+                  setGameAlert({
+                    title: 'Quiz Akademi',
+                    message: error instanceof Error ? error.message : 'Akademi açılamadı.',
+                    variant: 'error',
+                  });
+                });
             }}
           />
         )}
