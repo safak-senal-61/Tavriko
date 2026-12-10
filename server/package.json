@@ -18,13 +18,13 @@
   "dependencies": {
     "@google/genai": "^2.32.0",
     "@prisma/client": "^6.19.3",
-    "@sentry/node": "^11.12.0",
+    "@sentry/node": "^11.24.0",
     "@simplewebauthn/server": "14.1.0",
-    "@supabase/supabase-js": "^2.119.1",
+    "@supabase/supabase-js": "^2.120.0",
     "@trivia/shared": "file:../shared",
     "@types/qrcode": "^1.5.6",
-    "@upstash/redis": "^1.40.0",
-    "@vercel/functions": "^3.11.3",
+    "@upstash/redis": "^1.41.1",
+    "@vercel/functions": "^3.12.2",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.5",
     "dotenv": "^18.0.10",
@@ -37,7 +37,7 @@
     "qrcode": "^1.5.4",
     "socket.io": "^4.8.1",
     "telegraf": "^4.16.3",
-    "ws": "^8.23.0"
+    "ws": "^8.23.1"
   },
   "devDependencies": {
     "@types/cors": "^2.8.17",
