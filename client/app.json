@@ -17,9 +17,7 @@
       "policy": "appVersion"
     },
     "androidStatusBar": {
-      "hidden": true,
-      "translucent": true,
-      "backgroundColor": "#00000000"
+      "hidden": true
     },
     "ios": {
       "supportsTablet": true,
