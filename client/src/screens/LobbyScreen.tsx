@@ -1159,9 +1159,7 @@ const styles = StyleSheet.create({
       ios: {
       },
       android: { elevation: 10 },
-      web: {
-        boxShadow: '0 10px 30px rgba(122, 63, 224, 0.4)',
-      },
+      web: {},
     }),
   },
   heroImg: {
@@ -1839,9 +1837,7 @@ const styles = StyleSheet.create({
       android: {
         elevation: 6,
       },
-      web: {
-        boxShadow: '0 4px 14px rgba(90, 219, 181, 0.35)',
-      },
+      web: {},
     }),
   },
   inviteShareBtnText: {
