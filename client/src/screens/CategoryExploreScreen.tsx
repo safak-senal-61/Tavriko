@@ -287,7 +287,7 @@ export const CategoryExploreScreen: React.FC<CategoryExploreScreenProps> = ({
           <View style={styles.hero}>
             <Image source={HERO_DISCOVER_IMG} style={styles.heroArt} />
             <View style={styles.heroContent}>
-              <Text style={styles.heroTitle}>KEŞFET</Text>
+              <Text style={styles.heroTitle}>Keşfet</Text>
               <Text style={styles.heroSubtitle} numberOfLines={2}>
                 {visibleSections.length} bölüm · {totalSubCount} kategori ·{' '}
                 {countsLoaded ? `${totalQuestionCount}+ soru` : countsQuery.loading ? 'soru sayıları yükleniyor…' : 'soru sayıları alınamadı'}
@@ -308,14 +308,14 @@ export const CategoryExploreScreen: React.FC<CategoryExploreScreenProps> = ({
             <TextInput
               style={styles.searchInput}
               placeholder="Kategori ara... (örn: anime, futbol, uzay)"
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={THEME.text.muted}
               value={searchQuery}
               onChangeText={setSearchQuery}
               clearButtonMode="while-editing"
             />
             {searchQuery.length > 0 && (
               <TouchableOpacity onPress={() => setSearchQuery('')} style={{ padding: 4 }}>
-                <Text style={{ color: '#94A3B8', fontSize: 13, fontWeight: '900' }}>✕</Text>
+                <Text style={{ color: THEME.text.muted, fontSize: 13, fontWeight: '900' }}>✕</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -366,20 +366,15 @@ export const CategoryExploreScreen: React.FC<CategoryExploreScreenProps> = ({
                     style={[
                       styles.catCard,
                       {
-                        backgroundColor: withAlpha(accent, 0.13),
-                        borderColor: withAlpha(accent, 0.42),
+                        backgroundColor: withAlpha(accent, 0.09),
+                        borderColor: withAlpha(accent, 0.28),
                       },
                     ]}
                     onPress={() => openSheet(cat)}
                     activeOpacity={0.85}
                   >
                     {art ? (
-                      <View
-                        style={[
-                          styles.catArtGlow,
-                          { boxShadow: `0 0 20px ${withAlpha(accent, 0.55)}` },
-                        ]}
-                      >
+                      <View style={styles.catArtGlow}>
                         <Image source={art} style={[styles.catArt, webCategoryArt]} />
                       </View>
                     ) : (
@@ -576,9 +571,9 @@ const styles = StyleSheet.create({
   hero: {
     minHeight: 150,
     borderRadius: THEME.radius.xl,
-    borderWidth: 1.4,
-    borderColor: THEME.lines.strong,
-    backgroundColor: 'rgba(91, 44, 196, 0.22)',
+    borderWidth: 1,
+    borderColor: THEME.lines.hairline,
+    backgroundColor: THEME.surfaces.surface,
     overflow: 'hidden',
     marginTop: 8,
     marginBottom: 12,
@@ -607,7 +602,7 @@ const styles = StyleSheet.create({
     marginBottom: 3,
   },
   heroSubtitle: {
-    color: '#CBBFE8',
+    color: THEME.text.muted,
     fontSize: 10.5,
     fontFamily: THEME.fonts.extraBold,
     lineHeight: 14,
@@ -621,7 +616,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   heroRandomText: {
-    color: '#241050',
+    color: THEME.text.onBrass,
     fontSize: 11,
     fontFamily: THEME.fonts.extraBold,
     fontWeight: '900',
@@ -631,9 +626,9 @@ const styles = StyleSheet.create({
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(10, 4, 24, 0.72)',
+    backgroundColor: THEME.surfaces.sunken,
     borderRadius: THEME.radius.md,
-    borderWidth: 1.4,
+    borderWidth: 1,
     borderColor: THEME.lines.hairline,
     paddingHorizontal: 14,
     paddingVertical: 10,
@@ -641,7 +636,7 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    color: '#FFFFFF',
+    color: THEME.text.primary,
     fontSize: 13,
     fontFamily: THEME.fonts.medium,
   },
@@ -653,11 +648,11 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   tabFilterPill: {
-    backgroundColor: 'rgba(10, 4, 24, 0.72)',
+    backgroundColor: THEME.surfaces.sunken,
     borderRadius: THEME.radius.md,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderWidth: 1.2,
+    borderWidth: 1,
     borderColor: THEME.lines.hairline,
   },
   tabFilterPillActive: {
@@ -665,12 +660,12 @@ const styles = StyleSheet.create({
     borderColor: '#FFC43D',
   },
   tabFilterText: {
-    color: '#94A3B8',
+    color: THEME.text.muted,
     fontSize: 12,
     fontFamily: THEME.fonts.extraBold,
   },
   tabFilterTextActive: {
-    color: '#241050',
+    color: THEME.text.onBrass,
     fontWeight: '900',
   },
 
@@ -688,21 +683,14 @@ const styles = StyleSheet.create({
   catCellWide: { width: '32%' },
   catCard: {
     borderRadius: THEME.radius.xl,
-    borderWidth: 1.4,
+    borderWidth: 1,
     alignItems: 'center',
     paddingTop: 16,
     paddingBottom: 12,
     paddingHorizontal: 10,
   },
   catArtGlow: {
-    borderRadius: THEME.radius.lg,
     marginBottom: 8,
-    ...Platform.select({
-      ios: {
-      },
-      android: { elevation: 8 },
-      web: {},
-    }),
   },
   catArt: {
     width: 84,
