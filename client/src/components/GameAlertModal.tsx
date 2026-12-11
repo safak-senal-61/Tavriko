@@ -182,9 +182,6 @@ const styles = StyleSheet.create({
   },
   iconWrap: {
     marginBottom: 14,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 1,
-    shadowRadius: 22,
     elevation: 8,
   },
   eyebrow: {

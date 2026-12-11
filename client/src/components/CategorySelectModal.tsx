@@ -503,12 +503,6 @@ const styles = StyleSheet.create({
   subCardActive: {
     borderColor: '#00F0FF',
     backgroundColor: 'rgba(0,240,255,0.12)',
-    ...Platform.select({
-      web: { boxShadow: '0 0 14px rgba(0,240,255,0.45)' } as any,
-      ios: {
-      },
-      default: {},
-    }),
   },
   subCardEmpty: { opacity: 0.7, borderStyle: 'dashed' },
   subArt: { width: 54, height: 54 },
@@ -576,7 +570,7 @@ const styles = StyleSheet.create({
     width: '100%',
     backgroundColor: '#1E0E3D',
     borderRadius: 30,
-    borderWidth: 2,
+    borderWidth: 1,
     borderColor: 'rgba(154, 107, 255, 0.4)',
     paddingVertical: 24,
     paddingHorizontal: 16,
@@ -587,9 +581,7 @@ const styles = StyleSheet.create({
       android: {
         elevation: 18,
       },
-      web: {
-        boxShadow: '0px 20px 50px rgba(107, 60, 255, 0.45)',
-      },
+      web: {},
     }),
   },
   headerBar: {

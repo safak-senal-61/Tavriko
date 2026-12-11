@@ -7,8 +7,9 @@ import {
   Animated,
   Platform,
 } from 'react-native';
-import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
+import Svg, { Rect } from 'react-native-svg';
 import { sound } from '../services/soundService';
+import { THEME } from '../theme/tokens';
 
 interface SegmentedFilterProps {
   activeTab: 'general' | 'special';
@@ -60,12 +61,6 @@ export const SegmentedFilter: React.FC<SegmentedFilterProps> = ({
         ]}
       >
         <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
-          <Defs>
-            <LinearGradient id="tavrikoPillGrad" x1="0" y1="0" x2="1" y2="0">
-              <Stop offset="0" stopColor="#6B3CFF" />
-              <Stop offset="1" stopColor="#5ADBB5" />
-            </LinearGradient>
-          </Defs>
           <Rect
             x="0"
             y="0"
@@ -73,10 +68,7 @@ export const SegmentedFilter: React.FC<SegmentedFilterProps> = ({
             height="100%"
             rx="20"
             ry="20"
-            fill="url(#tavrikoPillGrad)"
-            stroke="#FFFFFF"
-            strokeWidth="1.2"
-            strokeOpacity={0.4}
+            fill={THEME.brass.base}
           />
         </Svg>
       </Animated.View>
@@ -136,9 +128,7 @@ const styles = StyleSheet.create({
       android: {
         elevation: 6,
       },
-      web: {
-        filter: 'drop-shadow(0px 4px 10px rgba(90, 219, 181, 0.35))',
-      },
+      web: {},
     }),
   },
   tabButton: {
@@ -155,10 +145,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   tabTextActive: {
-    color: '#FFFFFF',
-    textShadowColor: 'rgba(0, 0, 0, 0.4)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 3,
+    color: THEME.text.onBrass,
   },
   tabTextInactive: {
     color: '#A79BC4',
