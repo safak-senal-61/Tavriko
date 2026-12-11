@@ -146,7 +146,9 @@ const styles = StyleSheet.create({
     borderRadius: THEME.radius.md,
   },
   playerRowMe: {
-    backgroundColor: '#6B3CFF',
+    backgroundColor: THEME.surfaces.elevated,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 196, 61, 0.7)',
   },
   rankText: {
     width: 18,
