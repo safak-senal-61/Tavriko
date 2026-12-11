@@ -1645,7 +1645,7 @@ export const kit = StyleSheet.create({
     bottom: 4,
     left: 4,
     borderRadius: THEME.radius.sm,
-    backgroundColor: KIT.violet,
+    backgroundColor: THEME.brass.base,
   },
   segBtn: {
     flex: 1,
@@ -1661,7 +1661,7 @@ export const kit = StyleSheet.create({
     fontFamily: THEME.fonts.extraBold,
   },
   segTextActive: {
-    color: '#FFFFFF',
+    color: THEME.text.onBrass,
   },
   chipsWrap: {
     marginHorizontal: -16,
