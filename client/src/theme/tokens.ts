@@ -84,6 +84,36 @@ export const THEME = {
     general_culture: { primary: '#9A6BFF', accent: '#5A27C8' },
     mixed: { primary: '#6B3CFF', accent: '#FF7A2F' },
   } as Record<CategoryId, { primary: string; accent: string }>,
+  // ---------------------------------------------------------------------
+  // Anlamsal katman. Renk dünyası: kadife moru zemin, pirinç sarısı vurgu.
+  // Zemin/yüzey/çizgi/metin nötr kalır; renk yalnızca varlıkların (3B
+  // görseller, kategori ikonları) ve tek vurgunun içinde yaşar.
+  // ---------------------------------------------------------------------
+  surfaces: {
+    base: '#150A2A',
+    sunken: '#100620',
+    surface: '#1E1038',
+    elevated: '#271548',
+    overlay: 'rgba(10, 4, 24, 0.72)',
+  },
+  lines: {
+    hairline: 'rgba(255, 255, 255, 0.10)',
+    strong: 'rgba(255, 255, 255, 0.18)',
+    brass: 'rgba(255, 196, 61, 0.45)',
+  },
+  text: {
+    primary: '#FFFFFF',
+    secondary: '#D9CDF5',
+    muted: '#B4A3D6',
+    onBrass: '#2A1500',
+  },
+  // Vurgu: pirinç. Butonlar, seçili durum ve tek önemli sayı için.
+  brass: {
+    base: '#FFC43D',
+    light: '#FFE27A',
+    deep: '#C98A12',
+    lip: '#8A5A08',
+  },
   spacing: {
     xs: 4,
     sm: 8,
@@ -93,11 +123,14 @@ export const THEME = {
     xxl: 24,
     xxxl: 32,
   },
+  // Yarıçap hiyerarşisi: küçük kontrol < girdi < kart < panel.
+  // İç yarıçap = dış yarıçap - aradaki boşluk, en az 4.
   radius: {
+    xs: 6,
     sm: 10,
     md: 14,
     lg: 18,
-    xl: 20,
+    xl: 22,
     xxl: 26,
     full: 9999,
   },
@@ -134,6 +167,24 @@ export const THEME = {
       fontSize: 11,
       letterSpacing: 0.4,
     },
+  },
+  // Tip ölçeği: yedi adım, her adımda satır yüksekliği tanımlı.
+  // Hiyerarşi ağırlıktan değil boyut ve renkten gelir; küçük metinde
+  // negatif harf aralığı yok.
+  type: {
+    display: { fontFamily: 'Nunito_900Black', fontSize: 34, lineHeight: 40 },
+    title: { fontFamily: 'Nunito_900Black', fontSize: 24, lineHeight: 30 },
+    headline: { fontFamily: 'Nunito_800ExtraBold', fontSize: 19, lineHeight: 25 },
+    body: { fontFamily: 'Nunito_700Bold', fontSize: 15, lineHeight: 21 },
+    label: { fontFamily: 'Nunito_700Bold', fontSize: 13, lineHeight: 18 },
+    caption: { fontFamily: 'Nunito_700Bold', fontSize: 12, lineHeight: 16 },
+    micro: { fontFamily: 'Nunito_800ExtraBold', fontSize: 11, lineHeight: 14 },
+  },
+  motion: {
+    fast: 120,
+    base: 180,
+    slow: 260,
+    easing: [0.2, 0, 0, 1] as const,
   },
 };
 export function getCategoryTheme(categoryId?: CategoryId) {

@@ -1101,32 +1101,22 @@ export const TavrikoScreen: React.FC<{
           <View style={styles.equippedBgDim} pointerEvents="none" />
         </View>
       )}
-      {/* Radial Top Purple Glow */}
-      <View
-        style={[styles.topRadialGlow, proTheme ? { backgroundColor: proTheme.accent } : null]}
-        pointerEvents="none"
-      />
-      {/* Bottom Magenta/Cyan Ambient Glows */}
-      <View
-        style={[styles.bottomGlowOrb, proTheme ? { backgroundColor: proTheme.accent2 } : null]}
-        pointerEvents="none"
-      />
-      <View
-        style={[styles.sideCyanOrb, proTheme ? { backgroundColor: proTheme.accent } : null]}
-        pointerEvents="none"
-      />
-      {/* PRO/VIP arayüz tonu: süre boyunca tüm ekran hafif tema rengine bürünür,
-          süre bitince otomatik kalkar */}
+      {/* Zemin: tek tonlu kadife moru. Renk ve doku yalnızca içerikte
+          (3B görseller, kategori ikonları) yaşar; arka planda ışık küresi,
+          renk lekesi veya çapraz şerit yok. */}
+      {!activeBg && (
+        <GradientFill
+          colors={[THEME.surfaces.elevated, THEME.surfaces.base, THEME.surfaces.sunken]}
+          stops={[0, 0.55, 1]}
+        />
+      )}
+      {/* PRO/VIP arayüz tonu: yalnızca ince bir renk tülü, küre/parlama yok. */}
       {proTheme && (
         <View
           style={[styles.proThemeTint, { backgroundColor: proTheme.bgTint }]}
           pointerEvents="none"
         />
       )}
-      {/* Subtle Diagonal Stripes */}
-      <View style={styles.stripe1} pointerEvents="none" />
-      <View style={styles.stripe2} pointerEvents="none" />
-      <View style={styles.stripe3} pointerEvents="none" />
       {children}
     </View>
   );
@@ -1409,7 +1399,6 @@ const NavBarBase = <K extends string>({
           style={[styles.navPill, { width: slot - 8, left: 10 + idx * slot }]}
           pointerEvents="none"
         >
-          <GradientFill direction="vertical" colors={['#7C4DFF', '#5A2BD8']} />
           <View style={styles.navPillDot} />
         </View>
       )}
@@ -1503,7 +1492,7 @@ export const TavrikoSecondaryBottomNav: React.FC<{
 const styles = StyleSheet.create({
   screenRoot: {
     flex: 1,
-    backgroundColor: '#1B0C38',
+    backgroundColor: THEME.surfaces.base,
     paddingHorizontal: 16,
     paddingTop: Platform.OS === 'ios' ? 44 : 26,
     overflow: 'hidden',
@@ -1533,63 +1522,6 @@ const styles = StyleSheet.create({
     bottom: 0,
     backgroundColor: 'rgba(10, 4, 24, 0.55)',
   },
-  topRadialGlow: {
-    position: 'absolute',
-    top: -120,
-    left: -40,
-    right: -40,
-    height: 360,
-    borderRadius: 220,
-    backgroundColor: '#5b2cc4',
-    opacity: 0.45,
-  },
-  bottomGlowOrb: {
-    position: 'absolute',
-    bottom: -140,
-    right: -60,
-    width: 320,
-    height: 320,
-    borderRadius: 160,
-    backgroundColor: '#9A27D8',
-    opacity: 0.24,
-  },
-  sideCyanOrb: {
-    position: 'absolute',
-    top: 240,
-    left: -100,
-    width: 240,
-    height: 240,
-    borderRadius: 120,
-    backgroundColor: '#247FE0',
-    opacity: 0.18,
-  },
-  stripe1: {
-    position: 'absolute',
-    top: -100,
-    left: -120,
-    width: 600,
-    height: 28,
-    backgroundColor: 'rgba(0,0,0,0.12)',
-    transform: [{ rotate: '-25deg' }],
-  },
-  stripe2: {
-    position: 'absolute',
-    top: 160,
-    left: -120,
-    width: 650,
-    height: 28,
-    backgroundColor: 'rgba(0,0,0,0.12)',
-    transform: [{ rotate: '-25deg' }],
-  },
-  stripe3: {
-    position: 'absolute',
-    top: 440,
-    left: -120,
-    width: 650,
-    height: 28,
-    backgroundColor: 'rgba(0,0,0,0.12)',
-    transform: [{ rotate: '-25deg' }],
-  },
   topBarRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1600,9 +1532,9 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.22)',
-    backgroundColor: 'rgba(24, 11, 52, 0.92)',
+    borderWidth: 1,
+    borderColor: THEME.lines.hairline,
+    backgroundColor: THEME.surfaces.surface,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 0,
@@ -1630,18 +1562,19 @@ const styles = StyleSheet.create({
   currencyPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(10, 4, 24, 0.72)',
+    backgroundColor: THEME.surfaces.surface,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
-    paddingHorizontal: 14,
+    borderColor: THEME.lines.hairline,
+    paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 20,
-    gap: 5,
+    borderRadius: 18,
+    gap: 6,
   },
   currencyText: {
-    color: '#FFFFFF',
+    color: THEME.text.primary,
     fontSize: 13,
     fontFamily: THEME.fonts.extraBold,
+    fontVariant: ['tabular-nums'],
   },
   avatarCircleWrap: {
     width: 40,
@@ -1689,7 +1622,7 @@ const styles = StyleSheet.create({
   },
   btn3DBase: {
     minHeight: 50,
-    borderRadius: 16,
+    borderRadius: THEME.radius.md,
     paddingHorizontal: 24,
     alignItems: 'center',
     justifyContent: 'center',
@@ -1729,7 +1662,7 @@ const styles = StyleSheet.create({
   btn3DTextBase: {
     fontFamily: THEME.fonts.display,
     fontSize: 18,
-    letterSpacing: 0.5,
+    letterSpacing: 0.2,
   },
   btn3DTextGold: {
     color: '#3B1500',
@@ -1753,12 +1686,12 @@ const styles = StyleSheet.create({
     left: 14,
     right: 14,
     bottom: 14,
-    height: 66,
-    borderRadius: 24,
+    height: 64,
+    borderRadius: THEME.radius.xl,
     paddingHorizontal: 6,
-    backgroundColor: '#130933',
+    backgroundColor: THEME.surfaces.surface,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: THEME.lines.hairline,
     flexDirection: 'row',
     alignItems: 'center',
     ...Platform.select({
@@ -1794,9 +1727,12 @@ const styles = StyleSheet.create({
     left: 10,
     top: 7,
     bottom: 7,
-    borderRadius: 17,
+    borderRadius: 15,
     overflow: 'hidden',
     alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.07)',
+    borderWidth: 1,
+    borderColor: THEME.lines.hairline,
   },
   navPillDot: {
     position: 'absolute',
@@ -1831,9 +1767,9 @@ const styles = StyleSheet.create({
     paddingLeft: 3,
   },
   navLabel: {
-    fontSize: 10.5,
+    fontSize: 11,
     fontFamily: THEME.fonts.extraBold,
-    color: 'rgba(217, 205, 245, 0.7)',
+    color: THEME.text.muted,
   },
   navLabelActive: {
     color: '#FFFFFF',
