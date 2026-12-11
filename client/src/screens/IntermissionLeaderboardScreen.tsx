@@ -91,12 +91,12 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: THEME.radius.lg,
     backgroundColor: 'rgba(255, 255, 255, 0.12)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
+    borderColor: THEME.lines.strong,
   },
   closeBtnText: {
     color: '#FFFFFF',
@@ -132,8 +132,8 @@ const styles = StyleSheet.create({
   listCard: {
     backgroundColor: 'rgba(255, 255, 255, 0.09)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.14)',
-    borderRadius: 20,
+    borderColor: THEME.lines.strong,
+    borderRadius: THEME.radius.lg,
     padding: 8,
     gap: 4,
   },
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
     height: 50,
     paddingHorizontal: 12,
     gap: 10,
-    borderRadius: 14,
+    borderRadius: THEME.radius.md,
   },
   playerRowMe: {
     backgroundColor: '#6B3CFF',

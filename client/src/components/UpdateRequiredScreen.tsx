@@ -99,14 +99,14 @@ const styles = StyleSheet.create({
   title: { fontFamily: THEME.fonts.black, fontSize: 28, color: '#FFFFFF', textAlign: 'center', marginBottom: 10 },
   body: { fontFamily: THEME.fonts.bold, fontSize: 15, lineHeight: 22, color: '#D9CDF5', textAlign: 'center', marginBottom: 18 },
   points: {
-    alignSelf: 'stretch', gap: 10, padding: 14, borderRadius: 18, marginBottom: 18,
-    backgroundColor: 'rgba(255,255,255,0.07)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)',
+    alignSelf: 'stretch', gap: 10, padding: 14, borderRadius: THEME.radius.lg, marginBottom: 18,
+    backgroundColor: 'rgba(255,255,255,0.07)', borderWidth: 1, borderColor: THEME.lines.hairline,
   },
   point: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   pointText: { flex: 1, fontFamily: THEME.fonts.bold, fontSize: 14, color: '#FFFFFF' },
   notice: { fontFamily: THEME.fonts.bold, fontSize: 13, lineHeight: 19, color: '#FFB4BE', textAlign: 'center', marginBottom: 14 },
   primary: {
-    alignSelf: 'stretch', minHeight: 54, borderRadius: 16, overflow: 'hidden', alignItems: 'center', justifyContent: 'center',
+    alignSelf: 'stretch', minHeight: 54, borderRadius: THEME.radius.md, overflow: 'hidden', alignItems: 'center', justifyContent: 'center',
     borderBottomWidth: 4, borderBottomColor: THEME.colors.btnGoldLip,
   },
   primaryFill: { borderRadius: 16 },

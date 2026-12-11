@@ -316,10 +316,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 12,
+    borderRadius: THEME.radius.md,
     backgroundColor: 'rgba(255, 255, 255, 0.07)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: THEME.lines.hairline,
   },
   myRankLabel: {
     color: 'rgba(217, 205, 245, 0.7)',
@@ -335,10 +335,10 @@ const styles = StyleSheet.create({
   segment: {
     flexDirection: 'row',
     padding: 4,
-    borderRadius: 14,
+    borderRadius: THEME.radius.md,
     backgroundColor: 'rgba(10, 4, 30, 0.55)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: THEME.lines.hairline,
     marginBottom: 18,
   },
   segmentThumb: {
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
     top: 4,
     bottom: 4,
     left: 4,
-    borderRadius: 10,
+    borderRadius: THEME.radius.sm,
     backgroundColor: '#6B3CFF',
   },
   segmentBtn: {
@@ -376,8 +376,8 @@ const styles = StyleSheet.create({
     padding: 14,
     backgroundColor: 'rgba(20, 8, 52, 0.6)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    borderRadius: 18,
+    borderColor: THEME.lines.hairline,
+    borderRadius: THEME.radius.lg,
   },
   listColumn: { flex: 6, minWidth: 0 },
   panelTitle: {
@@ -438,8 +438,8 @@ const styles = StyleSheet.create({
   listCard: {
     backgroundColor: 'rgba(20, 8, 52, 0.6)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    borderRadius: 18,
+    borderColor: THEME.lines.hairline,
+    borderRadius: THEME.radius.lg,
     paddingVertical: 4,
     overflow: 'hidden',
   },

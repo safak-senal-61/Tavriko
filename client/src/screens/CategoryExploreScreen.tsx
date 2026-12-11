@@ -575,9 +575,9 @@ const styles = StyleSheet.create({
   // Kahraman başlık kartı
   hero: {
     minHeight: 150,
-    borderRadius: 24,
+    borderRadius: THEME.radius.xl,
     borderWidth: 1.4,
-    borderColor: 'rgba(255, 255, 255, 0.14)',
+    borderColor: THEME.lines.strong,
     backgroundColor: 'rgba(91, 44, 196, 0.22)',
     overflow: 'hidden',
     marginTop: 8,
@@ -616,7 +616,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     marginTop: 8,
     backgroundColor: '#FFC43D',
-    borderRadius: 12,
+    borderRadius: THEME.radius.md,
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
@@ -632,9 +632,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: 'rgba(10, 4, 24, 0.72)',
-    borderRadius: 16,
+    borderRadius: THEME.radius.md,
     borderWidth: 1.4,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: THEME.lines.hairline,
     paddingHorizontal: 14,
     paddingVertical: 10,
     marginBottom: 12,
@@ -654,11 +654,11 @@ const styles = StyleSheet.create({
   },
   tabFilterPill: {
     backgroundColor: 'rgba(10, 4, 24, 0.72)',
-    borderRadius: 14,
+    borderRadius: THEME.radius.md,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderWidth: 1.2,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderColor: THEME.lines.hairline,
   },
   tabFilterPillActive: {
     backgroundColor: '#FFC43D',
@@ -687,7 +687,7 @@ const styles = StyleSheet.create({
   gridWide: { justifyContent: 'flex-start', columnGap: '2%' },
   catCellWide: { width: '32%' },
   catCard: {
-    borderRadius: 22,
+    borderRadius: THEME.radius.xl,
     borderWidth: 1.4,
     alignItems: 'center',
     paddingTop: 16,
@@ -695,14 +695,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   catArtGlow: {
-    borderRadius: 18,
+    borderRadius: THEME.radius.lg,
     marginBottom: 8,
     ...Platform.select({
       ios: {
-        shadowColor: '#8B5CF6',
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.5,
-        shadowRadius: 14,
       },
       android: { elevation: 8 },
       web: {},
@@ -736,7 +732,7 @@ const styles = StyleSheet.create({
   },
   catCountPill: {
     backgroundColor: 'rgba(90, 219, 181, 0.12)',
-    borderRadius: 8,
+    borderRadius: THEME.radius.sm,
     paddingHorizontal: 7,
     paddingVertical: 2,
   },
@@ -824,7 +820,7 @@ const styles = StyleSheet.create({
   sheetClose: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: THEME.radius.md,
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -841,7 +837,7 @@ const styles = StyleSheet.create({
   },
   sheetStatPill: {
     backgroundColor: 'rgba(90, 219, 181, 0.12)',
-    borderRadius: 10,
+    borderRadius: THEME.radius.sm,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
@@ -867,7 +863,7 @@ const styles = StyleSheet.create({
   },
   subChip: {
     width: '48.4%',
-    borderRadius: 14,
+    borderRadius: THEME.radius.md,
     borderWidth: 1.2,
     flexDirection: 'row',
     alignItems: 'center',

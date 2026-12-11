@@ -180,15 +180,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     maxWidth: '92%',
     backgroundColor: 'rgba(16, 6, 32, 0.92)',
-    borderRadius: 22,
-    borderWidth: 1.5,
+    borderRadius: THEME.radius.xl,
+    borderWidth: 1,
     borderColor: 'rgba(255, 90, 106, 0.5)',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    shadowColor: 'rgba(255, 90, 106, 0.35)',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 1,
-    shadowRadius: 18,
     ...(Platform.OS === 'web'
       ? { boxShadow: '0 8px 28px rgba(255, 90, 106, 0.28)' as any }
       : { elevation: 12 }),
@@ -203,7 +199,7 @@ const styles = StyleSheet.create({
   iconWrap: {
     width: 40,
     height: 40,
-    borderRadius: 14,
+    borderRadius: THEME.radius.md,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255, 90, 106, 0.14)',

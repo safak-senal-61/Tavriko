@@ -96,11 +96,11 @@ export const NotificationToast: React.FC<{ onOpen: () => void }> = ({ onOpen }) 
 
 const styles = StyleSheet.create({
   bell: { width: 26, height: 26, justifyContent: 'center', alignItems: 'center', overflow: 'visible' },
-  badge: { position: 'absolute', right: -6, top: -6, height: 18, borderRadius: 9, backgroundColor: '#FFC43D', borderWidth: 1, borderColor: '#281447', alignItems: 'center', justifyContent: 'center' },
+  badge: { position: 'absolute', right: -6, top: -6, height: 18, borderRadius: THEME.radius.sm, backgroundColor: '#FFC43D', borderWidth: 1, borderColor: '#281447', alignItems: 'center', justifyContent: 'center' },
   badgeSingle: { width: 18 },
   badgeWide: { minWidth: 18, paddingHorizontal: 4 },
   badgeText: { color: '#29143E', fontFamily: THEME.fonts.extraBold, fontSize: 11, lineHeight: 14, includeFontPadding: false, textAlign: 'center' },
-  toast: { position: 'absolute', top: 76, left: 12, right: 12, zIndex: 100, flexDirection: 'row', backgroundColor: '#2C1B48', borderRadius: 22, borderWidth: 1, borderColor: '#8060A5', paddingLeft: 12, paddingVertical: 10, ...Platform.select({ web: { boxShadow: '0 12px 32px #09041488' }, default: { elevation: 15 } }) },
+  toast: { position: 'absolute', top: 76, left: 12, right: 12, zIndex: 100, flexDirection: 'row', backgroundColor: '#2C1B48', borderRadius: THEME.radius.xl, borderWidth: 1, borderColor: '#8060A5', paddingLeft: 12, paddingVertical: 10, ...Platform.select({ web: { boxShadow: '0 12px 32px #09041488' }, default: { elevation: 15 } }) },
   toastBody: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, minWidth: 0 },
   toastImage: { width: 44, height: 48 },
   copy: { flex: 1, minWidth: 0, gap: 3 },

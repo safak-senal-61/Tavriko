@@ -153,7 +153,7 @@ export const AchievementState: React.FC<{ done: boolean; roomy?: boolean }> = ({
 );
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#21123F', borderRadius: 24, borderWidth: 1, borderColor: 'rgba(230,195,255,0.24)', overflow: 'hidden', padding: 16, marginTop: 8, marginBottom: 16, gap: 12 },
+  card: { backgroundColor: '#21123F', borderRadius: THEME.radius.xl, borderWidth: 1, borderColor: 'rgba(230,195,255,0.24)', overflow: 'hidden', padding: 16, marginTop: 8, marginBottom: 16, gap: 12 },
   compact: { marginTop: 10, padding: 12 },
   small: { marginTop: 6, padding: 10 },
   heroSmall: { gap: 8 },
@@ -166,15 +166,15 @@ const styles = StyleSheet.create({
   narrowTitle: { fontSize: 22, lineHeight: 26 },
   description: { color: '#E2D7F5', fontFamily: THEME.fonts.body, fontSize: 12, lineHeight: 18, marginTop: 8 },
   perks: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between' },
-  perk: { width: '48%', flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(10,4,25,0.32)', borderRadius: 14, padding: 8, gap: 6 },
+  perk: { width: '48%', flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(10,4,25,0.32)', borderRadius: THEME.radius.md, padding: 8, gap: 6 },
   perkImage: { width: 32, height: 32 },
   perkText: { color: '#F4EEFF', fontFamily: THEME.fonts.bold, fontSize: 12, flexShrink: 1 },
-  action: { minHeight: 48, backgroundColor: '#FFC43D', borderRadius: 14, borderBottomWidth: 3, borderBottomColor: '#B87C18', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 10 },
+  action: { minHeight: 48, backgroundColor: '#FFC43D', borderRadius: THEME.radius.md, borderBottomWidth: 3, borderBottomColor: '#B87C18', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, padding: 10 },
   actionText: { color: '#281543', fontFamily: THEME.fonts.extraBold, fontSize: 13, flexShrink: 1, textAlign: 'center' },
   guestAction: { backgroundColor: 'rgba(111,227,193,0.10)', borderWidth: 1, borderColor: 'rgba(111,227,193,0.4)', borderBottomColor: 'rgba(111,227,193,0.4)', borderBottomWidth: 1 },
   guestActionText: { color: '#B7F5E1' },
   footnote: { color: '#D9CDF5', textAlign: 'center', fontFamily: THEME.fonts.body, fontSize: 12 },
-  state: { flexDirection: 'row', gap: 3, alignItems: 'center', paddingHorizontal: 6, paddingVertical: 3, borderRadius: 8, backgroundColor: 'rgba(217,205,245,0.08)' },
+  state: { flexDirection: 'row', gap: 3, alignItems: 'center', paddingHorizontal: 6, paddingVertical: 3, borderRadius: THEME.radius.sm, backgroundColor: 'rgba(217,205,245,0.08)' },
   stateDone: { backgroundColor: 'rgba(111,227,193,0.12)' },
   stateText: { color: '#D9CDF5', fontFamily: THEME.fonts.bold, fontSize: 12 },
 });

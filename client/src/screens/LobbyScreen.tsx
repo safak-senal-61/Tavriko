@@ -143,13 +143,9 @@ const CodeCardShell: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     return {
       width: '100%',
       backgroundColor: '#1E0E3D',
-      borderRadius: 20,
-      borderWidth: 1.5,
+      borderRadius: THEME.radius.lg,
+      borderWidth: 1,
       borderColor: `rgba(255, 206, 80, ${0.55 + 0.45 * t})`,
-      shadowColor: '#FFC837',
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.14 + 0.18 * t,
-      shadowRadius: 10,
       elevation: 6,
     };
   });
@@ -1154,17 +1150,13 @@ const styles = StyleSheet.create({
   heroBanner: {
     width: '100%',
     height: 170,
-    borderRadius: 22,
+    borderRadius: THEME.radius.xl,
     overflow: 'hidden',
     marginBottom: 14,
     borderWidth: 1,
     borderColor: 'rgba(255, 200, 55, 0.25)',
     ...Platform.select({
       ios: {
-        shadowColor: '#7A3FE0',
-        shadowOffset: { width: 0, height: 8 },
-        shadowOpacity: 0.4,
-        shadowRadius: 16,
       },
       android: { elevation: 10 },
       web: {
@@ -1203,7 +1195,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
+    borderColor: THEME.lines.strong,
   },
   heroPillText: {
     fontSize: 10,
@@ -1256,12 +1248,12 @@ const styles = StyleSheet.create({
   codeIconBtn: {
     width: 40,
     height: 40,
-    borderRadius: 12,
+    borderRadius: THEME.radius.md,
     backgroundColor: 'rgba(255, 255, 255, 0.09)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.15)',
+    borderColor: THEME.lines.strong,
   },
   codeIconBtnActive: {
     borderColor: '#5ADBB5',
@@ -1280,7 +1272,7 @@ const styles = StyleSheet.create({
   specChip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 14,
+    borderRadius: THEME.radius.md,
     backgroundColor: 'rgba(58, 28, 113, 0.65)',
     borderWidth: 1,
     borderColor: 'rgba(154, 107, 255, 0.35)',
@@ -1321,7 +1313,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#1E0E3D',
-    borderRadius: 16,
+    borderRadius: THEME.radius.md,
     paddingVertical: 10,
     paddingHorizontal: 12,
     borderWidth: 1,
@@ -1356,7 +1348,7 @@ const styles = StyleSheet.create({
   statusChip: {
     paddingHorizontal: 12,
     paddingVertical: 5,
-    borderRadius: 12,
+    borderRadius: THEME.radius.md,
   },
   statusReady: {
     backgroundColor: 'rgba(90, 219, 181, 0.15)',
@@ -1380,7 +1372,7 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     width: 28,
     height: 28,
-    borderRadius: 14,
+    borderRadius: THEME.radius.md,
     backgroundColor: 'rgba(255, 65, 108, 0.2)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1421,14 +1413,10 @@ const styles = StyleSheet.create({
   // ---- Arkadaş Davet Kartı (animasyonlu, arka plan görselli) ----
   friendInviteCard: {
     width: '100%',
-    borderRadius: 18,
+    borderRadius: THEME.radius.lg,
     overflow: 'hidden',
-    borderWidth: 1.5,
+    borderWidth: 1,
     backgroundColor: '#150A38',
-    shadowColor: '#7C4DFF',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.3,
-    shadowRadius: 14,
     elevation: 8,
   },
   friendInviteBg: {
@@ -1500,17 +1488,13 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 420,
     maxHeight: '82%',
-    borderRadius: 22,
+    borderRadius: THEME.radius.xl,
     backgroundColor: '#150B3B',
-    shadowColor: '#6B3CFF',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.4,
-    shadowRadius: 24,
     elevation: 14,
   },
   friendModalCard: {
     flexShrink: 1,
-    borderRadius: 22,
+    borderRadius: THEME.radius.xl,
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: '#6551A4',
@@ -1538,7 +1522,7 @@ const styles = StyleSheet.create({
   friendModalCloseBtn: {
     width: 44,
     height: 44,
-    borderRadius: 10,
+    borderRadius: THEME.radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
@@ -1590,7 +1574,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(155, 140, 255, 0.14)',
-    borderRadius: 24,
+    borderRadius: THEME.radius.xl,
     borderWidth: 2,
     borderColor: 'rgba(155, 140, 255, 0.35)',
     shadowColor: '#9B8CFF',
@@ -1624,7 +1608,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   friendInviteBtn: {
-    borderRadius: 12,
+    borderRadius: THEME.radius.md,
     width: 88,
     minHeight: 44,
     paddingHorizontal: 5,
@@ -1653,7 +1637,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 12,
     paddingHorizontal: 18,
-    borderRadius: 16,
+    borderRadius: THEME.radius.md,
     backgroundColor: 'rgba(23, 11, 51, 0.55)',
     borderWidth: 1,
     borderColor: 'rgba(90, 219, 181, 0.35)',
@@ -1688,8 +1672,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     paddingHorizontal: 14,
-    borderRadius: 16,
-    borderWidth: 1.5,
+    borderRadius: THEME.radius.md,
+    borderWidth: 1,
     borderStyle: 'dashed',
     borderColor: 'rgba(154, 107, 255, 0.35)',
     backgroundColor: 'rgba(23, 11, 51, 0.4)',
@@ -1697,7 +1681,7 @@ const styles = StyleSheet.create({
   emptySlotPlusCircle: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: THEME.radius.md,
     backgroundColor: 'rgba(90, 219, 181, 0.15)',
     borderWidth: 1,
     borderColor: '#5ADBB5',
@@ -1744,7 +1728,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: '#1E0E3D',
-    borderRadius: 24,
+    borderRadius: THEME.radius.xl,
     borderWidth: 1,
     borderColor: 'rgba(154, 107, 255, 0.3)',
     paddingVertical: 6,
@@ -1754,7 +1738,7 @@ const styles = StyleSheet.create({
   reactionTouch: {
     paddingVertical: 4,
     paddingHorizontal: 6,
-    borderRadius: 12,
+    borderRadius: THEME.radius.md,
   },
   reactionEmojiText: {
     fontSize: 22,
@@ -1772,10 +1756,10 @@ const styles = StyleSheet.create({
   quickChip: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 14,
+    borderRadius: THEME.radius.md,
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.15)',
+    borderColor: THEME.lines.strong,
   },
   quickChipText: {
     color: '#D9CDF5',
@@ -1792,7 +1776,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: '100%',
     backgroundColor: '#1E0E3D',
-    borderRadius: 20,
+    borderRadius: THEME.radius.lg,
     borderWidth: 1,
     borderColor: 'rgba(154, 107, 255, 0.3)',
     paddingVertical: 14,
@@ -1807,10 +1791,10 @@ const styles = StyleSheet.create({
   disabledStartBtn: {
     width: '100%',
     height: 52,
-    borderRadius: 24,
+    borderRadius: THEME.radius.xl,
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: THEME.lines.hairline,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1843,7 +1827,7 @@ const styles = StyleSheet.create({
   inviteShareBtn: {
     width: '100%',
     height: 48,
-    borderRadius: 24,
+    borderRadius: THEME.radius.xl,
     backgroundColor: '#5ADBB5',
     flexDirection: 'row',
     alignItems: 'center',
@@ -1851,10 +1835,6 @@ const styles = StyleSheet.create({
     gap: 8,
     ...Platform.select({
       ios: {
-        shadowColor: '#5ADBB5',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.35,
-        shadowRadius: 8,
       },
       android: {
         elevation: 6,
@@ -1888,9 +1868,9 @@ const styles = StyleSheet.create({
   readyToggleBtn: {
     width: '100%',
     height: 52,
-    borderRadius: 24,
+    borderRadius: THEME.radius.xl,
     backgroundColor: 'rgba(90, 219, 181, 0.15)',
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: '#5ADBB5',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1940,17 +1920,13 @@ const styles = StyleSheet.create({
     gap: 8,
     paddingVertical: 7,
     paddingHorizontal: 12,
-    borderRadius: 20,
+    borderRadius: THEME.radius.lg,
     backgroundColor: 'rgba(23, 11, 51, 0.94)',
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: '#5ADBB5',
     maxWidth: 280,
     ...Platform.select({
       ios: {
-        shadowColor: '#5ADBB5',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.4,
-        shadowRadius: 8,
       },
       android: {
         elevation: 6,

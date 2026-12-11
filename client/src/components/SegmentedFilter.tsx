@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
   track: {
     backgroundColor: 'rgba(18, 7, 44, 0.92)',
     borderRadius: 24,
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: 'rgba(154, 107, 255, 0.35)',
     flexDirection: 'row',
     alignItems: 'center',
@@ -132,10 +132,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...Platform.select({
       ios: {
-        shadowColor: '#5ADBB5',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.45,
-        shadowRadius: 8,
       },
       android: {
         elevation: 6,

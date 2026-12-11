@@ -210,9 +210,9 @@ const styles = StyleSheet.create({
   },
   sheet: {
     backgroundColor: '#1E0E3E',
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: 'rgba(255, 196, 61, 0.35)',
-    borderRadius: 24,
+    borderRadius: THEME.radius.xl,
     width: '100%',
     maxWidth: 420,
     maxHeight: '85%',
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#6B3CFF',
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 8,
+    borderRadius: THEME.radius.sm,
   },
   meTagText: {
     color: '#FFFFFF',
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: THEME.radius.md,
     backgroundColor: 'rgba(255, 255, 255, 0.1)',
     justifyContent: 'center',
     alignItems: 'center',
@@ -291,7 +291,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 196, 61, 0.2)',
     paddingHorizontal: 10,
     paddingVertical: 3,
-    borderRadius: 12,
+    borderRadius: THEME.radius.md,
     marginBottom: 6,
   },
   badgeText: {
@@ -316,7 +316,7 @@ const styles = StyleSheet.create({
     borderColor: '#6B3CFF',
     paddingHorizontal: 12,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: THEME.radius.md,
     marginTop: 8,
   },
   titlePillText: {
@@ -327,11 +327,11 @@ const styles = StyleSheet.create({
   rankLevelRow: {
     flexDirection: 'row',
     backgroundColor: 'rgba(10, 4, 24, 0.6)',
-    borderRadius: 16,
+    borderRadius: THEME.radius.md,
     paddingVertical: 12,
     paddingHorizontal: 8,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: THEME.lines.hairline,
     marginBottom: 14,
   },
   rankLevelItem: {
@@ -368,11 +368,11 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: '46%',
     backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    borderRadius: 14,
+    borderRadius: THEME.radius.md,
     padding: 12,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: THEME.lines.hairline,
   },
   statVal: {
     fontFamily: THEME.fonts.display,
@@ -387,10 +387,10 @@ const styles = StyleSheet.create({
   },
   accuracyCard: {
     backgroundColor: 'rgba(10, 4, 24, 0.6)',
-    borderRadius: 14,
+    borderRadius: THEME.radius.md,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: THEME.lines.hairline,
   },
   accuracyHeader: {
     flexDirection: 'row',

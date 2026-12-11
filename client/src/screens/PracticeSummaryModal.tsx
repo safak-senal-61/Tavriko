@@ -147,11 +147,11 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 440,
     alignSelf: 'center',
-    borderRadius: 24,
+    borderRadius: THEME.radius.xl,
     padding: 20,
     backgroundColor: '#241050',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderColor: THEME.lines.strong,
     alignItems: 'center',
   },
   title: {
@@ -176,10 +176,10 @@ const styles = StyleSheet.create({
   statBox: {
     flex: 1,
     paddingVertical: 10,
-    borderRadius: 16,
+    borderRadius: THEME.radius.md,
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: THEME.lines.hairline,
     alignItems: 'center',
   },
   statVal: {
@@ -194,10 +194,10 @@ const styles = StyleSheet.create({
   rewardCard: {
     width: '100%',
     padding: 14,
-    borderRadius: 18,
+    borderRadius: THEME.radius.lg,
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: THEME.lines.hairline,
     marginBottom: 16,
   },
   rewardTop: {
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(10, 4, 24, 0.72)',
     paddingHorizontal: 12,
     paddingVertical: 4,
-    borderRadius: 16,
+    borderRadius: THEME.radius.md,
   },
   coinText: {
     color: '#FFFFFF',
