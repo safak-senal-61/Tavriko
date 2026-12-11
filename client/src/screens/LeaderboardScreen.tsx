@@ -183,7 +183,7 @@ export const LeaderboardScreen: React.FC<LeaderboardScreenProps> = ({
                 <InfoHint
                   topic={key === 'weekly' ? 'lp' : 'xp'}
                   size={18}
-                  color={activeTab === key ? '#FFFFFF' : '#FFC43D'}
+                  color={activeTab === key ? THEME.text.onBrass : '#FFC43D'}
                   label={key === 'weekly' ? 'Lig Puanı (LP) nedir, nasıl kazanılır?' : 'XP nedir, nasıl kazanılır?'}
                 />
               </View>
@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
     bottom: 4,
     left: 4,
     borderRadius: THEME.radius.sm,
-    backgroundColor: '#6B3CFF',
+    backgroundColor: THEME.brass.base,
   },
   segmentBtn: {
     flex: 1,
@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
     fontFamily: THEME.fonts.extraBold,
   },
   segmentTextActive: {
-    color: '#FFFFFF',
+    color: THEME.text.onBrass,
   },
   emptyText: {
     color: '#D9CDF5',

@@ -874,9 +874,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: THEME.lines.hairline,
   },
-  filterChipActive: { backgroundColor: 'rgba(107, 60, 255, 0.45)', borderColor: 'rgba(168,140,255,0.8)' },
+  filterChipActive: { backgroundColor: THEME.brass.base, borderColor: THEME.brass.base },
   filterText: { color: KIT.muted, fontSize: 12, fontFamily: THEME.fonts.bold },
-  filterTextActive: { color: '#FFFFFF' },
+  filterTextActive: { color: THEME.text.onBrass },
   trackHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
