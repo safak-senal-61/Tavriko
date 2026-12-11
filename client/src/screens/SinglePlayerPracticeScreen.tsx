@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
   chip: {
     flex: 1,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: THEME.radius.md,
     backgroundColor: 'rgba(255, 255, 255, 0.10)',
     alignItems: 'center',
   },
@@ -183,10 +183,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    borderRadius: 20,
+    borderRadius: THEME.radius.lg,
     backgroundColor: 'rgba(255, 255, 255, 0.09)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.14)',
+    borderColor: THEME.lines.strong,
     marginBottom: 12,
   },
   toggleLabel: {
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
     top: 3,
     width: 20,
     height: 20,
-    borderRadius: 10,
+    borderRadius: THEME.radius.sm,
     backgroundColor: '#FFFFFF',
   },
   lastPracticeCard: {
@@ -214,10 +214,10 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: 16,
     paddingVertical: 12,
-    borderRadius: 20,
+    borderRadius: THEME.radius.lg,
     backgroundColor: 'rgba(255, 255, 255, 0.09)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.14)',
+    borderColor: THEME.lines.strong,
     marginBottom: 20,
   },
   lastPracticeText: {

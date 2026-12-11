@@ -459,7 +459,7 @@ export const MatchmakingRadarScreen: React.FC<MatchmakingRadarScreenProps> = ({
               left: 34 * radarScale,
               right: 34 * radarScale,
               bottom: 34 * radarScale,
-              borderColor: 'rgba(255, 255, 255, 0.16)',
+              borderColor: THEME.lines.strong,
             },
           ]}
         />
@@ -471,7 +471,7 @@ export const MatchmakingRadarScreen: React.FC<MatchmakingRadarScreenProps> = ({
               left: 68 * radarScale,
               right: 68 * radarScale,
               bottom: 68 * radarScale,
-              borderColor: 'rgba(255, 255, 255, 0.12)',
+              borderColor: THEME.lines.hairline,
             },
           ]}
         />
@@ -483,7 +483,7 @@ export const MatchmakingRadarScreen: React.FC<MatchmakingRadarScreenProps> = ({
               left: 102 * radarScale,
               right: 102 * radarScale,
               bottom: 102 * radarScale,
-              borderColor: 'rgba(255, 255, 255, 0.08)',
+              borderColor: THEME.lines.hairline,
             },
           ]}
         />
@@ -605,9 +605,9 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     alignItems: 'center',
     backgroundColor: '#2B1A46',
-    borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.16)',
-    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: THEME.lines.strong,
+    borderRadius: THEME.radius.md,
     paddingVertical: 10,
     paddingHorizontal: 7,
     gap: 5,
@@ -618,7 +618,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(111, 227, 193, 0.3)',
   },
   myAvatarWrap: {
-    borderRadius: 18,
+    borderRadius: THEME.radius.lg,
     borderWidth: 2,
     borderColor: '#7CFC8A',
     overflow: 'hidden',
@@ -688,9 +688,9 @@ const styles = StyleSheet.create({
   vsBadgeSmall: {
     width: 28,
     height: 28,
-    borderRadius: 14,
+    borderRadius: THEME.radius.md,
     backgroundColor: '#FFB21E',
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
@@ -757,7 +757,7 @@ const styles = StyleSheet.create({
   ring: {
     position: 'absolute',
     borderRadius: 999,
-    borderWidth: 1.5,
+    borderWidth: 1,
   },
   radarCrossHorizontal: {
     position: 'absolute',
@@ -776,7 +776,7 @@ const styles = StyleSheet.create({
     bottom: 20,
     width: 76,
     height: 36,
-    borderRadius: 18,
+    borderRadius: THEME.radius.lg,
     flexDirection: 'row',
     gap: 6,
     backgroundColor: '#26183C',
@@ -804,7 +804,7 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     borderRadius: 999,
-    borderWidth: 1.5,
+    borderWidth: 1,
   },
   blipCore: {
     width: '100%',

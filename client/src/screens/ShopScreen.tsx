@@ -1006,9 +1006,9 @@ export const ShopScreen: React.FC<ShopScreenProps> = ({
 
 const styles = StyleSheet.create({
   purchasePending: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, marginBottom: 12 },
-  walletSection: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, borderWidth: 1, borderColor: '#5D4A77', backgroundColor: '#251B3B', padding: 10, marginBottom: 16 },
+  walletSection: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: THEME.radius.md, borderWidth: 1, borderColor: '#5D4A77', backgroundColor: '#251B3B', padding: 10, marginBottom: 16 },
   walletSummary: { flex: 1, gap: 4, paddingRight: 8 },
-  passCard: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255, 200, 55, 0.55)', backgroundColor: '#2E1F3F', padding: 12, marginBottom: 16 },
+  passCard: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: THEME.radius.md, borderWidth: 1, borderColor: 'rgba(255, 200, 55, 0.55)', backgroundColor: '#2E1F3F', padding: 12, marginBottom: 16 },
   passCardArt: { width: 64, height: 64 },
   passCardTitle: { fontFamily: THEME.fonts.extraBold, color: '#FFD879', fontSize: 17 },
   passCardActions: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginTop: 4 },
@@ -1047,9 +1047,9 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 18,
+    borderRadius: THEME.radius.lg,
     backgroundColor: '#1E0E3D',
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: 'rgba(154, 107, 255, 0.25)',
   },
   categoryTabActive: {
@@ -1068,7 +1068,7 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
   },
   statusBanner: {
-    borderRadius: 14,
+    borderRadius: THEME.radius.md,
     paddingVertical: 8,
     paddingHorizontal: 14,
     marginVertical: 8,
@@ -1107,7 +1107,7 @@ const styles = StyleSheet.create({
   productCard: {
     width: '48%',
     backgroundColor: KIT.card,
-    borderRadius: 18,
+    borderRadius: THEME.radius.lg,
     borderWidth: 1,
     borderColor: KIT.border,
     paddingTop: 16,
@@ -1119,10 +1119,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...Platform.select({
       ios: {
-        shadowColor: '#000000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 8,
       },
       android: {
         elevation: 4,
@@ -1148,7 +1144,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FF416C',
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 8,
+    borderRadius: THEME.radius.sm,
   },
   promoBadgeText: {
     color: '#FFFFFF',
@@ -1159,7 +1155,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFC837',
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 8,
+    borderRadius: THEME.radius.sm,
   },
   bonusBadgeText: {
     color: '#12052C',
@@ -1188,11 +1184,11 @@ const styles = StyleSheet.create({
     bottom: 4,
     paddingHorizontal: 7,
     height: 20,
-    borderRadius: 10,
+    borderRadius: THEME.radius.sm,
     justifyContent: 'center',
     backgroundColor: 'rgba(10, 4, 30, 0.8)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
+    borderColor: THEME.lines.strong,
   },
   zoomHintText: {
     color: '#FFFFFF',
@@ -1209,10 +1205,10 @@ const styles = StyleSheet.create({
     marginHorizontal: 2,
     marginBottom: 12,
     padding: 12,
-    borderRadius: 16,
+    borderRadius: THEME.radius.md,
     backgroundColor: 'rgba(255,255,255,0.07)',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
+    borderColor: THEME.lines.hairline,
   },
   nickCollectionTitle: {
     color: '#FFFFFF',
@@ -1228,11 +1224,11 @@ const styles = StyleSheet.create({
   namePlate: {
     paddingHorizontal: 12,
     height: 44,
-    borderRadius: 12,
+    borderRadius: THEME.radius.md,
     justifyContent: 'center',
     backgroundColor: 'rgba(10, 4, 30, 0.6)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: THEME.lines.hairline,
     maxWidth: 160,
     minWidth: 120,
   },
@@ -1274,22 +1270,16 @@ const styles = StyleSheet.create({
   },
   nameEffectGold: {
     color: '#FFD970',
-    textShadowColor: 'rgba(255, 200, 55, 0.85)',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 10,
   },
   nameEffectFire: {
     color: '#FF8A3D',
-    textShadowColor: 'rgba(255, 65, 30, 0.9)',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowRadius: 10,
   },
   boosterTag: {
     position: 'absolute',
     bottom: -4,
     right: -4,
     backgroundColor: '#FF416C',
-    borderRadius: 8,
+    borderRadius: THEME.radius.sm,
     paddingHorizontal: 4,
     paddingVertical: 1,
   },
@@ -1303,7 +1293,7 @@ const styles = StyleSheet.create({
     bottom: -4,
     left: -4,
     backgroundColor: '#2A0F63',
-    borderRadius: 9,
+    borderRadius: THEME.radius.sm,
     padding: 2,
   },
   boosterTimerWrap: {
@@ -1351,7 +1341,7 @@ const styles = StyleSheet.create({
   priceBtn: {
     width: '100%',
     height: 38,
-    borderRadius: 14,
+    borderRadius: THEME.radius.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1387,7 +1377,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 340,
     backgroundColor: '#1E0E3D',
-    borderRadius: 24,
+    borderRadius: THEME.radius.xl,
     borderWidth: 2,
     borderColor: '#FFC837',
     padding: 20,
@@ -1434,8 +1424,8 @@ const styles = StyleSheet.create({
   durationChip: {
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 14,
-    borderWidth: 1.5,
+    borderRadius: THEME.radius.md,
+    borderWidth: 1,
     borderColor: 'rgba(197, 165, 245, 0.35)',
     backgroundColor: 'rgba(52, 34, 78, 0.6)',
   },
@@ -1475,7 +1465,7 @@ const styles = StyleSheet.create({
   modalCancelBtn: {
     flex: 1,
     height: 44,
-    borderRadius: 14,
+    borderRadius: THEME.radius.md,
     backgroundColor: 'rgba(255, 255, 255, 0.1)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1488,7 +1478,7 @@ const styles = StyleSheet.create({
   modalConfirmBtn: {
     flex: 1,
     height: 44,
-    borderRadius: 14,
+    borderRadius: THEME.radius.md,
     backgroundColor: '#FFC837',
     alignItems: 'center',
     justifyContent: 'center',

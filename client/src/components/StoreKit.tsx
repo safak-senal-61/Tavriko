@@ -539,7 +539,7 @@ export const AnimatedFrame: React.FC<{
           height: inner,
           borderRadius: inner / 2,
           overflow: 'hidden',
-          borderWidth: 1.5,
+          borderWidth: 1,
           borderColor: def.colors[0],
           backgroundColor: '#170733',
         }}
@@ -844,8 +844,8 @@ export const AnimatedBackgroundThumb: React.FC<{
             height: av,
             borderRadius: av / 2,
             overflow: 'hidden',
-            borderWidth: 1.5,
-            borderColor: 'rgba(255,255,255,0.7)',
+            borderWidth: 1,
+            borderColor: THEME.lines.strong,
           }}
         >
           <CharacterAvatar seed={seed} size={av} />
@@ -953,7 +953,7 @@ export const BackgroundThumb: React.FC<{
       {src && <Image source={src} style={kit.heroImg} resizeMode="cover" />}
       <View style={[kit.phoneNotch, { width: width * 0.3 }]} />
       <View style={{ alignItems: 'center', marginTop: h * 0.14 }}>
-        <View style={{ width: av, height: av, borderRadius: av / 2, overflow: 'hidden', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.7)' }}>
+        <View style={{ width: av, height: av, borderRadius: av / 2, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)' }}>
           <CharacterAvatar seed={seed} size={av} />
         </View>
         <Text style={[kit.phoneName, { fontSize: Math.max(8, width * 0.09) }]} numberOfLines={1}>
@@ -1408,7 +1408,7 @@ export const kit = StyleSheet.create({
   phone: {
     overflow: 'hidden',
     borderWidth: 2,
-    borderColor: 'rgba(255, 255, 255, 0.22)',
+    borderColor: THEME.lines.strong,
     backgroundColor: '#14062F',
   },
   phoneNotch: {
@@ -1432,7 +1432,7 @@ export const kit = StyleSheet.create({
     borderRadius: 5,
     backgroundColor: 'rgba(10, 4, 30, 0.55)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: THEME.lines.hairline,
   },
   pvBackdrop: {
     flex: 1,
@@ -1446,10 +1446,10 @@ export const kit = StyleSheet.create({
     maxWidth: 360,
     aspectRatio: 9 / 17,
     maxHeight: '96%',
-    borderRadius: 32,
+    borderRadius: THEME.radius.xxl,
     overflow: 'hidden',
     borderWidth: 3,
-    borderColor: 'rgba(255, 255, 255, 0.18)',
+    borderColor: THEME.lines.strong,
     backgroundColor: '#14062F',
   },
   pvTopBar: {
@@ -1466,7 +1466,7 @@ export const kit = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'rgba(10, 4, 30, 0.6)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.15)',
+    borderColor: THEME.lines.strong,
   },
   pvCloseText: {
     color: '#FFFFFF',
@@ -1486,7 +1486,7 @@ export const kit = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 3,
-    borderColor: 'rgba(255, 255, 255, 0.8)',
+    borderColor: THEME.lines.strong,
     marginVertical: 38,
   },
   pvName: {
@@ -1510,10 +1510,10 @@ export const kit = StyleSheet.create({
   pvStat: {
     flex: 1,
     height: 62,
-    borderRadius: 14,
+    borderRadius: THEME.radius.md,
     backgroundColor: 'rgba(10, 4, 30, 0.55)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: THEME.lines.hairline,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,
@@ -1548,7 +1548,7 @@ export const kit = StyleSheet.create({
   pvAction: {
     height: 40,
     paddingHorizontal: 16,
-    borderRadius: 12,
+    borderRadius: THEME.radius.md,
     backgroundColor: '#FFC837',
     justifyContent: 'center',
   },
@@ -1577,7 +1577,7 @@ export const kit = StyleSheet.create({
     marginTop: 2,
   },
   hero: {
-    borderRadius: 18,
+    borderRadius: THEME.radius.lg,
     overflow: 'hidden',
     borderWidth: 1,
     borderColor: KIT.border,
@@ -1633,7 +1633,7 @@ export const kit = StyleSheet.create({
   segment: {
     flexDirection: 'row',
     padding: 4,
-    borderRadius: 14,
+    borderRadius: THEME.radius.md,
     backgroundColor: 'rgba(10, 4, 30, 0.55)',
     borderWidth: 1,
     borderColor: KIT.border,
@@ -1644,7 +1644,7 @@ export const kit = StyleSheet.create({
     top: 4,
     bottom: 4,
     left: 4,
-    borderRadius: 10,
+    borderRadius: THEME.radius.sm,
     backgroundColor: KIT.violet,
   },
   segBtn: {
@@ -1696,7 +1696,7 @@ export const kit = StyleSheet.create({
   },
   empty: {
     backgroundColor: KIT.card,
-    borderRadius: 18,
+    borderRadius: THEME.radius.lg,
     borderWidth: 1,
     borderColor: KIT.border,
     paddingVertical: 24,
@@ -1723,7 +1723,7 @@ export const kit = StyleSheet.create({
     backgroundColor: KIT.gold,
     paddingHorizontal: 22,
     height: 44,
-    borderRadius: 14,
+    borderRadius: THEME.radius.md,
     justifyContent: 'center',
   },
   emptyBtnText: {

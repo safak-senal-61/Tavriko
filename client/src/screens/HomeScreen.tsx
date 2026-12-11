@@ -576,7 +576,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 };
 
 const styles = StyleSheet.create({
-  rewardsBanner: { marginTop: 10, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: '#85613B', backgroundColor: '#2D1744' },
+  rewardsBanner: { marginTop: 10, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 10, paddingVertical: 6, borderRadius: THEME.radius.md, borderWidth: 1, borderColor: '#85613B', backgroundColor: '#2D1744' },
   rewardsArt: { height: 42, width: 50 },
   rewardsTitle: { color: '#FFE28B', fontFamily: THEME.fonts.extraBold, fontSize: 17 },
   rewardsSubtitle: { color: '#E4D5F5', fontSize: 12 },
@@ -650,7 +650,7 @@ const styles = StyleSheet.create({
     height: 36,
     paddingLeft: 5,
     paddingRight: 12,
-    borderRadius: 18,
+    borderRadius: THEME.radius.lg,
     backgroundColor: THEME.surfaces.surface,
     borderWidth: 1,
     borderColor: THEME.lines.hairline,
@@ -695,7 +695,7 @@ const styles = StyleSheet.create({
     height: 10,
     borderRadius: 5,
     backgroundColor: '#FF3B5C',
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: '#14082E',
   },
   // ---- Misafir ----
@@ -704,7 +704,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 196, 61, 0.10)',
     borderWidth: 1,
     borderColor: THEME.lines.brass,
-    borderRadius: 12,
+    borderRadius: THEME.radius.md,
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
@@ -970,7 +970,7 @@ const styles = StyleSheet.create({
   academyIconWrap: {
     width: 42,
     height: 42,
-    borderRadius: 14,
+    borderRadius: THEME.radius.md,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255, 196, 61, 0.12)',
@@ -991,7 +991,7 @@ const styles = StyleSheet.create({
   academyButton: {
     paddingHorizontal: 12,
     paddingVertical: 9,
-    borderRadius: 14,
+    borderRadius: THEME.radius.md,
     backgroundColor: '#FFC857',
   },
   academyButtonText: {

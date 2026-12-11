@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
     maxWidth: 440,
     alignSelf: 'center',
     backgroundColor: '#1E0E45',
-    borderRadius: 26,
+    borderRadius: THEME.radius.xxl,
     borderWidth: 2,
     padding: 22,
     alignItems: 'center',
@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
   statusBadge: {
     paddingHorizontal: 12,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: THEME.radius.md,
     marginBottom: 12,
   },
   statusBadgeSuccess: {
@@ -189,10 +189,10 @@ const styles = StyleSheet.create({
   rewardsBox: {
     width: '100%',
     backgroundColor: 'rgba(8, 3, 20, 0.65)',
-    borderRadius: 16,
+    borderRadius: THEME.radius.md,
     padding: 12,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderColor: THEME.lines.hairline,
     alignItems: 'center',
     marginBottom: 16,
   },
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.08)',
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 10,
+    borderRadius: THEME.radius.sm,
   },
   rewardItemVal: {
     color: '#FFC43D',

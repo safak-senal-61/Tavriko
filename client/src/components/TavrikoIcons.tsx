@@ -936,7 +936,7 @@ export const TavrikoBadgeBanner: React.FC<{
       paddingVertical: 7 * scale,
       borderRadius: 20 * scale,
       backgroundColor: 'rgba(67, 40, 168, 0.55)',
-      borderWidth: 1.5,
+      borderWidth: 1,
       borderColor: 'rgba(130, 196, 255, 0.38)',
     }}
   >
@@ -1531,7 +1531,7 @@ const styles = StyleSheet.create({
   iconButton: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: THEME.radius.xl,
     borderWidth: 1,
     borderColor: THEME.lines.hairline,
     backgroundColor: THEME.surfaces.surface,
@@ -1540,10 +1540,6 @@ const styles = StyleSheet.create({
     padding: 0,
     ...Platform.select({
       ios: {
-        shadowColor: '#000000',
-        shadowOffset: { width: 0, height: 3 },
-        shadowOpacity: 0.35,
-        shadowRadius: 5,
       },
       android: {
         elevation: 4,
@@ -1567,7 +1563,7 @@ const styles = StyleSheet.create({
     borderColor: THEME.lines.hairline,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 18,
+    borderRadius: THEME.radius.lg,
     gap: 6,
   },
   currencyText: {
@@ -1579,7 +1575,7 @@ const styles = StyleSheet.create({
   avatarCircleWrap: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: THEME.radius.lg,
     overflow: 'hidden',
   },
   proThemeTint: {
@@ -1596,7 +1592,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 196, 61, 0.35)',
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 16,
+    borderRadius: THEME.radius.md,
   },
   guestBadgeText: {
     color: '#FFC43D',
@@ -1613,7 +1609,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#B8560A',
     paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 16,
+    borderRadius: THEME.radius.md,
   },
   guestLoginCtaText: {
     color: '#3B1500',
@@ -1654,7 +1650,7 @@ const styles = StyleSheet.create({
   },
   btn3DGlass: {
     backgroundColor: 'rgba(255, 255, 255, 0.10)',
-    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderColor: THEME.lines.strong,
     borderWidth: 1,
     borderBottomWidth: 2,
     borderBottomColor: 'rgba(255, 255, 255, 0.22)',

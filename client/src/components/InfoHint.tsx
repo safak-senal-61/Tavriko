@@ -168,7 +168,7 @@ export const InfoHint: React.FC<InfoHintProps> = ({ topic, size = 20, color = '#
 
 const styles = StyleSheet.create({
   badge: {
-    borderWidth: 1.5,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255, 196, 61, 0.12)',
@@ -185,9 +185,9 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 420,
     backgroundColor: '#1E0E45',
-    borderRadius: 24,
-    borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderRadius: THEME.radius.xl,
+    borderWidth: 1,
+    borderColor: THEME.lines.strong,
     padding: 20,
     ...Platform.select({
       web: { boxShadow: '0 16px 48px rgba(0,0,0,0.6)' } as any,
@@ -214,7 +214,7 @@ const styles = StyleSheet.create({
   },
   section: {
     backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    borderRadius: 14,
+    borderRadius: THEME.radius.md,
     padding: 12,
     marginBottom: 10,
   },
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
   closeBtn: {
     marginTop: 8,
     minHeight: 46,
-    borderRadius: 14,
+    borderRadius: THEME.radius.md,
     backgroundColor: '#FFC43D',
     alignItems: 'center',
     justifyContent: 'center',

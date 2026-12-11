@@ -138,10 +138,6 @@ const styles = StyleSheet.create({
     borderColor: '#00F0FF',
     ...Platform.select({
       ios: {
-        shadowColor: '#00F0FF',
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.95,
-        shadowRadius: 16,
       },
       android: {
         elevation: 12,

@@ -81,17 +81,17 @@ export function FlexibleUpdateCard({ eligible, bottomOffset }: Props) {
 
 const styles = StyleSheet.create({
   card: {
-    position: 'absolute', left: 12, right: 12, flexDirection: 'row', gap: 12, padding: 14, borderRadius: 20,
-    backgroundColor: '#22123F', borderWidth: 1.5, borderColor: 'rgba(255,196,61,0.55)',
+    position: 'absolute', left: 12, right: 12, flexDirection: 'row', gap: 12, padding: 14, borderRadius: THEME.radius.lg,
+    backgroundColor: '#22123F', borderWidth: 1, borderColor: 'rgba(255,196,61,0.55)',
     shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 12,
   },
-  icon: { width: 44, height: 44, borderRadius: 14, backgroundColor: '#FFC43D', alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 44, height: 44, borderRadius: THEME.radius.md, backgroundColor: '#FFC43D', alignItems: 'center', justifyContent: 'center' },
   iconReady: { backgroundColor: '#5ADBB5' },
   texts: { flex: 1, paddingRight: 18 },
   title: { fontFamily: THEME.fonts.black, fontSize: 16, color: '#FFFFFF' },
   body: { fontFamily: THEME.fonts.bold, fontSize: 13, lineHeight: 18, color: '#D9CDF5', marginTop: 2 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 10 },
-  primary: { minHeight: 40, minWidth: 110, paddingHorizontal: 16, borderRadius: 12, backgroundColor: '#FFC43D', alignItems: 'center', justifyContent: 'center' },
+  primary: { minHeight: 40, minWidth: 110, paddingHorizontal: 16, borderRadius: THEME.radius.md, backgroundColor: '#FFC43D', alignItems: 'center', justifyContent: 'center' },
   primaryReady: { backgroundColor: '#8FF0CF' },
   primaryText: { fontFamily: THEME.fonts.black, fontSize: 14, color: '#3B1500' },
   later: { minHeight: 40, paddingHorizontal: 12, justifyContent: 'center' },

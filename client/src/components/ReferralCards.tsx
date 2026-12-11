@@ -127,7 +127,7 @@ export function ReferralCards({ base, token, userId, pendingToken, onClear, onCo
   </>;
 }
 const s = StyleSheet.create({
-  card: { borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: '#715295', marginBottom: 16 },
+  card: { borderRadius: THEME.radius.xl, overflow: 'hidden', borderWidth: 1, borderColor: '#715295', marginBottom: 16 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 16 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 7, justifyContent: 'space-between' },
   eyebrow: { color: '#F3D58B', fontFamily: THEME.fonts.extraBold, fontSize: 12, letterSpacing: 0.8 },
@@ -136,14 +136,14 @@ const s = StyleSheet.create({
   gold: { color: '#FFD270', fontFamily: THEME.fonts.extraBold, fontSize: 12, lineHeight: 19 },
   footer: { borderTopWidth: 1, borderTopColor: '#70508F', padding: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 48 },
   details: { padding: 16, paddingTop: 8, gap: 14 },
-  link: { flexDirection: 'row', gap: 10, alignItems: 'center', borderRadius: 14, backgroundColor: '#211337', padding: 12 },
+  link: { flexDirection: 'row', gap: 10, alignItems: 'center', borderRadius: THEME.radius.md, backgroundColor: '#211337', padding: 12 },
   stats: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 6 },
   actions: { flexDirection: 'row', gap: 10 },
   rule: { flexDirection: 'row', gap: 9, alignItems: 'flex-start' },
   fine: { color: '#D1BEDF', fontFamily: THEME.fonts.body, fontSize: 12, lineHeight: 18 },
   error: { color: '#FFC0C8', fontFamily: THEME.fonts.bold, fontSize: 13, lineHeight: 19, marginVertical: 8 },
-  success: { color: '#91F1D1', fontFamily: THEME.fonts.bold, fontSize: 13, padding: 12, backgroundColor: '#173F39', borderRadius: 12, marginBottom: 14 },
-  pending: { backgroundColor: '#30204D', borderColor: '#5ADBB5', borderWidth: 1, borderRadius: 24, padding: 16, marginBottom: 16 },
+  success: { color: '#91F1D1', fontFamily: THEME.fonts.bold, fontSize: 13, padding: 12, backgroundColor: '#173F39', borderRadius: THEME.radius.md, marginBottom: 14 },
+  pending: { backgroundColor: '#30204D', borderColor: '#5ADBB5', borderWidth: 1, borderRadius: THEME.radius.xl, padding: 16, marginBottom: 16 },
   person: { flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 14 },
   name: { color: '#FFFFFF', fontFamily: THEME.fonts.display, fontSize: 20 },
   close: { padding: 8, minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center' },
