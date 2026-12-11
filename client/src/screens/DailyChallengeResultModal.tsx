@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     backgroundColor: '#1E0E45',
     borderRadius: THEME.radius.xxl,
-    borderWidth: 2,
+    borderWidth: 1,
     padding: 22,
     alignItems: 'center',
   },
