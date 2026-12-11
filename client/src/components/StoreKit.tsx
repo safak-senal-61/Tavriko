@@ -1682,16 +1682,16 @@ export const kit = StyleSheet.create({
     borderColor: KIT.border,
   },
   chipOn: {
-    backgroundColor: '#FFFFFF',
-    borderColor: '#FFFFFF',
+    backgroundColor: THEME.brass.base,
+    borderColor: THEME.brass.base,
   },
   chipText: {
-    color: 'rgba(217, 205, 245, 0.85)',
+    color: THEME.text.secondary,
     fontSize: 13,
     fontFamily: THEME.fonts.bold,
   },
   chipTextOn: {
-    color: '#1A0B3B',
+    color: THEME.text.onBrass,
     fontFamily: THEME.fonts.extraBold,
   },
   empty: {
