@@ -22,7 +22,6 @@
     "build:shared": "npm --prefix shared run build",
     "build:server": "npm --prefix server run build",
     "build:client:web": "npm --prefix client run build:web",
-    "build:academy": "node scripts/build-academy.mjs",
     "build:client:pages": "npm run build:shared && node scripts/build-pages-web.mjs",
     "build:cloudflare": "npm --prefix cloudflare run build",
     "deploy:cloudflare": "npm --prefix cloudflare run deploy",

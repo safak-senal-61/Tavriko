@@ -656,52 +656,6 @@ export function createApp() {
       sendIndexHtml(res);
     });
 
-    // 4b. Quiz Akademisi (/akademi)
-    // Ayrı bir Vite build'i olarak aynı origin'de servis edilir; böylece
-    // oyuncunun Tavriko oturumu ve cüzdanı ek bir giriş adımı gerektirmeden
-    // Akademi'de görünür. Build: client/public/academy (bkz. scripts/build-academy.mjs)
-    const academyDir = path.join(clientDistDir, 'academy');
-    if (fs.existsSync(path.join(academyDir, 'index.html'))) {
-      // Doğrudan bağlantıyla giriş yok: erişim çerezi yoksa kilit sayfası döner.
-      const hasAcademyAccess = (req: express.Request): boolean =>
-        /(?:^|;\s*)tavriko_academy_access=1(?:;|$)/.test(req.headers.cookie || '');
-      app.use('/akademi', (req, res, next) => {
-        if (req.path !== '/' && req.path !== '/index.html') return next();
-        // Önbelleğe alınmış kabuk, çerezi olmayan ziyaretçiye oyunu göstermesin.
-        res.setHeader('Cache-Control', 'no-store');
-        if (hasAcademyAccess(req)) return res.sendFile(path.join(academyDir, 'index.html'));
-        // Mobil uygulama çerez taşıyamaz: butonun ürettiği tek kullanımlık
-        // kodu doğrula, erişim çerezini bırak ve kodu hash'e taşı.
-        const handoff = typeof req.query.oturum === 'string' ? req.query.oturum : undefined;
-        if (handoff) {
-          try {
-            const secret = getJwtSecret();
-            const payload = secret ? jwt.verify(handoff, secret) as { scope?: string } : undefined;
-            if (payload?.scope === 'quiz-academy-handoff') {
-              res.cookie('tavriko_academy_access', '1', {
-                httpOnly: true,
-                sameSite: 'lax',
-                secure: req.secure || req.get('x-forwarded-proto') === 'https',
-                path: '/akademi',
-                maxAge: 10 * 60 * 1000,
-              });
-              return res.redirect(302, `/akademi/#tavriko=${encodeURIComponent(handoff)}`);
-            }
-          } catch {
-            // Geçersiz veya süresi dolmuş kod: kilit sayfası gösterilir.
-          }
-        }
-        return res.sendFile(path.join(academyDir, 'lock.html'));
-      });
-      app.use('/akademi/assets', express.static(path.join(academyDir, 'assets'), { maxAge: '1y', immutable: true }));
-      app.use('/akademi', express.static(academyDir, { index: false, maxAge: '1h' }));
-      app.get('/akademi/*', (req, res, next) => {
-        if (req.path.includes('.')) return next();
-        res.setHeader('Cache-Control', 'no-cache');
-        res.sendFile(hasAcademyAccess(req) ? path.join(academyDir, 'index.html') : path.join(academyDir, 'lock.html'));
-      });
-    }
-
     // Short URLs redirect to /app
     app.get(['/play', '/game'], (req, res) => {
       res.redirect('/app');
