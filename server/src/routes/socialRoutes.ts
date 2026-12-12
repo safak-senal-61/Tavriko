@@ -13,6 +13,7 @@ import { walletRateLimitOptions } from '../middleware/walletRateLimit';
 const router = Router();
 const shopAvailabilityLimit = rateLimit({ ...walletRateLimitOptions, limit: 120 });
 const shopPurchaseLimit = rateLimit({ ...walletRateLimitOptions, limit: 40 });
+const notificationSeenLimit = rateLimit({ ...walletRateLimitOptions, limit: 30 });
 
 router.get('/leaderboard', async (req: Request, res: Response): Promise<void> => {
   try {
@@ -140,7 +141,7 @@ router.get('/notifications/:userId', requireUserAuth, async (req: Request, res: 
 });
 
 // Bildirim kutusu görüldü: hesap bazlı "görüldü" sınırını ileri taşır.
-router.post('/notifications/seen', requireUserAuth, async (req: Request, res: Response): Promise<void> => {
+router.post('/notifications/seen', notificationSeenLimit, requireUserAuth, async (req: Request, res: Response): Promise<void> => {
   try {
     const userId = req.authUserId;
     if (!userId) {
