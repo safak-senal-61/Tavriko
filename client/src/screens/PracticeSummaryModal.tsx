@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, Modal } from 'react-native';
+import { View, Text, StyleSheet, Modal, ScrollView } from 'react-native';
 import { calculateLevelFromXp, calculateMatchRewards, DifficultyLevel, DIFFICULTY_XP_LABEL } from '@trivia/shared';
 import { THEME } from '../theme/tokens';
 import { sound } from '../services/soundService';
@@ -60,8 +60,10 @@ export const PracticeSummaryModal: React.FC<PracticeSummaryModalProps> = ({
   const coinsShown = rewards ? rewards.coins : estimate.coins;
   const level = typeof userXp === 'number' && !isGuest ? calculateLevelFromXp(userXp) : null;
   return (
-    <Modal visible={visible} transparent animationType="fade">
+    <Modal visible={visible} transparent statusBarTranslucent animationType="fade">
       <View style={styles.overlay}>
+        {/* Kısa ekranlarda kart kesilmez; içerik kaydırılabilir. */}
+        <ScrollView style={{ width: '100%' }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 24 }} showsVerticalScrollIndicator={false}>
         <View style={styles.modalCard}>
           <TrophyIcon size={58} />
           <Text style={styles.title}>TUR TAMAMLANDI!</Text>
@@ -130,6 +132,7 @@ export const PracticeSummaryModal: React.FC<PracticeSummaryModalProps> = ({
             />
           </View>
         </View>
+        </ScrollView>
       </View>
     </Modal>
   );

@@ -661,11 +661,13 @@ export class PrismaService {
       bio: u.bio || undefined,
       avatarUrl: u.avatarUrl || 'av1',
       isGuest: false,
-      level: u.level,
+      // Seviye her zaman XP'den türetilir; seviye eğrisi değiştiğinde kayıtlı
+      // (eski) seviye beklemeden güncel eğriye göre gösterilir.
+      level: calculateLevelFromXp(u.xp || 0).level,
       xp: u.xp,
       coins: u.coins,
       gems: u.gems,
-      rankTitle: u.rankTitle,
+      rankTitle: calculateLevelFromXp(u.xp || 0).rankTitle,
       rankPoints: u.rankPoints,
       friendCode: u.friendCode,
       dailyStreak: u.dailyStreak,
@@ -4494,6 +4496,46 @@ export class PrismaService {
       return user.notifications.filter((n) => !this.isMockNotification(n));
     }
     return [];
+  }
+
+  /**
+   * Bildirim kutusunun hesap bazlı "görüldü" sınırı (epoch ms). Cihazdan
+   * bağımsızdır; uygulama silinip yeniden kurulsa bile eski bildirimler
+   * yeniden "okunmamış" sayılmaz.
+   */
+  public async getNotificationsSeenAt(userId: string): Promise<number> {
+    const memory = Number((this.users.get(userId)?.settings as any)?.notificationsSeenAt) || 0;
+    try {
+      const row = await this.rawClient.user.findUnique({ where: { id: userId }, select: { settings: true } });
+      const stored = Number((row?.settings as any)?.notificationsSeenAt) || 0;
+      return Math.max(memory, stored);
+    } catch {
+      return memory;
+    }
+  }
+
+  /** "Görüldü" sınırını yalnızca ileri taşır (geri alınamaz, gelecek zamana ayarlanamaz). */
+  public async markNotificationsSeen(userId: string, seenAt: number): Promise<number> {
+    const target = Math.min(Math.max(0, Math.floor(Number(seenAt) || 0)), Date.now());
+    const record = this.users.get(userId);
+    const memory = Math.max(Number((record?.settings as any)?.notificationsSeenAt) || 0, target);
+    if (record) record.settings = { ...record.settings, notificationsSeenAt: memory };
+    try {
+      const [saved] = await this.rawClient.$queryRaw<{ seen: bigint | number | null }[]>`
+        UPDATE "users"
+        SET "settings" = COALESCE("settings", '{}'::jsonb) || jsonb_build_object(
+          'notificationsSeenAt',
+          GREATEST(COALESCE(("settings"->>'notificationsSeenAt')::bigint, 0), ${target}::bigint)
+        )
+        WHERE "id" = ${userId}
+        RETURNING ("settings"->>'notificationsSeenAt')::bigint AS "seen"`;
+      const seen = Number(saved?.seen) || memory;
+      if (record) record.settings = { ...record.settings, notificationsSeenAt: seen };
+      return seen;
+    } catch (err: any) {
+      console.warn('[markNotificationsSeen] DB error:', err?.message);
+      return memory;
+    }
   }
 
   public async getUserNotificationsAsync(userId: string): Promise<NotificationItem[]> {

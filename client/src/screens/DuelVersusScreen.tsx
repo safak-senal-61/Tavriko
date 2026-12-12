@@ -65,7 +65,7 @@ export const DuelVersusScreen: React.FC<DuelVersusScreenProps> = ({
   }, [entrance, progress, breath, reduced]);
 
   return (
-    <TavrikoScreen>
+    <TavrikoScreen safeBottom>
       <View style={styles.top}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Eşleşmeden çık" style={styles.iconButton}
           onPress={() => { sound.playSound('tap'); onCancel?.(); }}>

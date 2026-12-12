@@ -27,7 +27,7 @@ interface NotificationsScreenProps {
 export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({
   user, apiBaseUrl, onBack, onAcceptDuel,
 }) => {
-  const { items, readIds, loading, hydrated, error, markRead, patch, refresh } = useNotificationStore();
+  const { items, readIds, seenAt, loading, hydrated, error, markRead, patch, refresh } = useNotificationStore();
   const count = useUnreadCount();
   const [filter, setFilter] = useState<'all' | 'unread' | 'invites'>('all');
   const [pending, setPending] = useState<{ id: string; action: 'accept' | 'decline' } | null>(null);
@@ -36,7 +36,7 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({
   // Includes late HTTP snapshots and WebSocket arrivals while this inbox is open.
   useEffect(() => { useNotificationStore.getState().markAllSeen(); }, [items]);
   const shown = items.filter(item =>
-    filter === 'unread' ? isUnread(item, readIds) : filter === 'invites' ? isInvitation(item) : true);
+    filter === 'unread' ? isUnread(item, readIds, seenAt) : filter === 'invites' ? isInvitation(item) : true);
 
   const handleRespond = async (notification: NotificationItem, action: 'accept' | 'decline') => {
     if (!user?.id || pending) return;
@@ -140,7 +140,7 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({
             </TouchableOpacity>
           </View>
         ) : shown.map(item => {
-          const fresh = isUnread(item, readIds);
+          const fresh = isUnread(item, readIds, seenAt);
           const visual = notificationVisual(item);
           const actionable = isInvitation(item) && !item.handled;
           const privateRoom = isPrivateRoomInvite(item);

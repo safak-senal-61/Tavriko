@@ -5,9 +5,14 @@ import type { NotificationItem } from '@trivia/shared';
 import { plainDisplayText } from '@trivia/shared';
 import { useGameStore } from './gameStore';
 import { PAGE_TTL, PageDataError, fetchPageJson, pageDataCache } from '../utils/pageDataCache';
-import { inboxUrl } from '../utils/pageResources';
+import { endpoint, inboxUrl } from '../utils/pageResources';
+import { DEFAULT_API_BASE } from '../config';
 
 const STORAGE_PREFIX = 'tavriko_notification_reads_v1:';
+const SEEN_PREFIX = 'tavriko_notification_seen_at_v1:';
+// SecureStore değerleri ~2 KB ile sınırlı; sunucu en fazla 50 bildirim döndürür.
+// Fazlası Android'de yazımı sessizce bozuyor ve okundu bilgisi kayboluyordu.
+const MAX_RECEIPTS = 60;
 const SAMPLE_PREFIXES = ['notif_fr_sample', 'notif_duel_sample', 'notif_rew_sample'];
 // Eski sürümlerin sahte varsayılan bildirimleri (tam eşleşme).
 const MOCK_IDS = ['notif_welcome', 'notif_duel_1', 'notif_season'];
@@ -25,11 +30,17 @@ export function cleanNotifications(items: NotificationItem[]): NotificationItem[
 export const isInvitation = (item: NotificationItem) =>
   ['friend', 'friend_request', 'duel', 'match_invite'].includes(item.type);
 
-export const isUnread = (item: NotificationItem, readIds: string[]) =>
-  !readIds.includes(item.id) && !(isInvitation(item) && item.handled);
+/**
+ * Okunmamış: bu cihazda okunmadı, hesap bazlı "görüldü" sınırından (seenAt)
+ * sonra oluşturuldu ve yanıtlanmış bir davet değil.
+ */
+export const isUnread = (item: NotificationItem, readIds: string[], seenAt = 0) =>
+  !readIds.includes(item.id)
+  && !(seenAt > 0 && typeof item.createdAt === 'number' && item.createdAt <= seenAt)
+  && !(isInvitation(item) && item.handled);
 
-export const unreadCount = (items: NotificationItem[], readIds: string[]) =>
-  cleanNotifications(items).filter(item => isUnread(item, readIds)).length;
+export const unreadCount = (items: NotificationItem[], readIds: string[], seenAt = 0) =>
+  cleanNotifications(items).filter(item => isUnread(item, readIds, seenAt)).length;
 
 function parseIds(raw: string | null | undefined): string[] {
   try {
@@ -47,6 +58,30 @@ function parseIds(raw: string | null | undefined): string[] {
  */
 const nativeReceiptCache = new Map<string, string[]>();
 
+const nativeSeenCache = new Map<string, number>();
+
+function readSeenAt(userId: string): number {
+  if (Platform.OS === 'web') {
+    try { return Number(localStorage.getItem(SEEN_PREFIX + userId)) || 0; } catch { return 0; }
+  }
+  return nativeSeenCache.get(userId) ?? 0;
+}
+
+function saveSeenAt(userId: string | null, seenAt: number) {
+  if (!userId || !(seenAt > 0)) return;
+  if (Platform.OS === 'web') {
+    try { localStorage.setItem(SEEN_PREFIX + userId, String(seenAt)); } catch {}
+    return;
+  }
+  nativeSeenCache.set(userId, seenAt);
+  void SecureStore.setItemAsync(SEEN_PREFIX + userId, String(seenAt)).catch(() => {});
+}
+
+function profileSeenAt(userId: string): number {
+  const user = useGameStore.getState().user;
+  return user?.id === userId ? Number(user.settings?.notificationsSeenAt) || 0 : 0;
+}
+
 function readReceipts(userId: string): string[] {
   if (Platform.OS === 'web') {
     try {
@@ -56,8 +91,9 @@ function readReceipts(userId: string): string[] {
   return nativeReceiptCache.get(userId) ?? [];
 }
 
-function saveReceipts(userId: string | null, ids: string[]) {
+function saveReceipts(userId: string | null, all: string[]) {
   if (!userId) return;
+  const ids = all.slice(-MAX_RECEIPTS);
   if (Platform.OS === 'web') {
     try { localStorage.setItem(STORAGE_PREFIX + userId, JSON.stringify(ids)); } catch {}
     return;
@@ -70,13 +106,23 @@ function saveReceipts(userId: string | null, ids: string[]) {
 async function hydrateReceipts(userId: string): Promise<void> {
   if (Platform.OS === 'web') return;
   try {
-    const stored = parseIds(await SecureStore.getItemAsync(STORAGE_PREFIX + userId));
+    const [rawIds, rawSeen] = await Promise.all([
+      SecureStore.getItemAsync(STORAGE_PREFIX + userId),
+      SecureStore.getItemAsync(SEEN_PREFIX + userId),
+    ]);
+    const storedSeen = Number(rawSeen) || 0;
+    if (storedSeen > 0) {
+      nativeSeenCache.set(userId, Math.max(nativeSeenCache.get(userId) ?? 0, storedSeen));
+      const current = useNotificationStore.getState();
+      if (current.userId === userId && storedSeen > current.seenAt) useNotificationStore.setState({ seenAt: storedSeen });
+    }
+    const stored = parseIds(rawIds);
     if (!stored.length) return;
     const merged = Array.from(new Set([...(nativeReceiptCache.get(userId) ?? []), ...stored]));
     nativeReceiptCache.set(userId, merged);
     const state = useNotificationStore.getState();
     if (state.userId !== userId) return;
-    const readIds = Array.from(new Set([...state.readIds, ...merged])).slice(-1000);
+    const readIds = Array.from(new Set([...state.readIds, ...merged])).slice(-MAX_RECEIPTS);
     useNotificationStore.setState({
       readIds,
       toast: state.toast && readIds.includes(state.toast.id) ? null : state.toast,
@@ -88,6 +134,8 @@ interface NotificationState {
   userId: string | null;
   items: NotificationItem[];
   readIds: string[];
+  /** Hesap bazlı "görüldü" sınırı (sunucu saatiyle epoch ms). */
+  seenAt: number;
   loading: boolean;
   hydrated: boolean;
   error: string | null;
@@ -102,17 +150,40 @@ interface NotificationState {
   refresh: (base: string, force?: boolean) => Promise<void>;
 }
 
+interface InboxSnapshot { notifications: NotificationItem[]; seenAt: number }
+
 export const useNotificationStore = create<NotificationState>((set, get) => {
   let epoch = 0;
   let pending: Promise<void> | undefined;
+  let apiBase = DEFAULT_API_BASE;
+  let seenSync: Promise<void> | undefined;
+  /** Görüldü bilgisini sunucuya yazar; uygulama silinse bile hesapta kalır. */
+  const syncSeen = (owner: string) => {
+    if (seenSync) return;
+    const session = useGameStore.getState();
+    if (!session.token || session.user?.id !== owner || session.user?.isGuest) return;
+    seenSync = fetch(endpoint(apiBase, '/social/notifications/seen'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.token}` },
+      body: '{}',
+    }).then(res => res.ok ? res.json() : null).then(data => {
+      const seen = Number(data?.seenAt) || 0;
+      if (seen > 0 && get().userId === owner && seen > get().seenAt) {
+        saveSeenAt(owner, seen);
+        set({ seenAt: seen });
+      }
+    }).catch(() => {}).finally(() => { seenSync = undefined; });
+  };
   return {
-  userId: null, items: [], readIds: [], loading: false, hydrated: false, error: null, toast: null,
+  userId: null, items: [], readIds: [], seenAt: 0, loading: false, hydrated: false, error: null, toast: null,
   activate: (userId, initial = []) => {
     epoch++;
     pending = undefined;
     set({
       userId, items: userId ? cleanNotifications(initial) : [],
       readIds: userId ? readReceipts(userId) : [],
+      // Profil (sunucu) ayarlarındaki sınır, yeniden kurulumdan sonra da geçerlidir.
+      seenAt: userId ? Math.max(readSeenAt(userId), profileSeenAt(userId)) : 0,
       loading: false, hydrated: false, error: null, toast: null,
     });
     // Mobilde kalıcı okundu bilgileri asenkron yüklenir ve gelince uygulanır.
@@ -126,9 +197,9 @@ export const useNotificationStore = create<NotificationState>((set, get) => {
       ? { ...clean, handled: existing.handled, sub: existing.sub } : clean;
     set(state => ({
       items: cleanNotifications([incoming, ...state.items.filter(n => n.id !== clean.id)]),
-      toast: existing || state.readIds.includes(clean.id) ? state.toast : clean,
+      toast: existing || !isUnread(clean, state.readIds, state.seenAt) ? state.toast : clean,
     }));
-    return !existing && !get().readIds.includes(clean.id);
+    return !existing && isUnread(clean, get().readIds, get().seenAt);
   },
   mergeSnapshot: fresh => {
     set(state => ({
@@ -150,19 +221,22 @@ export const useNotificationStore = create<NotificationState>((set, get) => {
   markRead: ids => {
     const state = get();
     const available = new Set(state.items.map(item => item.id));
-    const readIds = Array.from(new Set([...state.readIds, ...ids.filter(id => available.has(id))])).slice(-1000);
+    const readIds = Array.from(new Set([...state.readIds, ...ids.filter(id => available.has(id))])).slice(-MAX_RECEIPTS);
     saveReceipts(state.userId, readIds);
     set({ readIds, toast: state.toast && readIds.includes(state.toast.id) ? null : state.toast });
   },
   dismissToast: () => set({ toast: null }),
   markAllSeen: () => {
     const state = get();
-    const ids = state.items.filter(item => isUnread(item, state.readIds)).map(item => item.id);
+    const ids = state.items.filter(item => isUnread(item, state.readIds, state.seenAt)).map(item => item.id);
     if (ids.length) get().markRead(ids);
+    // Sunucudaki hesap bazlı sınırı da ilerlet (yeniden kurulumda rozet 0 kalsın).
+    if (state.userId && (ids.length || !state.seenAt)) syncSeen(state.userId);
   },
   refresh: (base, force) => {
     const owner = get().userId;
     if (!owner) return Promise.resolve();
+    apiBase = base || apiBase;
     const session = useGameStore.getState();
     if (session.user?.id !== owner) return Promise.resolve();
     if (pending) return pending;
@@ -174,15 +248,22 @@ export const useNotificationStore = create<NotificationState>((set, get) => {
       && useGameStore.getState().user?.id === owner && useGameStore.getState().token === session.token;
     // Avoid flashing the refresh icon when an automatic poll already has a snapshot.
     set({ loading: Boolean(force || !get().hydrated), error: null });
-    pending = pageDataCache.load(url, PAGE_TTL.inbox, {
+    pending = pageDataCache.load<InboxSnapshot>(url, PAGE_TTL.inbox, {
       scope: owner, token: session.token, force,
       fetcher: async signal => {
-        const { notifications } = await fetchPageJson<{ notifications: NotificationItem[] }>(url, signal, session.token);
+        const { notifications, seenAt } = await fetchPageJson<{ notifications: NotificationItem[]; seenAt?: number }>(url, signal, session.token);
         if (!Array.isArray(notifications)) throw new Error('Bildirimler alınamadı.');
-        return notifications;
+        return { notifications, seenAt: Number(seenAt) || 0 };
       },
-    }).then(items => {
+    }).then(snapshot => {
       if (!isCurrent()) return;
+      // Eski önbellek biçimi (dizi) ile de uyumlu kal.
+      const items = Array.isArray(snapshot) ? snapshot as NotificationItem[] : snapshot.notifications;
+      const serverSeen = Array.isArray(snapshot) ? 0 : snapshot.seenAt;
+      if (serverSeen > get().seenAt) {
+        saveSeenAt(owner, serverSeen);
+        set({ seenAt: serverSeen });
+      }
       get().mergeSnapshot(items);
       set({ hydrated: true, error: null });
     }).catch(error => {
@@ -199,5 +280,5 @@ export const useNotificationStore = create<NotificationState>((set, get) => {
 });
 
 export function useUnreadCount() {
-  return useNotificationStore(state => unreadCount(state.items, state.readIds));
+  return useNotificationStore(state => unreadCount(state.items, state.readIds, state.seenAt));
 }

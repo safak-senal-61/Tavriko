@@ -217,7 +217,7 @@ export const MatchResultPodiumScreen: React.FC<MatchResultPodiumScreenProps> = (
   };
 
   return (
-    <TavrikoScreen>
+    <TavrikoScreen safeBottom>
       <View style={styles.screenWrapper}>
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
           {/* Başlık */}

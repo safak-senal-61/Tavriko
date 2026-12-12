@@ -985,7 +985,7 @@ export const QuizArenaScreen: React.FC<QuizArenaScreenProps> = ({
   const difficultyLabel = (diffMap[question.difficulty] || 'Orta').toLocaleUpperCase('tr-TR');
   const difficultyColor = DIFFICULTY_COLORS[question.difficulty] || DIFFICULTY_COLORS.medium;
   return (
-    <TavrikoScreen style={denseLayout ? styles.denseScreenContainer : styles.screenContainer}>
+    <TavrikoScreen safeBottom style={denseLayout ? styles.denseScreenContainer : styles.screenContainer}>
       {/* 1. Üst Bar: Çıkış, Soru Sayacı, Kategori */}
       <View
         testID="quiz-arena-header"
@@ -1073,6 +1073,8 @@ export const QuizArenaScreen: React.FC<QuizArenaScreenProps> = ({
           denseFrame && styles.denseWideBody,
         ]}
         showsVerticalScrollIndicator={false}
+        // Cevap sonrası açıklama + "Sonraki soru" kısa ekranlarda görünür alana kaydırılır.
+        onContentSizeChange={() => { if (feedback) arenaScrollRef.current?.scrollToEnd({ animated: true }); }}
       >
       {/* Günlük Meydan Okuma bilgisi */}
       {dailyChallengeInfo && (
@@ -1417,7 +1419,7 @@ export const QuizArenaScreen: React.FC<QuizArenaScreenProps> = ({
                 : feedback.pointsAwarded < 0 ? `YANLIŞ CEVAP! ${feedback.pointsAwarded} puan` : 'YANLIŞ CEVAP!'}
             </Text>
             {feedback.explanation ? (
-              <Text style={styles.inlineFeedbackSub} numberOfLines={2}>
+              <Text style={styles.inlineFeedbackSub} maxFontSizeMultiplier={1.2}>
                 {feedback.explanation}
               </Text>
             ) : null}
@@ -1436,7 +1438,8 @@ export const QuizArenaScreen: React.FC<QuizArenaScreenProps> = ({
                   backgroundColor: '#6B3CFF',
                 }}
               >
-                <Text style={{ color: '#FFFFFF', fontSize: 13, fontFamily: THEME.fonts.extraBold }}>SONRAKİ SORU</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.15}
+                  style={{ color: '#FFFFFF', fontSize: 13, fontFamily: THEME.fonts.extraBold }}>SONRAKİ SORU</Text>
               </TouchableOpacity>
             ) : null}
           </Animated.View>

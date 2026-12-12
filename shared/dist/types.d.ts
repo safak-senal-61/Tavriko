@@ -329,6 +329,8 @@ export interface UserSettings {
         remainingMs: number;
         storedAt: number;
     }>;
+    /** Bildirim kutusunun son görüldüğü an (epoch ms) — yalnızca /social/notifications/seen yazar. */
+    notificationsSeenAt?: number;
     /** Yasal metin onayı (sunucu tarafından yazılır, istemci değiştiremez). */
     legalConsent?: {
         version: string;
@@ -438,16 +440,13 @@ export interface LevelProgress {
     totalXp: number;
 }
 /**
- * Steep, balanced RPG leveling curve designed for longevity:
- * - Level 1: 500 XP
- * - Level 2: 800 XP
- * - Level 3: 1,200 XP
- * - Level 4: 1,700 XP
- * - Level 5: 2,300 XP
- * - Level 6..10: Progressive +1,200 XP per level (reach ~8,300 XP at Level 10)
- * - Level 11..20: Noticeably harder, +2,200 XP per level (~30,000 XP per level at Level 20)
- * - Level 21..30: Serious dedication, +5,000 XP per level (~80,000 XP at Level 30)
- * - Level 31+: Veteran players only, +12,000 XP per level
+ * Dengeli ve erişilebilir seviye eğrisi (maç başına ~15-35 XP kazanılır):
+ * - Seviye 1→2: 150 XP (~6 maç), 2→3: 200, 3→4: 260, 4→5: 330, 5→6: 400
+ * - Seviye 6..10: her seviye +80 XP (10→11: 800 XP)
+ * - Seviye 11..20: her seviye +120 XP (20→21: 2.000 XP)
+ * - Seviye 21..30: her seviye +200 XP (30→31: 4.000 XP)
+ * - Seviye 31+: her seviye +300 XP
+ * Önceki eğriye göre (1→2: 500 XP, 10→11: 8.300 XP) belirgin şekilde kolaydır.
  */
 export declare function getXpRequiredForLevel(level: number): number;
 export declare function calculateLevelFromXp(totalXp?: number): LevelProgress;

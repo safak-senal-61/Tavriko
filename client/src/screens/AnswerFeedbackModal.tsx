@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, Modal } from 'react-native';
+import { View, Text, StyleSheet, Modal, ScrollView, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { THEME } from '../theme/tokens';
 import {
   Button3D,
@@ -28,7 +29,11 @@ export const AnswerFeedbackModal: React.FC<AnswerFeedbackModalProps> = ({
   speedBonus,
   onContinue,
 }) => {
+  // Kısa ekranlarda (ör. Redmi) kart ekrana sığar; uzun açıklama kart içinde kayar.
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   if (!visible) return null;
+  const cardMaxHeight = Math.max(320, height - insets.top - insets.bottom - 72);
   const badgeBg = isTimeout
     ? '#FFB21E'
     : isCorrect
@@ -45,9 +50,9 @@ export const AnswerFeedbackModal: React.FC<AnswerFeedbackModalProps> = ({
     ? '#7CFC8A'
     : '#FF7A8A';
   return (
-    <Modal visible={visible} transparent animationType="fade">
-      <View style={styles.overlay}>
-        <View style={styles.modalCard}>
+    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent>
+      <View style={[styles.overlay, { paddingTop: insets.top + 36, paddingBottom: insets.bottom + 16 }]}>
+        <View style={[styles.modalCard, { maxHeight: cardMaxHeight }]}>
           {/* Floating Top Circle Icon */}
           <View style={[styles.topCircle, { backgroundColor: badgeBg }]}>
             {isCorrect ? (
@@ -56,7 +61,7 @@ export const AnswerFeedbackModal: React.FC<AnswerFeedbackModalProps> = ({
               <CrossMarkSvg size={32} />
             )}
           </View>
-          <Text style={[styles.title, { color: titleColor }]}>{titleText}</Text>
+          <Text style={[styles.title, { color: titleColor }]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.1}>{titleText}</Text>
           {/* Reward Pills */}
           <View style={styles.pillsRow}>
             <View style={styles.pill}>
@@ -75,12 +80,12 @@ export const AnswerFeedbackModal: React.FC<AnswerFeedbackModalProps> = ({
             </Text>
           ) : null}
           {/* Explanation Glass Box */}
-          <View style={styles.explanationBox}>
-            <Text style={styles.explanationText}>
+          <ScrollView style={styles.explanationBox} contentContainerStyle={{ padding: 12 }} showsVerticalScrollIndicator={false}>
+            <Text style={styles.explanationText} maxFontSizeMultiplier={1.25}>
               {explanation ||
                 'Doğru cevap sistem tarafından doğrulandı. Sıradaki soruya hazırlan!'}
             </Text>
-          </View>
+          </ScrollView>
           {onContinue && (
             <View style={{ marginTop: 16, width: '100%' }}>
               <Button3D title="DEVAM" onPress={onContinue} />
@@ -167,7 +172,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: THEME.lines.strong,
     borderRadius: THEME.radius.md,
-    padding: 12,
+    flexGrow: 0,
+    flexShrink: 1,
   },
   explanationText: {
     color: '#E6DCFF',

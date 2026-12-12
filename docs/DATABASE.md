@@ -16,6 +16,7 @@ Applied via [`server/prisma/migrations/20261030000000_init_tavriko_supabase/migr
    - Progression & Economy: `level`, `xp`, `coins`, `gems`, `dailyStreak`, `rankTitle`, `rankPoints`, `seasonXp`, `hasPremiumPass`.
    - Aggregated Stats: `totalMatches`, `wins`, `correctAnswers`, `totalAnswers`, `bestStreak`, `avgResponseTimeMs`.
    - JSON Columns: `categoryMastery`, `claimedSeasonTiers`, `claimedSeasonFreeTiers`, `claimedSeasonPremiumTiers`, `friendIds` (array of accepted friend user IDs), `eventProgress`, `settings`.
+   - `settings.notificationsSeenAt` (epoch ms, server clock): account-level inbox "seen" watermark. Written only by `POST /social/notifications/seen` (monotonic, `GREATEST`), returned as `seenAt` by `GET /social/notifications/:userId`. Notifications with `createdAt <= seenAt` are not counted as unread, so the badge stays 0 after app restart or reinstall. No schema migration required.
    - Cosmetics: `avatarUrl`, `equippedFrame`, `equippedBadge`, `equippedNameEffect`, `equippedBackground`.
    - Indexes: `rankPoints DESC`, `xp DESC`.
 4. **`user_inventory_items`** (`UserInventoryItem`):

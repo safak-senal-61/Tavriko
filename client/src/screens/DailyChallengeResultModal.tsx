@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, Modal } from 'react-native';
+import { View, Text, StyleSheet, Modal, ScrollView } from 'react-native';
 import { THEME } from '../theme/tokens';
 import {
   Button3D,
@@ -37,8 +37,10 @@ export const DailyChallengeResultModal: React.FC<DailyChallengeResultModalProps>
 }) => {
   if (!visible) return null;
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onContinue}>
+    <Modal visible={visible} transparent statusBarTranslucent animationType="fade" onRequestClose={onContinue}>
       <View style={styles.overlay}>
+        {/* Kısa ekranlarda kart kesilmez; içerik kaydırılabilir. */}
+        <ScrollView style={{ width: '100%' }} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 24 }} showsVerticalScrollIndicator={false}>
         <View style={[styles.card, success ? styles.cardSuccess : styles.cardFail]}>
           {/* Flame Icon */}
           <View style={styles.flameWrap}>
@@ -112,6 +114,7 @@ export const DailyChallengeResultModal: React.FC<DailyChallengeResultModalProps>
             )}
           </View>
         </View>
+        </ScrollView>
       </View>
     </Modal>
   );

@@ -19,6 +19,8 @@ describe('Shared notification inbox and exact unread count', () => {
       configurable: true,
       value: { getItem: (key: string) => memory.get(key) || null, setItem: (key: string, value: string) => memory.set(key, value) },
     });
+    // Varsayılan: ağ çağrısı yok (görüldü senkronu testlerde gerçek sunucuya gitmez).
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 401 })));
     session('player-a');
   });
   afterEach(() => { session(null); vi.unstubAllGlobals(); });
@@ -171,5 +173,36 @@ describe('Shared notification inbox and exact unread count', () => {
     resolve(new Response(JSON.stringify({ notifications: [makeNotification('old-session')] })));
     await initial;
     expect(inbox().items.map(item => item.id)).toEqual(['new-session']);
+  });
+
+  it('treats notifications created before the account seenAt as read (survives reinstall)', () => {
+    const old = makeNotification('old', { createdAt: 1_000 });
+    const fresh = makeNotification('fresh', { createdAt: 3_000 });
+    expect(isUnread(old, [], 2_000)).toBe(false);
+    expect(isUnread(fresh, [], 2_000)).toBe(true);
+    expect(isUnread(makeNotification('legacy'), [], 2_000)).toBe(true);
+    expect(unreadCount([old, fresh], [], 2_000)).toBe(1);
+  });
+
+  it('applies the server seenAt from the inbox snapshot even with empty local storage', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({
+      notifications: [makeNotification('a', { createdAt: 1_000 }), makeNotification('b', { createdAt: 2_000 }), makeNotification('c', { createdAt: 5_000 })],
+      seenAt: 2_500,
+    }))));
+    await inbox().refresh('/api', true);
+    expect(inbox().seenAt).toBe(2_500);
+    expect(unreadCount(inbox().items, inbox().readIds, inbox().seenAt)).toBe(1);
+  });
+
+  it('syncs seen state to the server when the inbox is opened', async () => {
+    const fetcher = vi.fn(async () => new Response(JSON.stringify({ success: true, seenAt: 9_000 })));
+    vi.stubGlobal('fetch', fetcher);
+    inbox().receive(makeNotification('x', { createdAt: 8_000 }));
+    inbox().markAllSeen();
+    await new Promise(done => setTimeout(done, 0));
+    expect(fetcher).toHaveBeenCalledWith(expect.stringContaining('/social/notifications/seen'), expect.objectContaining({ method: 'POST' }));
+    expect(inbox().seenAt).toBe(9_000);
+    session('player-a');
+    expect(inbox().seenAt).toBe(9_000);
   });
 });

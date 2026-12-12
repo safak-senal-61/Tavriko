@@ -125,13 +125,34 @@ router.post('/rooms/invite', requireUserAuth, async (req: Request, res: Response
 router.get('/notifications/:userId', requireUserAuth, async (req: Request, res: Response): Promise<void> => {
   try {
     const userId = req.authUserId;
-    const notifications = await db.getUserNotificationsAsync(userId || 'anon');
+    const [notifications, seenAt] = await Promise.all([
+      db.getUserNotificationsAsync(userId || 'anon'),
+      userId ? db.getNotificationsSeenAt(userId) : Promise.resolve(0),
+    ]);
     res.json({
       success: true,
       notifications,
+      seenAt,
     });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
+  }
+});
+
+// Bildirim kutusu görüldü: hesap bazlı "görüldü" sınırını ileri taşır.
+router.post('/notifications/seen', requireUserAuth, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const userId = req.authUserId;
+    if (!userId) {
+      res.status(401).json({ error: 'Kullanıcı oturumu doğrulanamadı.' });
+      return;
+    }
+    // Sunucu saati esas alınır: bildirim createdAt değerleri de sunucu saatidir,
+    // böylece cihaz saati kaymış olsa bile eski bildirimler yeniden "yeni" görünmez.
+    const seenAt = await db.markNotificationsSeen(userId, Date.now());
+    res.json({ success: true, seenAt });
+  } catch {
+    res.status(503).json({ error: 'Bildirim durumu kaydedilemedi.' });
   }
 });
 
