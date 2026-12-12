@@ -186,6 +186,15 @@ export const BG_IMG: Record<string, ImageSourcePropType> = {
   bg_night_city: cdnImage('images/store/bg_night_city.jpg'),
   bg_aurora: cdnImage('images/store/bg_aurora.jpg'),
   bg_volcano: cdnImage('images/store/bg_volcano.jpg'),
+  bg_misty_pines: cdnImage('images/store/bg_misty_pines.jpg'),
+  bg_ocean_waves: cdnImage('images/store/bg_ocean_waves.jpg'),
+  bg_blacksea_coast: cdnImage('images/store/bg_blacksea_coast.jpg'),
+  bg_cyber_city: cdnImage('images/store/bg_cyber_city.jpg'),
+  bg_warm_waves: cdnImage('images/store/bg_warm_waves.jpg'),
+  bg_lowpoly_peaks: cdnImage('images/store/bg_lowpoly_peaks.jpg'),
+  bg_desert_dunes: cdnImage('images/store/bg_desert_dunes.jpg'),
+  bg_topo_green: cdnImage('images/store/bg_topo_green.jpg'),
+  bg_alpine_snow: cdnImage('images/store/bg_alpine_snow.jpg'),
 };
 
 export const backgroundFor = (id: string): ImageSourcePropType | null => {
