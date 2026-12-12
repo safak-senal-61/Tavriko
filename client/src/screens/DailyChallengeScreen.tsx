@@ -21,7 +21,7 @@ export const DailyChallengeScreen: React.FC<DailyChallengeScreenProps> = ({ user
   const completed = Boolean(user?.dailyChallenge?.completedToday);
   const cfg = getDailyChallengeConfig(streak);
   const next = getDailyChallengeConfig(streak + 1);
-  return <TavrikoScreen>
+  return <TavrikoScreen safeBottom>
     <TavrikoTopBar leftType="back" onLeftPress={onBack} coins={user?.coins ?? 0} gems={user?.gems ?? 0}
       avatarSeed={user?.avatarUrl || user?.displayName} />
     <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>

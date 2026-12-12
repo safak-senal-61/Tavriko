@@ -341,7 +341,7 @@ export const MatchmakingRadarScreen: React.FC<MatchmakingRadarScreenProps> = ({
   };
 
   return (
-    <TavrikoScreen>
+    <TavrikoScreen safeBottom>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.scrollContent, radarColumns && styles.webScrollContent]}>
       <Text style={[styles.title, { marginTop: 0, fontSize: 22, marginBottom: 2 }]}>Rakibin arenaya geliyor.</Text>
       <Text style={[styles.subtitle, { marginBottom: 10 }]}>

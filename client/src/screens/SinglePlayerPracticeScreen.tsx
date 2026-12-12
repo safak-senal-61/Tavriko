@@ -39,7 +39,7 @@ export const SinglePlayerPracticeScreen: React.FC<
   const [selectedCount, setSelectedCount] = useState<number>(10);
   const [timerEnabled, setTimerEnabled] = useState<boolean>(true);
   return (
-    <TavrikoScreen>
+    <TavrikoScreen safeBottom>
       <TavrikoTopBar leftType="back" onLeftPress={onBack} />
       <ScrollView
         contentContainerStyle={styles.scrollContent}

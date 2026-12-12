@@ -419,6 +419,8 @@ router.post('/settings', requireUserAuth, async (req: Request, res: Response): P
     delete (safeSettings as any).legalConsent;
     // Bekleyen kozmetik süreleri yalnızca sunucu tarafından yazılır.
     delete (safeSettings as any).cosmeticStash;
+    // Bildirim görüldü sınırı yalnızca /social/notifications/seen ucundan ileri taşınır.
+    delete (safeSettings as any).notificationsSeenAt;
     const updated = await db.updateUserSettings(userId, safeSettings);
     res.json({ success: true, user: updated });
   } catch {

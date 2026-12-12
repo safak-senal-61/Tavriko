@@ -26,6 +26,7 @@ import Svg, {
 } from 'react-native-svg';
 import { THEME } from '../theme/tokens';
 import { NAV_BAR_MARGIN, useNavInset, useSideInset } from '../utils/safeArea';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { sound } from '../services/soundService';
 import { CharacterAvatar, AVATAR_PRESETS, AvatarPreset } from './TavrikoAvatars';
 import { useGameStore } from '../store/gameStore';
@@ -1057,7 +1058,9 @@ export const TavrikoScreen: React.FC<{
   /* Görüntülenen kullanıcının profili (arkadaş profili gibi): verilirse
      ekran arka planı ve tema o kullanıcının kuşandığı arka plandan alınır. */
   profileUser?: UserProfile | null;
-}> = ({ children, style, profileUser, mainTab }) => {
+  /** Alt sistem çubuğu (gesture bar / 3 tuşlu menü) kadar alt boşluk bırakır. Menüsüz oyun ekranları için. */
+  safeBottom?: boolean;
+}> = ({ children, style, profileUser, mainTab, safeBottom }) => {
   // Kuşanılmış profil arka planı: süresi dolmamışsa tüm uygulamanın arka planını değiştirir.
   const storeUser = useGameStore((s) => s.user);
   const bgSource = profileUser ?? storeUser;
@@ -1074,14 +1077,24 @@ export const TavrikoScreen: React.FC<{
   // Tablet / katlanabilir: içerik telefon sütununa sıkışmaz, okunabilir
   // genişlikte ortalanır.
   const tabletLayout = Platform.OS !== 'web' && width > 540;
+  // Kenardan kenara (Android 15+, Redmi/MIUI vb.) çizimde durum çubuğu ve
+  // çentik yüksekliği cihazdan cihaza değişir; sabit boşluk yerine gerçek
+  // güvenli alan kullanılır.
+  const safeInsets = useSafeAreaInsets();
+  const nativeTop = Platform.OS === 'web' ? undefined
+    : { paddingTop: Math.max(Platform.OS === 'ios' ? 44 : 26, safeInsets.top + 6) };
+  const nativeBottom = safeBottom && Platform.OS !== 'web' && safeInsets.bottom > 0
+    ? { paddingBottom: safeInsets.bottom } : undefined;
   return (
     <View
       testID={page?.roomy ? 'player-web-page' : undefined}
       style={[
         styles.screenRoot,
         tabletLayout && styles.screenRootTablet,
+        nativeTop,
         wideTab && styles.webTabScreen,
         style,
+        nativeBottom,
         page?.roomy && { minHeight: 0, paddingTop: 14, paddingHorizontal: page.pageInset },
       ]}
     >
@@ -1328,7 +1341,16 @@ export const Button3D: React.FC<{
         style,
       ]}
     >
-      <Text style={[styles.btn3DTextBase, variantText, page?.roomy && { fontSize: page.ui.buttonLabel }, textStyle]}>{title}</Text>
+      {/* Dar ekran / büyük sistem yazısı (ör. Redmi): metin kesilmek yerine sığacak kadar küçülür. */}
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.6}
+        maxFontSizeMultiplier={1.15}
+        style={[styles.btn3DTextBase, variantText, page?.roomy && { fontSize: page.ui.buttonLabel }, textStyle]}
+      >
+        {title}
+      </Text>
     </TouchableOpacity>
   );
 };

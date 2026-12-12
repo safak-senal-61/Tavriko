@@ -1,7 +1,7 @@
 import type { GameplayRewardStatus } from '@trivia/shared';
 import { fetchPageJson, PAGE_TTL, pageDataCache } from './pageDataCache';
 
-const endpoint = (base: string, path: string) => `${base.replace(/\/+$/, '')}${path}`;
+export const endpoint = (base: string, path: string) => `${base.replace(/\/+$/, '')}${path}`;
 export const categoriesUrl = (base: string) => endpoint(base, '/categories');
 export const leaderboardUrl = (base: string) => endpoint(base, '/social/leaderboard');
 export const friendsUrl = (base: string, owner: string) => endpoint(base, `/social/friends/${encodeURIComponent(owner)}`);

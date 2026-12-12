@@ -398,6 +398,8 @@ export interface UserSettings {
   coinBoosterExpiresAt?: string; // ISO tarih
   /** Yerine başkası kuşanılan süreli kozmetiklerin kalan süreleri — yalnızca sunucu yazar. */
   cosmeticStash?: Array<{ slot: 'frame' | 'background' | 'nameEffect' | 'badge'; itemId: string; name: string; remainingMs: number; storedAt: number }>;
+  /** Bildirim kutusunun son görüldüğü an (epoch ms) — yalnızca /social/notifications/seen yazar. */
+  notificationsSeenAt?: number;
   /** Yasal metin onayı (sunucu tarafından yazılır, istemci değiştiremez). */
   legalConsent?: {
     version: string;
@@ -504,33 +506,30 @@ export interface LevelProgress {
 }
 
 /**
- * Steep, balanced RPG leveling curve designed for longevity:
- * - Level 1: 500 XP
- * - Level 2: 800 XP
- * - Level 3: 1,200 XP
- * - Level 4: 1,700 XP
- * - Level 5: 2,300 XP
- * - Level 6..10: Progressive +1,200 XP per level (reach ~8,300 XP at Level 10)
- * - Level 11..20: Noticeably harder, +2,200 XP per level (~30,000 XP per level at Level 20)
- * - Level 21..30: Serious dedication, +5,000 XP per level (~80,000 XP at Level 30)
- * - Level 31+: Veteran players only, +12,000 XP per level
+ * Dengeli ve erişilebilir seviye eğrisi (maç başına ~15-35 XP kazanılır):
+ * - Seviye 1→2: 150 XP (~6 maç), 2→3: 200, 3→4: 260, 4→5: 330, 5→6: 400
+ * - Seviye 6..10: her seviye +80 XP (10→11: 800 XP)
+ * - Seviye 11..20: her seviye +120 XP (20→21: 2.000 XP)
+ * - Seviye 21..30: her seviye +200 XP (30→31: 4.000 XP)
+ * - Seviye 31+: her seviye +300 XP
+ * Önceki eğriye göre (1→2: 500 XP, 10→11: 8.300 XP) belirgin şekilde kolaydır.
  */
 export function getXpRequiredForLevel(level: number): number {
-  if (level <= 1) return 500;
-  if (level === 2) return 800;
-  if (level === 3) return 1200;
-  if (level === 4) return 1700;
-  if (level === 5) return 2300;
+  if (level <= 1) return 150;
+  if (level === 2) return 200;
+  if (level === 3) return 260;
+  if (level === 4) return 330;
+  if (level === 5) return 400;
   if (level <= 10) {
-    return 2300 + (level - 5) * 1200;
+    return 400 + (level - 5) * 80;
   }
   if (level <= 20) {
-    return 8300 + (level - 10) * 2200;
+    return 800 + (level - 10) * 120;
   }
   if (level <= 30) {
-    return 30300 + (level - 20) * 5000;
+    return 2000 + (level - 20) * 200;
   }
-  return 80300 + (level - 30) * 12000;
+  return 4000 + (level - 30) * 300;
 }
 
 export function calculateLevelFromXp(totalXp: number = 0): LevelProgress {

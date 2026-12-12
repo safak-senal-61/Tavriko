@@ -22,7 +22,7 @@ export const IntermissionLeaderboardScreen: React.FC<
   IntermissionLeaderboardScreenProps
 > = ({ currentRound, leaderboard, currentUserId, onExit }) => {
   return (
-    <TavrikoScreen>
+    <TavrikoScreen safeBottom>
       <View style={styles.topRow}>
         {onExit && (
           <TouchableOpacity
