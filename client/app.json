@@ -3,7 +3,7 @@
     "name": "Tavriko",
     "slug": "tavriko",
     "scheme": "tavriko",
-    "version": "1.1.9",
+    "version": "1.1.10",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -41,7 +41,7 @@
         "android.permission.RECORD_AUDIO",
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
-      "versionCode": 31
+      "versionCode": 32
     },
     "splash": {
       "image": "./assets/splash-icon-transparent.png",
