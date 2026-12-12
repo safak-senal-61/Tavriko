@@ -21,7 +21,6 @@ import {
 import { useGameStore, clearAllAccountStorage } from '../store/gameStore';
 import { NATIVE_QUIZ_TABLET_FRAME_WIDTH } from '../utils/quizArenaLayout';
 import { authHeaders } from '../utils/apiAuth';
-import { openQuizAcademy } from '../utils/quizAcademy';
 import { PAGE_TTL, PageDataError, pageDataCache } from '../utils/pageDataCache';
 import { eventsUrl, friendsChanged, gameplayRewardsUrl, leaderboardUrl, prefetchGameplayRewards, profileUrl, referralUrl } from '../utils/pageResources';
 import { shuffleOptionsForPlayer } from '../utils/optionShuffle';
@@ -442,31 +441,6 @@ export const RootNavigator: React.FC = () => {
       }
     }
   }, [setUser, syncWithFreshUser]);
-
-  // Quiz Akademi ayrı sekmede Tavriko altını harcar. Oyuna dönüldüğünde
-  // cüzdan sunucudan tazelenir, böylece iki taraftaki bakiye aynı kalır.
-  useEffect(() => {
-    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
-    const refreshWallet = () => {
-      const current = useGameStore.getState();
-      if (!current.user || !current.token || current.token === 'mock_token') return;
-      void fetch(`${API_BASE}/auth/sync-wallet`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${current.token}`, 'Content-Type': 'application/json' },
-        body: '{}',
-      })
-        .then(res => (res.ok ? res.json() : null))
-        .then((data: { user?: UserProfile } | null) => { if (data?.user) syncWithFreshUser(data.user); })
-        .catch(() => {});
-    };
-    const onVisible = () => { if (!document.hidden) refreshWallet(); };
-    window.addEventListener('focus', refreshWallet);
-    document.addEventListener('visibilitychange', onVisible);
-    return () => {
-      window.removeEventListener('focus', refreshWallet);
-      document.removeEventListener('visibilitychange', onVisible);
-    };
-  }, [syncWithFreshUser]);
 
   forceLogoutRef.current = (notice: string) => {
     clearAllAccountStorage();
@@ -1983,24 +1957,6 @@ export const RootNavigator: React.FC = () => {
             onLoginPrompt={() => {
               setAuthRedirectNotice('Tüm oyun modlarını açmak için giriş yapın!');
               navigateTo('auth');
-            }}
-            onQuizAcademy={() => {
-              // Quiz Akademi ayrı bir sayfada açılır; oturum tek amaçlı bir
-              // devir koduyla taşınır (bkz. utils/quizAcademy).
-              void openQuizAcademy()
-                .then(result => {
-                  if (result === 'auth-required') {
-                    setAuthRedirectNotice('Quiz Akademi’ye girmek için Tavriko hesabına giriş yapın!');
-                    navigateTo('auth');
-                  }
-                })
-                .catch(error => {
-                  setGameAlert({
-                    title: 'Quiz Akademi',
-                    message: error instanceof Error ? error.message : 'Akademi açılamadı.',
-                    variant: 'error',
-                  });
-                });
             }}
           />
         )}

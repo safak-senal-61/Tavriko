@@ -134,7 +134,6 @@ Fikir sormak, teklif vermek veya sadece projeyi konuşmak için: GitHub üzerind
 - **Soru üretimi:** SSB EVREN GLM-5.3 ve Google Gemini; 16 kategori, zorluk etiketi, açıklama ve doğrulama kaynağı.
 - **Kalite kontrolü:** Şık dengelemesi, tekrar tespiti, cevap tutarlılığı; üretilen soru insan onayına düşer.
 - **Bot rakipler:** İnsansı düşünme gecikmesi ve doğruluk profiliyle, oyuncuyu bekletmeyen eşleşme.
-- **Quiz Akademi:** Tavriko hesabı ve altınıyla açılan ayrı çalışma alanı (`/akademi`).
 
 </details>
 
