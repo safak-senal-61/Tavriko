@@ -37,6 +37,7 @@ import { getCosmeticDef, UserProfile } from '@trivia/shared';
 import { WEB_TAB_WIDE_WIDTH } from '../navigation/webLayout';
 import { usePlayerWebLayout } from '../navigation/PlayerWebLayoutContext';
 // Brand Assets
+export const APP_DEFAULT_BG = cdnImage('images/ui/app_bg_cosmos.jpg');
 export const BRAND_LOGO_MAIN = cdnImage('images/brand/logo_full.png');
 export const BRAND_LOGO_BANNER = cdnImage('images/brand/logo_full.png');
 export const BRAND_APP_ICON = cdnImage('images/app_icon.png');
@@ -1114,14 +1115,19 @@ export const TavrikoScreen: React.FC<{
           <View style={styles.equippedBgDim} pointerEvents="none" />
         </View>
       )}
-      {/* Zemin: tek tonlu kadife moru. Renk ve doku yalnızca içerikte
-          (3B görseller, kategori ikonları) yaşar; arka planda ışık küresi,
-          renk lekesi veya çapraz şerit yok. */}
+      {/* Varsayılan zemin: kuşanılmış arka plan yoksa turkuaz-turuncu uzay
+          bulutsusu görseli. Görsel yüklenene kadar eski gradyan altta durur. */}
       {!activeBg && (
-        <GradientFill
-          colors={[THEME.surfaces.elevated, THEME.surfaces.base, THEME.surfaces.sunken]}
-          stops={[0, 0.55, 1]}
-        />
+        <>
+          <GradientFill
+            colors={[THEME.surfaces.elevated, THEME.surfaces.base, THEME.surfaces.sunken]}
+            stops={[0, 0.55, 1]}
+          />
+          <View style={styles.equippedBgLayer} pointerEvents="none">
+            <Image source={APP_DEFAULT_BG} style={styles.equippedBgImage} resizeMode="cover" />
+            <View style={styles.defaultBgDim} pointerEvents="none" />
+          </View>
+        </>
       )}
       {/* PRO/VIP arayüz tonu: yalnızca ince bir renk tülü, küre/parlama yok. */}
       {proTheme && (
@@ -1535,6 +1541,14 @@ const styles = StyleSheet.create({
   equippedBgImage: {
     width: '100%',
     height: '100%',
+  },
+  defaultBgDim: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(2, 8, 14, 0.45)',
   },
   equippedBgDim: {
     position: 'absolute',
