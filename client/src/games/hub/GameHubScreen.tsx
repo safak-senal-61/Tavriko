@@ -9,6 +9,7 @@ import { hydrateGameHub, refreshGameOverrides, useGameHubStore } from '../hubSto
 import type { GameDefinition } from '../types';
 import { GameArtwork } from './GameArtwork';
 import { HUB } from './hubTheme';
+import { PlayerCard } from './PlayerCard';
 
 const LOGO = cdnImage('images/brand/logo_full.png');
 const FEATURED_ART = cdnImage('images/duel_arena_banner.jpg');
@@ -160,6 +161,8 @@ export const GameHubScreen: React.FC<Props> = ({ onPlayTavriko, onOpenGame, onPr
           </View>
 
           <FeaturedCard onPlay={onPlayTavriko} wide={wide} />
+
+          <PlayerCard onOpenGame={onOpenGame} />
 
           <View style={styles.sectionHead}>
             <Text style={styles.sectionTitle} accessibilityRole="header">Keşfet &amp; Oyna</Text>
