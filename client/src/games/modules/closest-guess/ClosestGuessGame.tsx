@@ -2,11 +2,13 @@ import React, { useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { GameModuleProps } from '../../types';
+import { CartoonButton, CartoonIconButton } from '../../CartoonUi';
+import { ICON_BACK, ICON_HOME } from '../../cartoonIcons';
 import { GUESS_QUESTIONS } from './questions';
 import { closenessScore, formatNumber, MAX_PLAYERS, parseGuess, pickQuestions, roundWinners } from './logic';
 
 const ACCENT = '#B5D95A';
-const BG = '#12170B';
+const BG = '#2D6A3E';
 const INK = '#E6F3B8';
 const ROUNDS = 6;
 
@@ -79,7 +81,7 @@ const ClosestGuessGame: React.FC<GameModuleProps> = ({ onExit, reportResult, hap
   return (
     <KeyboardAvoidingView style={[styles.root, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12 }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined} testID="closest-guess">
       <View style={styles.top}>
-        <Pressable onPress={onExit} style={styles.exit} accessibilityRole="button" testID="guess-exit"><Text style={styles.exitText}>Çık</Text></Pressable>
+        <CartoonIconButton icon={ICON_BACK} label="Çık" onPress={onExit} testID="guess-exit" />
         {phase !== 'setup' && phase !== 'over' && <Text style={styles.round}>TUR {round + 1}/{questions.length}</Text>}
       </View>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
@@ -96,7 +98,7 @@ const ClosestGuessGame: React.FC<GameModuleProps> = ({ onExit, reportResult, hap
             {names.length < MAX_PLAYERS && (
               <Pressable onPress={() => setNames(prev => [...prev, ''])} style={styles.addBtn} accessibilityRole="button" testID="guess-add-player"><Text style={styles.addText}>+ Oyuncu ekle</Text></Pressable>
             )}
-            <Pressable onPress={start} style={styles.primary} accessibilityRole="button" testID="guess-start"><Text style={styles.primaryText}>BAŞLA</Text></Pressable>
+            <CartoonButton label={'BAŞLA'} onPress={start} testID="guess-start" style={styles.primary} />
           </View>
         )}
 
@@ -107,7 +109,7 @@ const ClosestGuessGame: React.FC<GameModuleProps> = ({ onExit, reportResult, hap
             <TextInput value={input} onChangeText={setInput} keyboardType="numeric" placeholder="Tahminini yaz" placeholderTextColor="#6C7A4A" style={[styles.input, styles.bigInput]} onSubmitEditing={submit} autoFocus testID="guess-input" />
             {!!q.unit && <Text style={styles.unit}>Birim: {q.unit}</Text>}
             {!!error && <Text style={styles.error}>{error}</Text>}
-            <Pressable onPress={submit} style={styles.primary} accessibilityRole="button" testID="guess-submit"><Text style={styles.primaryText}>{solo || turn === names.length - 1 ? 'TAHMİN ET' : 'GİZLE VE SIRAYI GEÇİR'}</Text></Pressable>
+            <CartoonButton label={solo || turn === names.length - 1 ? 'TAHMİN ET' : 'GİZLE VE SIRAYI GEÇİR'} onPress={submit} testID="guess-submit" style={styles.primary} />
             {!solo && <Text style={styles.hint}>Tahminler herkes yazana kadar gizli kalır.</Text>}
           </View>
         )}
@@ -128,7 +130,7 @@ const ClosestGuessGame: React.FC<GameModuleProps> = ({ onExit, reportResult, hap
               );
             })}
             {!solo && <Text style={styles.winnerLine}>Turun kazananı: {roundWinners(q, guesses).map(i => names[i]).join(', ')}</Text>}
-            <Pressable onPress={nextRound} style={styles.primary} accessibilityRole="button" testID="guess-next"><Text style={styles.primaryText}>{round + 1 >= questions.length ? 'SONUÇLAR' : 'SONRAKİ TUR'}</Text></Pressable>
+            <CartoonButton label={round + 1 >= questions.length ? 'SONUÇLAR' : 'SONRAKİ TUR'} onPress={nextRound} testID="guess-next" style={styles.primary} />
           </View>
         )}
 
@@ -151,9 +153,9 @@ const ClosestGuessGame: React.FC<GameModuleProps> = ({ onExit, reportResult, hap
                 ))}
               </>
             )}
-            <Pressable onPress={start} style={styles.primary} accessibilityRole="button" testID="guess-restart"><Text style={styles.primaryText}>TEKRAR OYNA</Text></Pressable>
+            <CartoonButton label={'TEKRAR OYNA'} onPress={start} testID="guess-restart" style={styles.primary} />
             <Pressable onPress={() => setPhase('setup')} style={styles.secondary}><Text style={styles.secondaryText}>Oyuncuları değiştir</Text></Pressable>
-            <Pressable onPress={onExit} style={styles.secondary}><Text style={styles.secondaryText}>Oyun Merkezi</Text></Pressable>
+            <View style={styles.homeRow}><CartoonIconButton icon={ICON_HOME} label="Oyun Merkezi" onPress={onExit} testID="guess-home" /></View>
           </View>
         )}
       </ScrollView>
@@ -164,22 +166,20 @@ const ClosestGuessGame: React.FC<GameModuleProps> = ({ onExit, reportResult, hap
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: BG, paddingHorizontal: 16 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  exit: { minWidth: 56, minHeight: 44, borderRadius: 8, borderWidth: 1, borderColor: 'rgba(181,217,90,0.4)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
-  exitText: { color: INK, fontFamily: 'Nunito_800ExtraBold', fontSize: 14 },
   round: { color: ACCENT, fontFamily: 'Nunito_800ExtraBold', fontSize: 13, letterSpacing: 1.5 },
   scroll: { flexGrow: 1, justifyContent: 'center', paddingVertical: 12 },
-  card: { width: '100%', maxWidth: 440, alignSelf: 'center' },
+  card: { width: '100%', maxWidth: 440, alignSelf: 'center', backgroundColor: '#14264A', borderColor: '#6CC4FF', borderWidth: 4, borderRadius: 26, padding: 20 },
+  homeRow: { alignItems: 'center', marginTop: 8 },
   title: { color: INK, fontFamily: 'Nunito_900Black', fontSize: 26, marginBottom: 6 },
   sub: { color: '#9AAA70', fontFamily: 'Nunito_600SemiBold', fontSize: 14, lineHeight: 20, marginBottom: 16 },
   nameRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
-  input: { flex: 1, minHeight: 52, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(181,217,90,0.35)', backgroundColor: '#1A2210', color: INK, fontFamily: 'Nunito_700Bold', fontSize: 16, paddingHorizontal: 14 },
+  input: { flex: 1, minHeight: 52, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(181,217,90,0.35)', backgroundColor: '#0E1A33', color: INK, fontFamily: 'Nunito_700Bold', fontSize: 16, paddingHorizontal: 14 },
   bigInput: { fontSize: 24, textAlign: 'center', minHeight: 64, marginTop: 16, flex: 0, width: '100%' },
   removeBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginLeft: 6 },
   removeText: { color: '#E8664F', fontSize: 26, fontFamily: 'Nunito_800ExtraBold' },
   addBtn: { minHeight: 44, justifyContent: 'center', marginBottom: 14 },
   addText: { color: ACCENT, fontFamily: 'Nunito_800ExtraBold', fontSize: 14 },
-  primary: { minHeight: 54, borderRadius: 8, backgroundColor: ACCENT, alignItems: 'center', justifyContent: 'center', marginTop: 16, paddingHorizontal: 12 },
-  primaryText: { color: '#1B2605', fontFamily: 'Nunito_900Black', fontSize: 15, letterSpacing: 1, textAlign: 'center' },
+  primary: { marginTop: 16 },
   secondary: { minHeight: 46, alignItems: 'center', justifyContent: 'center' },
   secondaryText: { color: INK, fontFamily: 'Nunito_700Bold', fontSize: 14 },
   turn: { color: ACCENT, fontFamily: 'Nunito_800ExtraBold', fontSize: 15, marginBottom: 10 },

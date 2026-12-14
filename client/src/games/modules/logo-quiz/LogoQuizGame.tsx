@@ -2,12 +2,12 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { GameModuleProps } from '../../types';
+import { CARTOON, CartoonBar, CartoonButton, CartoonIcon, CartoonIconButton, CartoonPanel } from '../../CartoonUi';
+import { ICON_BACK, ICON_COIN, ICON_HOME, ICON_STAR } from '../../cartoonIcons';
 import { LOGO_ATTRIBUTION, LOGO_ENTRIES, logoUri } from './logoData';
 import { buildRounds, ROUND_SECONDS, ROUNDS, roundScore } from './logic';
 
-const ACCENT = '#FF8A4C';
-const BG = '#1A110C';
-const INK = '#FFD9C2';
+const BG = '#7B2D3A';
 
 const LogoQuizGame: React.FC<GameModuleProps> = ({ onExit, reportResult, haptics }) => {
   const insets = useSafeAreaInsets();
@@ -68,29 +68,27 @@ const LogoQuizGame: React.FC<GameModuleProps> = ({ onExit, reportResult, haptics
   return (
     <View style={[styles.root, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12 }]} testID="logo-quiz">
       <View style={styles.top}>
-        <Pressable onPress={onExit} style={styles.exit} accessibilityRole="button" testID="logo-exit"><Text style={styles.exitText}>Çık</Text></Pressable>
-        <View style={styles.stat}><Text style={styles.statLabel}>SORU</Text><Text style={styles.statValue}>{Math.min(index + 1, rounds.length)}/{rounds.length}</Text></View>
-        <View style={styles.stat}><Text style={styles.statLabel}>PUAN</Text><Text style={styles.statValue}>{score}</Text></View>
+        <CartoonIconButton icon={ICON_BACK} label="Çık" onPress={onExit} testID="logo-exit" />
+        <Text style={styles.round} accessibilityLabel={`Soru ${Math.min(index + 1, rounds.length)} / ${rounds.length}`}>{Math.min(index + 1, rounds.length)}/{rounds.length}</Text>
+        <View style={styles.stat}><CartoonIcon icon={ICON_STAR} size={30} /><Text style={styles.statValue} accessibilityLabel={`Puan ${score}`}>{score}</Text></View>
       </View>
 
       {!done ? (
         <View style={styles.body}>
-          <View style={styles.timerTrack}><View style={[styles.timerFill, { width: `${(left / ROUND_SECONDS) * 100}%` }]} /></View>
+          <View style={styles.timerWrap}><CartoonBar ratio={left / ROUND_SECONDS} fillColor={CARTOON.yellow} /></View>
           <Text style={styles.prompt}>Bu hangi markanın logosu?</Text>
-          <View style={styles.logoTile}>
+          <CartoonPanel style={styles.logoTile}>
             {imgFailed
               ? <Text style={styles.failText}>Logo yüklenemedi</Text>
               : <Image source={{ uri }} style={styles.logo} resizeMode="contain" onError={() => setImgFailed(true)} accessibilityLabel="Marka logosu" />}
-          </View>
+          </CartoonPanel>
           <View style={styles.options}>
             {q.options.map(o => {
               const isRight = picked !== null && o === q.entry.name;
               const isWrong = picked !== null && o === picked && o !== q.entry.name;
               return (
-                <Pressable key={o} testID={`logo-opt-${o}`} disabled={picked !== null} onPress={() => answer(o)}
-                  style={[styles.option, isRight && styles.optionRight, isWrong && styles.optionWrong]} accessibilityRole="button">
-                  <Text style={[styles.optionText, isRight && { color: '#10240E' }]} numberOfLines={1}>{o}</Text>
-                </Pressable>
+                <CartoonButton key={o} label={o} testID={`logo-opt-${o}`} disabled={picked !== null} onPress={() => answer(o)}
+                  tone={isRight ? 'green' : isWrong ? 'pink' : 'blue'} textStyle={styles.optionText} />
               );
             })}
           </View>
@@ -98,11 +96,13 @@ const LogoQuizGame: React.FC<GameModuleProps> = ({ onExit, reportResult, haptics
         </View>
       ) : (
         <View style={styles.body} testID="logo-over">
-          <Text style={styles.overTitle}>OYUN BİTTİ</Text>
-          <Text style={styles.overScore}>{score}</Text>
-          <Text style={styles.overSub}>{correctCount}/{rounds.length} doğru</Text>
-          <Pressable onPress={restart} style={styles.primary} accessibilityRole="button" testID="logo-restart"><Text style={styles.primaryText}>TEKRAR OYNA</Text></Pressable>
-          <Pressable onPress={onExit} style={styles.secondary} accessibilityRole="button"><Text style={styles.secondaryText}>Oyun Merkezi</Text></Pressable>
+          <CartoonPanel style={styles.overPanel}>
+            <Text style={styles.overTitle}>OYUN BİTTİ</Text>
+            <View style={styles.overRow}><CartoonIcon icon={ICON_COIN} size={44} /><Text style={styles.overScore}>{score}</Text></View>
+            <Text style={styles.overSub}>{correctCount}/{rounds.length} doğru</Text>
+          </CartoonPanel>
+          <CartoonButton label="TEKRAR OYNA" onPress={restart} testID="logo-restart" style={styles.fullBtn} />
+          <CartoonIconButton icon={ICON_HOME} label="Oyun Merkezi" onPress={onExit} testID="logo-home" />
         </View>
       )}
 
@@ -116,34 +116,27 @@ const LogoQuizGame: React.FC<GameModuleProps> = ({ onExit, reportResult, haptics
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: BG, paddingHorizontal: 16 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  exit: { minWidth: 56, minHeight: 44, borderRadius: 8, borderWidth: 1, borderColor: 'rgba(255,138,76,0.4)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
-  exitText: { color: INK, fontFamily: 'Nunito_800ExtraBold', fontSize: 14 },
-  stat: { alignItems: 'center', minWidth: 64 },
-  statLabel: { color: '#A97C62', fontFamily: 'Nunito_800ExtraBold', fontSize: 10, letterSpacing: 1.5 },
-  statValue: { color: INK, fontFamily: 'Nunito_900Black', fontSize: 20 },
-  body: { flex: 1, alignItems: 'center', justifyContent: 'center', width: '100%', maxWidth: 440, alignSelf: 'center' },
-  timerTrack: { width: '100%', height: 4, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 2, marginBottom: 18 },
-  timerFill: { height: 4, backgroundColor: ACCENT, borderRadius: 2 },
-  prompt: { color: INK, fontFamily: 'Nunito_800ExtraBold', fontSize: 18, marginBottom: 14, textAlign: 'center' },
-  logoTile: { width: 190, height: 190, borderRadius: 14, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', marginBottom: 22 },
-  logo: { width: 190, height: 190 },
+  round: { color: CARTOON.cream, fontFamily: 'Nunito_900Black', fontSize: 20 },
+  stat: { flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 72, justifyContent: 'center' },
+  statValue: { color: CARTOON.cream, fontFamily: 'Nunito_900Black', fontSize: 22 },
+  body: { flex: 1, alignItems: 'center', justifyContent: 'center', width: '100%', maxWidth: 440, alignSelf: 'center', gap: 0 },
+  timerWrap: { width: '100%', marginBottom: 16 },
+  prompt: { color: CARTOON.cream, fontFamily: 'Nunito_900Black', fontSize: 18, marginBottom: 14, textAlign: 'center' },
+  logoTile: { width: 200, height: 200, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', marginBottom: 20 },
+  logo: { width: 180, height: 180 },
   failText: { color: '#555', fontFamily: 'Nunito_700Bold', fontSize: 14 },
   options: { width: '100%', gap: 10 },
-  option: { minHeight: 52, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(255,138,76,0.35)', backgroundColor: '#241710', justifyContent: 'center', paddingHorizontal: 16 },
-  optionRight: { backgroundColor: '#7FD66B', borderColor: '#7FD66B' },
-  optionWrong: { backgroundColor: 'rgba(232,102,79,0.35)', borderColor: '#E8664F' },
-  optionText: { color: INK, fontFamily: 'Nunito_800ExtraBold', fontSize: 16 },
+  optionText: { fontSize: 17 },
   skip: { minHeight: 44, justifyContent: 'center', marginTop: 8 },
-  skipText: { color: ACCENT, fontFamily: 'Nunito_800ExtraBold', fontSize: 14 },
-  overTitle: { color: ACCENT, fontFamily: 'Nunito_800ExtraBold', fontSize: 14, letterSpacing: 2 },
-  overScore: { color: INK, fontFamily: 'Nunito_900Black', fontSize: 64 },
-  overSub: { color: '#A97C62', fontFamily: 'Nunito_700Bold', fontSize: 16, marginBottom: 24 },
-  primary: { minHeight: 52, alignSelf: 'stretch', borderRadius: 8, backgroundColor: ACCENT, alignItems: 'center', justifyContent: 'center' },
-  primaryText: { color: '#2A1100', fontFamily: 'Nunito_900Black', fontSize: 15, letterSpacing: 1 },
-  secondary: { minHeight: 48, justifyContent: 'center', marginTop: 8 },
-  secondaryText: { color: INK, fontFamily: 'Nunito_700Bold', fontSize: 14 },
+  skipText: { color: CARTOON.yellow, fontFamily: 'Nunito_800ExtraBold', fontSize: 14 },
+  overPanel: { alignSelf: 'stretch', paddingVertical: 28, alignItems: 'center', gap: 6, marginBottom: 16 },
+  overTitle: { color: CARTOON.ink, fontFamily: 'Nunito_900Black', fontSize: 15, letterSpacing: 2 },
+  overRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  overScore: { color: CARTOON.ink, fontFamily: 'Nunito_900Black', fontSize: 64 },
+  overSub: { color: CARTOON.ink, fontFamily: 'Nunito_800ExtraBold', fontSize: 16 },
+  fullBtn: { alignSelf: 'stretch', marginBottom: 8 },
   attr: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
-  attrText: { color: '#C9A892', fontFamily: 'Nunito_700Bold', fontSize: 13, textDecorationLine: 'underline' },
+  attrText: { color: '#F3D9DE', fontFamily: 'Nunito_700Bold', fontSize: 13, textDecorationLine: 'underline' },
 });
 
 export default LogoQuizGame;
