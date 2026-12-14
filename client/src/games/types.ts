@@ -16,7 +16,7 @@ export interface GameTheme {
 }
 
 /** Hub, bu kimliğe göre oyuna özel çizimi (artwork) seçer. */
-export type GameArtId = 'sequence-grid' | 'radar-sweep' | 'block-stack' | 'constellation';
+export type GameArtId = 'sequence-grid' | 'radar-sweep' | 'block-stack' | 'constellation' | 'logo-tiles' | 'target-scale';
 
 export interface GameIntroContent {
   tagline: string;

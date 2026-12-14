@@ -13,6 +13,7 @@ import {
 import { LoadingShimmer } from '../components/LoadingShimmer';
 import Svg, { Path, Circle, Rect } from 'react-native-svg';
 import { getApiBaseUrl } from '../config';
+import { CreditsList } from '../components/CreditsList';
 import { UserProfile, UserSettings, NICK_EFFECT_PREFERENCE_LABELS, type NickEffectsPreference } from '@trivia/shared';
 import { THEME } from '../theme/tokens';
 import { sound } from '../services/soundService';
@@ -967,6 +968,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           <LegalDocumentList onOpen={setOpenLegalDoc} acceptedAt={getLegalConsent(user)?.acceptedAt ?? null} />
           {/* KVKK: web üzerinden hesap silme sayfası */}
           <LegalWebLink path="/remove-account" label="Hesabımı ve tüm verilerimi sil (web)" danger />
+        </View>
+        <View style={styles.sectionHeader}>
+          <Sparkles size={18} color="#FFC43D" />
+          <Text style={styles.sectionTitle}>Katkıda Bulunanlar</Text>
+        </View>
+        <View style={styles.groupCard}>
+          <CreditsList />
         </View>
         </>}
         <LegalDocumentModal documentId={openLegalDoc} onClose={() => setOpenLegalDoc(null)} />
