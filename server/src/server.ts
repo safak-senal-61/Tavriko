@@ -453,6 +453,25 @@ export function createApp() {
     const minVersionCode = Number.isSafeInteger(raw) && raw > 0 ? raw : 0;
     res.set('Cache-Control', 'public, max-age=300').json({ android: { minVersionCode } });
   });
+  // Oyun Merkezi kayıt defteri geçersiz kılmaları (aç/kapat, sıra, yayın durumu).
+  // Yeni altyapı/migrasyon gerekmez: GAME_REGISTRY_OVERRIDES ortam değişkeni (JSON) okunur.
+  // Örn: {"sequence-memory":{"active":false},"mini-02":{"order":5}}
+  app.get('/api/games/registry', (_req, res) => {
+    const allowed = ['active', 'published', 'order', 'availability', 'isNew', 'version'];
+    const games: Record<string, Record<string, unknown>> = {};
+    try {
+      const parsed = JSON.parse(process.env.GAME_REGISTRY_OVERRIDES || '{}');
+      if (parsed && typeof parsed === 'object') {
+        for (const [id, value] of Object.entries(parsed as Record<string, unknown>)) {
+          if (!/^[a-z0-9-]{1,40}$/.test(id) || !value || typeof value !== 'object') continue;
+          const clean: Record<string, unknown> = {};
+          for (const key of allowed) if (key in (value as object)) clean[key] = (value as Record<string, unknown>)[key];
+          games[id] = clean;
+        }
+      }
+    } catch { /* geçersiz JSON: geçersiz kılma yok */ }
+    res.set('Cache-Control', 'public, max-age=300').json({ games });
+  });
   app.get('/api/cron/play-voided', handlePlayVoidedCron);
   app.post('/api/webhooks/google-play', handlePlayRtdnWebhook);
 

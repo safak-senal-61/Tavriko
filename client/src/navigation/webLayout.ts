@@ -12,6 +12,9 @@ type PageLayout = { mode: 'dashboard' | 'workspace' | 'focus' | 'splash'; maxWid
 export const WEB_PAGES = {
   splash: { mode: 'splash' },
   auth: { mode: 'dashboard' },
+  game_hub: { mode: 'dashboard' },
+  game_intro: { mode: 'focus' },
+  game_play: { mode: 'focus' },
   home: { mode: 'dashboard' },
   categories: { mode: 'dashboard' },
   leaderboard: { mode: 'dashboard' },
