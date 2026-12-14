@@ -121,6 +121,39 @@ function Constellation({ theme }: { theme: GameTheme }) {
   );
 }
 
+function LogoTiles({ theme }: { theme: GameTheme }) {
+  const tiles: Array<[number, number, number, boolean]> = [[186, 22, 46, true], [240, 22, 46, false], [186, 76, 46, false], [240, 76, 46, true], [213, 130, 46, false]];
+  return (
+    <G>
+      {tiles.map(([x, y, s, hot], i) => (
+        <G key={i}>
+          <Rect x={x} y={y} width={s} height={s} rx={7} fill={hot ? theme.accent : 'rgba(255,255,255,0.06)'} stroke={theme.accent} strokeWidth={1.3} />
+          <Circle cx={x + s / 2} cy={y + s / 2} r={s * 0.22} fill={hot ? theme.surface : 'none'} stroke={hot ? 'none' : theme.ink} strokeWidth={1.4} opacity={hot ? 0.9 : 0.5} />
+        </G>
+      ))}
+      <Rect x={26} y={128} width={84} height={3} fill={theme.accent} opacity={0.9} />
+      <Rect x={26} y={138} width={50} height={3} fill={theme.ink} opacity={0.3} />
+    </G>
+  );
+}
+
+function TargetScale({ theme }: { theme: GameTheme }) {
+  return (
+    <G>
+      <Line x1={176} y1={120} x2={296} y2={120} stroke={theme.ink} strokeWidth={1.6} opacity={0.6} />
+      {[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => (
+        <Line key={i} x1={176 + i * 15} y1={120} x2={176 + i * 15} y2={i % 4 === 0 ? 108 : 114} stroke={theme.ink} strokeWidth={1.4} opacity={0.6} />
+      ))}
+      <Circle cx={266} cy={64} r={34} fill="none" stroke={theme.ink} strokeWidth={1.2} opacity={0.35} />
+      <Circle cx={266} cy={64} r={20} fill="none" stroke={theme.accent} strokeWidth={1.6} />
+      <Circle cx={266} cy={64} r={5} fill={theme.accent} />
+      <Path d="M236 92 L248 116 L224 116 Z" fill={theme.accent} opacity={0.9} />
+      <Rect x={26} y={128} width={84} height={3} fill={theme.accent} opacity={0.9} />
+      <Rect x={26} y={138} width={50} height={3} fill={theme.ink} opacity={0.3} />
+    </G>
+  );
+}
+
 export const GameArtwork: React.FC<Props> = ({ art, theme, muted }) => {
   const id = `ga-${art}`;
   return (
@@ -136,6 +169,8 @@ export const GameArtwork: React.FC<Props> = ({ art, theme, muted }) => {
       {art === 'radar-sweep' && <RadarSweep theme={theme} />}
       {art === 'block-stack' && <BlockStack theme={theme} />}
       {art === 'constellation' && <Constellation theme={theme} />}
+      {art === 'logo-tiles' && <LogoTiles theme={theme} />}
+      {art === 'target-scale' && <TargetScale theme={theme} />}
     </Svg>
   );
 };
