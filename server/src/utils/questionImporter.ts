@@ -1,5 +1,6 @@
 import { Question, CategoryId, DifficultyLevel, QuestionOption, ALL_CATEGORIES } from '@trivia/shared';
 import type { DatabaseAdapter } from '../db/prismaClient';
+import { assessQuestionQuality } from '../ai/questionQuality';
 
 export interface ImportQuestionDetail {
   id: string;
@@ -585,21 +586,26 @@ export function importQuestionsFromJson(
 
     // Determine correct option id
     let correctOptionId = 'opt_a';
+    let correctResolved = false;
     if (typeof raw.correctAnswerIndex === 'number' && raw.correctAnswerIndex >= 0 && raw.correctAnswerIndex < 4) {
       correctOptionId = options[raw.correctAnswerIndex].id;
+      correctResolved = true;
     } else if (raw.correctOptionId && options.some((o) => o.id === raw.correctOptionId)) {
       correctOptionId = raw.correctOptionId;
+      correctResolved = true;
     } else if (raw.dogruCevap) {
       const val = String(raw.dogruCevap).trim();
       const upper = val.toUpperCase();
       if (['A', 'B', 'C', 'D'].includes(upper)) {
         const idx = upper.charCodeAt(0) - 65;
         correctOptionId = options[idx]?.id || 'opt_a';
+        correctResolved = Boolean(options[idx]);
       } else {
         // Text match
         const matchedOpt = options.find((o) => o.text.toLowerCase() === val.toLowerCase());
         if (matchedOpt) {
           correctOptionId = matchedOpt.id;
+          correctResolved = true;
         }
       }
     }
@@ -619,6 +625,17 @@ export function importQuestionsFromJson(
       targetPool = 'standard';
     }
 
+    // Kalite kapısı: hatalı veya doğru cevabı belirlenemeyen soru ASLA doğrudan yayına girmez.
+    // Doğru cevap tahmin edilmez; soru insan incelemesine (pending_review) alınır.
+    const quality = assessQuestionQuality({ text, options, correctOptionId, explanation });
+    const qualityErrors = quality.issues.filter((i) => i.severity === 'error');
+    const needsReview = publishDirectly && (qualityErrors.length > 0 || !correctResolved);
+    if (needsReview) {
+      const reasons = [...qualityErrors.map((i) => i.code), ...(correctResolved ? [] : ['ANSWER_UNRESOLVED'])].join(', ');
+      result.errors.push(`${indexLabel} ("${text.slice(0, 30)}..."): kalite denetimi başarısız (${reasons}); yayına alınmadı, incelemeye gönderildi.`);
+    }
+    const publishThis = publishDirectly && !needsReview;
+
     try {
       const created = db.createQuestion({
         categoryId,
@@ -632,12 +649,13 @@ export function importQuestionsFromJson(
         correctOptionId,
         explanation,
         sourceOrVerification,
-        reviewStatus: publishDirectly ? 'published' : 'pending_review',
+        reviewStatus: publishThis ? 'published' : 'pending_review',
         targetPool,
         isDailyChallenge: targetPool === 'daily_challenge',
         isCustomRoomOnly: targetPool === 'custom_room',
-        reviewedBy: publishDirectly ? addedBy : undefined,
-        reviewedAt: publishDirectly ? new Date().toISOString() : undefined,
+        reviewedBy: publishThis ? addedBy : undefined,
+        reviewedAt: publishThis ? new Date().toISOString() : undefined,
+        rejectionReason: needsReview ? `AUTO-AUDIT: ${qualityErrors.map((i) => i.code).join(',') || 'ANSWER_UNRESOLVED'}` : undefined,
       });
 
       result.importedCount++;

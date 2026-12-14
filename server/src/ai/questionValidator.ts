@@ -1,5 +1,6 @@
 import { Question, CategoryId, DifficultyLevel } from '@trivia/shared';
 import { DatabaseAdapter, computeQuestionHash } from '../db/prismaClient';
+import { assessQuestionQuality } from './questionQuality';
 
 export interface ValidationResult {
   isValid: boolean;
@@ -94,6 +95,19 @@ export function validateQuestion(
     const hash = q.contentHash || computeQuestionHash(q.text, q.options);
     if (db.hasQuestionHash(hash)) {
       errors.push('Check 10: Bu soru veya çok benzer bir varyasyonu veritabanında zaten kayıtlıdır (Mükerrer hash).');
+    }
+  }
+
+  // Check 11: Anlamsal tutarlılık, şık kalitesi, geçersiz karakter ve belirsizlik denetimi.
+  // Yalnızca `error` düzeyindeki bulgular yayını engeller; uyarılar incelemeye bırakılır.
+  if (Array.isArray(q.options) && q.options.length === 4 && q.text && q.correctOptionId) {
+    const quality = assessQuestionQuality({
+      text: q.text,
+      options: q.options,
+      correctOptionId: q.correctOptionId,
+    });
+    for (const issue of quality.issues) {
+      if (issue.severity === 'error') errors.push(`Check 11 [${issue.code}]: ${issue.message}`);
     }
   }
 

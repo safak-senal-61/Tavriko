@@ -73,6 +73,8 @@ interface HomeScreenProps {
   onSeason?: () => void;
   onShop?: (tab?: 'gold' | 'diamonds') => void;
   onEvents?: () => void;
+  /** Oyun Merkezi'ne dönüş (marka alanına dokununca). */
+  onGameHub?: () => void;
   onInventory?: () => void;
   onRewards?: () => void;
   onProLeague?: () => void;
@@ -166,6 +168,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onSeason,
   onShop,
   onEvents,
+  onGameHub,
   onInventory,
   onRewards,
   onProLeague,
@@ -217,12 +220,20 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         />
       ) : (
         <View testID="home-header" style={[styles.headerRow, compactHeader && styles.headerRowCompact]}>
-          <View style={[styles.brandGroup, compactHeader && styles.brandGroupCompact]}>
+          <TouchableOpacity
+            testID="home-open-game-hub"
+            accessibilityRole="button"
+            accessibilityLabel="Oyun Merkezi"
+            disabled={!onGameHub}
+            activeOpacity={0.7}
+            onPress={onGameHub}
+            style={[styles.brandGroup, compactHeader && styles.brandGroupCompact]}
+          >
             <Image source={LOGO_MARK} style={[styles.brandMark, compactHeader && styles.brandMarkNarrow, tightHeader && styles.brandMarkTight]} resizeMode="contain" />
             <Text style={[styles.brandText, compactHeader && styles.brandTextNarrow, tightHeader && styles.brandTextTight]} numberOfLines={1}>
               Tavriko
             </Text>
-          </View>
+          </TouchableOpacity>
           <View style={[styles.headerRight, compactHeader && styles.headerRightCompact]}>
             <TouchableOpacity
               style={[styles.currencyPill, compactHeader && styles.currencyPillNarrow, tightHeader && styles.currencyPillTight]}

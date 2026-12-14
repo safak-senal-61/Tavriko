@@ -8,6 +8,7 @@ import {
   StatusBar,
   Platform,
   AppState,
+  BackHandler,
   Animated,
   ScrollView,
   useWindowDimensions,
@@ -115,6 +116,11 @@ import { useNetStatus, OFFLINE_GAME_GRACE_MS } from '../store/netStatus';
 import { netMonitor } from '../services/netMonitor';
 import { getWebLayout, WEB_FRAME_GAP, WEB_UTILITY_WIDTH } from './webLayout';
 import type { ScreenName } from './webLayout';
+import { GameHubScreen } from '../games/hub/GameHubScreen';
+import { GameIntroScreen } from '../games/hub/GameIntroScreen';
+import { GamePlayHost } from '../games/hub/GamePlayHost';
+import { getRegistry, isPlayable as isGamePlayable } from '../games/registry';
+import { reportGameResult, useGameHubStore } from '../games/hubStore';
 import { PlayerWebLayoutContext } from './PlayerWebLayoutContext';
 export type { ScreenName } from './webLayout';
 import { CLOUD_BASE_URL, DEFAULT_API_BASE, getApiBaseUrl } from '../config';
@@ -174,10 +180,11 @@ export const RootNavigator: React.FC = () => {
     : isWebDeveloperReturn
     ? 'developer'
     : initialAuthUser
-    ? (initialAuthUser.isGuest ? 'categories' : checkoutScreen ?? (pendingReferral ? 'friends' : 'home'))
+    ? (checkoutScreen ?? (pendingReferral && !initialAuthUser.isGuest ? 'friends' : 'game_hub'))
     : 'splash';
 
   const [currentScreen, setCurrentScreen] = useState<ScreenName>(initialScreen);
+  const [activeGameId, setActiveGameId] = useState<string>('');
   const [shopTab, setShopTab] = useState<ShopProductCategory>();
   const [walletReminder, setWalletReminder] = useState<{ owner: string; kind: 'diamonds' | 'gold' } | null>(null);
   const walletSeen = useRef(new Set<string>());
@@ -347,7 +354,7 @@ export const RootNavigator: React.FC = () => {
   // Analitik tercihi artık yasal onay ekranında sorulur. Bant yalnızca daha önce
   // yasal metinleri onaylamış ama analitik tercihini vermemiş kullanıcılara çıkar.
   const showAnalyticsConsent = consent === null && safePromptScreen && !showLegalGate &&
-    (currentScreen === 'home' || currentScreen === 'friends');
+    (currentScreen === 'home' || currentScreen === 'game_hub' || currentScreen === 'friends');
   const push = usePushPermission(signedInPlayer, realSessionToken);
   // Uygulamaya bir süre girilmezse cihazda planlanan "oyuna dön" hatırlatmaları.
   useComebackNotifications(signedInPlayer, push.status === 'granted');
@@ -356,7 +363,7 @@ export const RootNavigator: React.FC = () => {
   const updateCardVisible = usePlayUpdateStore(s => s.promptDue && (s.decision.kind === 'optional' || s.decision.kind === 'downloaded'));
 
   useEffect(() => {
-    if (currentScreen !== 'home' || !netOnline || !signedInPlayer || !realSessionToken) return;
+    if ((currentScreen !== 'home' && currentScreen !== 'game_hub') || !netOnline || !signedInPlayer || !realSessionToken) return;
     void prefetchGameplayRewards(API_BASE, signedInPlayer, realSessionToken).catch(() => {});
   }, [currentScreen, netOnline, signedInPlayer, realSessionToken]);
 
@@ -576,6 +583,26 @@ export const RootNavigator: React.FC = () => {
   }, [isSinglePlayerActive]);
 
   const currentScreenRef = useRef<ScreenName>(currentScreen);
+  const hubOverrides = useGameHubStore(st => st.overrides);
+  const hubHistory = useGameHubStore(st => st.history);
+  const hubGame = useMemo(() => (activeGameId ? getRegistry(hubOverrides).get(activeGameId) : undefined), [activeGameId, hubOverrides]);
+  // Android geri tuşu: Oyun Merkezi akışı (mini oyun -> tanıtım -> merkez); Tavriko ana ekranı -> merkez.
+  // Oyun oturumu ekranlarına (quiz_arena vb.) dokunulmaz; mevcut davranış korunur.
+  const navigateToRef = useRef(navigateTo);
+  navigateToRef.current = navigateTo;
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      const screen = currentScreenRef.current;
+      if (screen === 'game_play' || screen === 'game_intro') { navigateToRef.current('game_hub'); return true; }
+      if (screen === 'home' || (screen === 'categories' && useGameStore.getState().user?.isGuest)) {
+        navigateToRef.current('game_hub');
+        return true;
+      }
+      return false;
+    });
+    return () => sub.remove();
+  }, []);
   currentScreenRef.current = currentScreen;
 
   useEffect(() => {
@@ -1051,7 +1078,7 @@ export const RootNavigator: React.FC = () => {
   const handleGuestPlay = async () => {
     setAuthRedirectNotice(null);
     if (useGameStore.getState().user?.isGuest) {
-      navigateTo('categories');
+      navigateTo('game_hub');
       return;
     }
     const fallbackUser: UserProfile = {
@@ -1077,7 +1104,7 @@ export const RootNavigator: React.FC = () => {
     };
     // Persist the choice before the network request so a quick reload resumes Keşfet.
     setUser(fallbackUser, 'mock_token');
-    navigateTo('categories');
+    navigateTo('game_hub');
     try {
       const res = await fetch(`${API_BASE}/auth/guest`, {
         method: 'POST',
@@ -1104,7 +1131,7 @@ export const RootNavigator: React.FC = () => {
     setUser(loggedInUser, token);
     const referral = getPendingReferral();
     setPendingReferral(referral);
-    navigateTo(checkoutScreen ?? (referral ? 'friends' : 'home'));
+    navigateTo(checkoutScreen ?? (referral ? 'friends' : 'game_hub'));
   };
   const handleSaveProfile = async (name: string, rawAvatarSeedOrUri: string) => {
     if (user) {
@@ -1887,7 +1914,7 @@ export const RootNavigator: React.FC = () => {
           <SplashScreen
             onFinish={() => {
               if (user) {
-                navigateTo(isGuest ? 'categories' : checkoutScreen ?? 'home');
+                navigateTo(checkoutScreen ?? 'game_hub');
               } else {
                 navigateTo('auth');
               }
@@ -1911,8 +1938,34 @@ export const RootNavigator: React.FC = () => {
             onBack={() => navigateTo('profile')}
           />
         )}
+        {currentScreen === 'game_hub' && user && (
+          <GameHubScreen
+            onPlayTavriko={() => navigateTo(isGuest ? 'categories' : 'home')}
+            onOpenGame={(id) => { setActiveGameId(id); navigateTo('game_intro'); }}
+            onProfile={() => requireAuth(() => navigateTo('profile'), 'Profil')}
+            onSettings={() => requireAuth(() => navigateTo('settings'), 'Ayarlar')}
+          />
+        )}
+        {currentScreen === 'game_intro' && user && hubGame && (
+          <GameIntroScreen
+            game={hubGame}
+            bestScore={hubHistory[hubGame.id]?.bestScore}
+            onBack={() => navigateTo('game_hub')}
+            onPlay={() => { if (isGamePlayable(hubGame)) navigateTo('game_play'); }}
+          />
+        )}
+        {currentScreen === 'game_play' && user && hubGame && isGamePlayable(hubGame) && (
+          <GamePlayHost
+            game={hubGame}
+            player={{ id: user.id, displayName: user.username ?? 'Oyuncu', isGuest: Boolean(isGuest) }}
+            onExit={() => navigateTo('game_hub')}
+            reportResult={(r) => reportGameResult(hubGame.id, r)}
+            haptics={(k) => sound.triggerHaptic(k)}
+          />
+        )}
         {currentScreen === 'home' && user && (
           <HomeScreen
+            onGameHub={() => navigateTo('game_hub')}
             wideLayout={wideLayout}
             user={user}
             isGuest={isGuest}
@@ -2709,11 +2762,11 @@ export const RootNavigator: React.FC = () => {
       />
       {showAnalyticsConsent && <AnalyticsConsentBanner />}
       {playUpdatesSupported && (
-        <FlexibleUpdateCard eligible={safePromptScreen && currentScreen === 'home' && !showAnalyticsConsent} bottomOffset={updateBottomPad} />
+        <FlexibleUpdateCard eligible={safePromptScreen && (currentScreen === 'home' || currentScreen === 'game_hub') && !showAnalyticsConsent} bottomOffset={updateBottomPad} />
       )}
       {pushSupported && signedInPlayer && (
         <PushPermissionReminder
-          eligible={safePromptScreen && currentScreen === 'home' && push.foreground && !push.busy && !showAnalyticsConsent &&
+          eligible={safePromptScreen && (currentScreen === 'home' || currentScreen === 'game_hub') && push.foreground && !push.busy && !showAnalyticsConsent &&
             !updateBlocking && !updateCardVisible}
           permission={push.status}
           onEnable={push.enable}
