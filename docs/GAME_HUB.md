@@ -34,4 +34,4 @@ Oyun geçmişi/en iyi puan cihazda (SecureStore / localStorage) `hubStore` için
 - Yeni oyunlar: Hızlı Hesap (`quick-math`) ve Renk Yanılgısı (`color-clash`). Ortak geri bildirim `useGameFx` (Reanimated animasyon + mevcut `soundService` sesleri).
 - Madalya görselleri Figma topluluk kitinden (Games UI/UX Elements Library, econev) alınmıştır; `hub/medalImages.ts` içinde gömülüdür. Kitin lisansı yayından önce kontrol edilmelidir.
 - Mevcut Android sürümünde güncelleme için `versionCode` 33'e yükseltildi.
-- Hızlı Hesap ve Renk Yanılgısı çizgi film tarzı arayüz kullanır (`CartoonUi.tsx`, `cartoonIcons.ts`; Figma kitinden simgeler). Diğer oyunlar ve Hub kendi sade görünümünü korur.
+- Tavriko dışındaki tüm mini oyunlar çizgi film tarzı arayüz kullanır (`CartoonUi.tsx`, `cartoonIcons.ts`; Figma kitinden simgeler). Hub ve Tavriko kendi görünümünü korur.
