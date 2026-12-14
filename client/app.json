@@ -41,7 +41,7 @@
         "android.permission.RECORD_AUDIO",
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
-      "versionCode": 32
+      "versionCode": 33
     },
     "splash": {
       "image": "./assets/splash-icon-transparent.png",

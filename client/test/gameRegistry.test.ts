@@ -26,7 +26,7 @@ describe('game registry', () => {
 
   it('coming soon / inactive games are never playable, even with overrides', () => {
     const soon = GAME_DEFINITIONS.filter(g => g.availability === 'coming_soon');
-    expect(soon.length).toBeGreaterThanOrEqual(3);
+    expect(soon.length).toBeGreaterThanOrEqual(1);
     const reg = getRegistry(Object.fromEntries(soon.map(g => [g.id, { active: true, availability: 'available' as const }])));
     for (const g of soon) expect(isPlayable(reg.get(g.id)!)).toBe(false);
     const off = getRegistry({ 'sequence-memory': { active: false } }).get('sequence-memory')!;

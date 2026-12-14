@@ -3,6 +3,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { GameModuleBoundary } from '../GameModuleBoundary';
 import { isPlayable } from '../registry';
 import type { GameDefinition, GameModuleProps } from '../types';
+import { AchievementToast } from './AchievementToast';
 import { HUB } from './hubTheme';
 
 /**
@@ -20,6 +21,7 @@ export const GamePlayHost: React.FC<{ game: GameDefinition } & GameModuleProps> 
       <Suspense fallback={<View style={styles.loading}><ActivityIndicator color={game.theme.accent} /></View>}>
         <Game {...moduleProps} />
       </Suspense>
+      <AchievementToast gameId={game.id} />
     </GameModuleBoundary>
   );
 };

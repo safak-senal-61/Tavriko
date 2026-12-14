@@ -2,7 +2,8 @@ import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { create } from 'zustand';
 import { DEFAULT_API_BASE } from '../config';
-import { sanitizeOverrides } from './registry';
+import { getRegistry, isPlayable, sanitizeOverrides } from './registry';
+import { recordProgress } from './progressStore';
 import type { GameOverrides, GameResult } from './types';
 
 /**
@@ -134,4 +135,7 @@ export function reportGameResult(gameId: string, result: GameResult): void {
   const history = recordResult(useGameHubStore.getState().history, gameId, result);
   useGameHubStore.setState({ history });
   void writeKey(HISTORY_KEY, JSON.stringify(history));
+  // Ortak ilerleme (puan, başarım) kendi hatasını yutar; oyun akışını asla etkilemez.
+  const availableGameIds = getRegistry(useGameHubStore.getState().overrides).discover().filter(isPlayable).map(g => g.id);
+  void recordProgress(gameId, result, { playedGameIds: Object.keys(history), availableGameIds }).catch(() => undefined);
 }

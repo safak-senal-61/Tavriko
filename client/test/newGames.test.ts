@@ -58,8 +58,8 @@ describe('closest guess', () => {
 describe('registration and credits', () => {
   it('new games appear in the hub, are playable and Coming Soon stay locked', () => {
     const reg = getRegistry();
-    for (const id of ['logo-quiz', 'closest-guess']) expect(isPlayable(reg.get(id)!)).toBe(true);
-    expect(reg.discover().filter(g => !isPlayable(g)).length).toBe(3);
+    for (const id of ['logo-quiz', 'closest-guess', 'quick-math', 'color-clash']) expect(isPlayable(reg.get(id)!)).toBe(true);
+    expect(reg.discover().filter(g => !isPlayable(g)).length).toBe(1);
   });
   it('credits list names Elbstream with the pages it appears on', () => {
     const c = CREDITS.find(x => x.name.includes('Elbstream'))!;

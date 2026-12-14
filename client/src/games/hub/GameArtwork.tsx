@@ -137,6 +137,40 @@ function LogoTiles({ theme }: { theme: GameTheme }) {
   );
 }
 
+function MathOps({ theme }: { theme: GameTheme }) {
+  const tiles: Array<[number, number, string, boolean]> = [[188, 22, '+', true], [242, 22, '−', false], [188, 76, '×', false], [242, 76, '=', true]];
+  return (
+    <G>
+      {tiles.map(([x, y, , hot], i) => (
+        <Rect key={i} x={x} y={y} width={46} height={46} rx={7} fill={hot ? theme.accent : 'rgba(255,255,255,0.06)'} stroke={theme.accent} strokeWidth={1.3} />
+      ))}
+      {/* Artı */}
+      <Path d="M211 33 V57 M199 45 H223" stroke={theme.surface} strokeWidth={3} strokeLinecap="round" />
+      {/* Eksi */}
+      <Path d="M252 45 H276" stroke={theme.ink} strokeWidth={3} strokeLinecap="round" opacity={0.8} />
+      {/* Çarpı */}
+      <Path d="M200 88 L224 112 M224 88 L200 112" stroke={theme.ink} strokeWidth={3} strokeLinecap="round" opacity={0.8} />
+      {/* Eşittir */}
+      <Path d="M252 94 H276 M252 106 H276" stroke={theme.surface} strokeWidth={3} strokeLinecap="round" />
+      <Rect x={26} y={128} width={84} height={3} fill={theme.accent} opacity={0.9} />
+      <Rect x={26} y={138} width={50} height={3} fill={theme.ink} opacity={0.3} />
+    </G>
+  );
+}
+
+function ColorRing({ theme }: { theme: GameTheme }) {
+  const dots: Array<[number, number, string]> = [[236, 40, '#E5484D'], [276, 80, '#3E8BFF'], [236, 120, '#3FB950'], [196, 80, '#F2C94C']];
+  return (
+    <G>
+      <Circle cx={236} cy={80} r={40} fill="none" stroke={theme.ink} strokeWidth={1.2} strokeDasharray="3 6" opacity={0.5} />
+      {dots.map(([x, y, c], i) => <Circle key={i} cx={x} cy={y} r={13} fill={c} />)}
+      <Circle cx={236} cy={80} r={9} fill="none" stroke={theme.accent} strokeWidth={2} />
+      <Rect x={26} y={128} width={84} height={3} fill={theme.accent} opacity={0.9} />
+      <Rect x={26} y={138} width={50} height={3} fill={theme.ink} opacity={0.3} />
+    </G>
+  );
+}
+
 function TargetScale({ theme }: { theme: GameTheme }) {
   return (
     <G>
@@ -171,6 +205,8 @@ export const GameArtwork: React.FC<Props> = ({ art, theme, muted }) => {
       {art === 'constellation' && <Constellation theme={theme} />}
       {art === 'logo-tiles' && <LogoTiles theme={theme} />}
       {art === 'target-scale' && <TargetScale theme={theme} />}
+      {art === 'math-ops' && <MathOps theme={theme} />}
+      {art === 'color-ring' && <ColorRing theme={theme} />}
     </Svg>
   );
 };

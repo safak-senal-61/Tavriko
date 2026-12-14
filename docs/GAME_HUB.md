@@ -26,3 +26,11 @@ Oyun geçmişi/en iyi puan cihazda (SecureStore / localStorage) `hubStore` için
 - `logo-quiz`: logolar Elbstream Logo API'den (`https://api.elbstream.com/logos/symbol/<TICKER>?format=png&size=256`) yüklenir; depolama ve veritabanı kullanılmaz. Liste `modules/logo-quiz/logoData.ts` içindedir; yeni logo eklemek için bir satır eklemek yeterlidir (logonun marka ile eşleştiğini görsel olarak doğrulayın). Logo gösteren her ekranda kaynak bağlantısı zorunludur.
 - `closest-guess`: sayı kutusuna yazılan tahminlerde en yakın olan kazanır; tek kişi veya aynı cihazda 4 kişiye kadar. Sorular `modules/closest-guess/questions.ts` içindedir (yalnızca doğrulanmış değerler ekleyin).
 - Katkıda bulunanlar listesi `client/src/games/credits.ts` içindedir ve Ayarlar > Sözleşmeler sekmesinde "Katkıda Bulunanlar" olarak görünür.
+
+## Ortak ilerleme, yeni oyunlar ve oyunlar arası bağlantı
+
+- `client/src/games/progress.ts` (saf mantık) ve `progressStore.ts` (AsyncStorage, anahtar `tavriko_game_progress_v1`): puan, seviye, gün serisi ve 7 başarım. Her mini oyun `reportResult` çağırdığında merkez (`hubStore.reportGameResult`) sonucu buraya da işler; oyun modülleri bu dosyaları bilmez ve bir hata oyunu etkilemez.
+- Oyunlar arası bağlantı: Hub'daki oyuncu kartı seviye, seri ve madalyaları gösterir; `suggestNextGame` hiç denenmemiş veya en uzun süredir oynanmamış oyunu önerir. Oyun bitince `AchievementToast` kazanılan puan ve madalyaları gösterir.
+- Yeni oyunlar: Hızlı Hesap (`quick-math`) ve Renk Yanılgısı (`color-clash`). Ortak geri bildirim `useGameFx` (Reanimated animasyon + mevcut `soundService` sesleri).
+- Madalya görselleri Figma topluluk kitinden (Games UI/UX Elements Library, econev) alınmıştır; `hub/medalImages.ts` içinde gömülüdür. Kitin lisansı yayından önce kontrol edilmelidir.
+- Mevcut Android sürümünde güncelleme için `versionCode` 33'e yükseltildi.
