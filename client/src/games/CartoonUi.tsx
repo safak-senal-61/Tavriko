@@ -21,30 +21,22 @@ export const CARTOON = {
 
 type Img = { uri: string; width: number; height: number } | ImageSourcePropType;
 
-const TONES = {
-  green: { top: CARTOON.green, bottom: CARTOON.greenDeep, edge: CARTOON.greenEdge, text: '#0B3B33' },
-  blue: { top: '#7CCBFF', bottom: '#3E93C9', edge: '#1B5D80', text: '#08233A' },
-  pink: { top: '#FF7B9C', bottom: '#EE3F6E', edge: '#7A2A7D', text: '#3A0A2A' },
-} as const;
-export type CartoonTone = keyof typeof TONES;
-
 /** Yeşil, kalın kenarlı, alt yarısı koyu "şeker" düğme. */
 export const CartoonButton: React.FC<{
-  label: string; onPress: () => void; testID?: string; style?: StyleProp<ViewStyle>; textStyle?: StyleProp<TextStyle>; tone?: CartoonTone; disabled?: boolean; children?: React.ReactNode; accessibilityLabel?: string;
-}> = ({ label, onPress, testID, style, textStyle, tone = 'green', disabled, children, accessibilityLabel }) => (
+  label: string; onPress: () => void; testID?: string; style?: StyleProp<ViewStyle>; textStyle?: StyleProp<TextStyle>; children?: React.ReactNode; accessibilityLabel?: string;
+}> = ({ label, onPress, testID, style, textStyle, children, accessibilityLabel }) => (
   <Pressable
     onPress={onPress}
-    disabled={disabled}
     testID={testID}
     accessibilityRole="button"
     accessibilityLabel={accessibilityLabel ?? label}
-    style={({ pressed }) => [styles.btn, { borderColor: TONES[tone].edge }, pressed && styles.btnPressed, style]}
+    style={({ pressed }) => [styles.btn, pressed && styles.btnPressed, style]}
   >
-    <View style={[styles.btnTop, { backgroundColor: TONES[tone].top }]} />
-    <View style={[styles.btnBottom, { backgroundColor: TONES[tone].bottom }]} />
+    <View style={styles.btnTop} />
+    <View style={styles.btnBottom} />
     <View style={styles.btnContent}>
       {children}
-      <Text style={[styles.btnText, { color: TONES[tone].text }, textStyle]}>{label}</Text>
+      <Text style={[styles.btnText, textStyle]}>{label}</Text>
     </View>
   </Pressable>
 );
