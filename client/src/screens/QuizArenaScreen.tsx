@@ -44,7 +44,7 @@ import {
 import { GradientFill } from '../components/TavrikoGradient';
 import { DISCOVER_CATEGORY_IMG, DISCOVER_SUBCATEGORY_IMG } from '../components/DiscoverArtwork';
 import { usePlayerWebLayout } from '../navigation/PlayerWebLayoutContext';
-import { getQuizArenaLayout, NATIVE_QUIZ_TABLET_FRAME_WIDTH } from '../utils/quizArenaLayout';
+import { fitQuestionFontSize, getQuizArenaLayout, NATIVE_QUIZ_TABLET_FRAME_WIDTH } from '../utils/quizArenaLayout';
 export type QuestionAnswerState =
   | 'answerable'
   | 'submitting'
@@ -957,6 +957,22 @@ export const QuizArenaScreen: React.FC<QuizArenaScreenProps> = ({
   const roundHeight = denseLayout ? Math.round(32 + 8 * uiGrowth) : compactHeader ? 34 : 40;
   const denseJokerButton = { minHeight: Math.max(26, ds(34)), paddingVertical: 2 };
   const denseQuestionSize = Math.max(15, ds(compact ? 19 : 22)) + (isLargeText ? 3 : 0);
+  // Soru metni: tercih edilen boyuttan başlanır, sığmazsa alt sınıra kadar
+  // küçültülür; kalan metin kaydırılabilir alanda eksiksiz gösterilir.
+  const questionTextBaseSize = denseLayout
+    ? denseQuestionSize
+    : isLargeText
+      ? 25
+      : compact
+        ? 19
+        : 22;
+  const questionTextMetrics = fitQuestionFontSize(
+    question.text,
+    Math.max(160, contentWidth - (mobileCards ? 36 : 48)),
+    Math.max(60, Math.round(windowHeight * (denseLayout ? 0.2 : 0.26))),
+    questionTextBaseSize,
+    14
+  );
   const denseOptionSize = Math.max(13, ds(compact ? 16 : 18)) + (isLargeText ? 2 : 0);
   const isGroup = multiPlayers.length > 0;
   const rowSize = Math.ceil(playerCount / 2);
@@ -1210,22 +1226,29 @@ export const QuizArenaScreen: React.FC<QuizArenaScreenProps> = ({
             </View>
           </View>
         )}
-        <Text
-          style={[
-            styles.questionText,
-            compact && styles.questionTextCompact,
-            isLargeText && styles.questionTextLarge,
-            denseLayout && {
-              fontSize: denseQuestionSize,
-              lineHeight: Math.ceil(denseQuestionSize * 1.3),
-            },
-          ]}
-          numberOfLines={denseLayout ? undefined : 5}
-          adjustsFontSizeToFit={!denseLayout}
-          minimumFontScale={0.8}
+        {/* Uzun sorular asla "..." ile kırpılmaz: metin doğal olarak sarılır,
+            yazı boyutu içeriğe göre küçültülür ve sığmayan metin kaydırılabilir
+            alanda gösterilir. Böylece tüm Android ekranlarında soru okunabilir. */}
+        <ScrollView
+          style={[styles.questionTextScroll, { maxHeight: Math.max(60, Math.round(windowHeight * 0.3)) }]}
+          contentContainerStyle={styles.questionTextScrollContent}
+          showsVerticalScrollIndicator={false}
+          nestedScrollEnabled
+          testID="quiz-question-scroll"
         >
-          {question.text}
-        </Text>
+          <Text
+            style={[
+              styles.questionText,
+              compact && styles.questionTextCompact,
+              isLargeText && styles.questionTextLarge,
+              denseLayout && styles.questionTextDense,
+              { fontSize: questionTextMetrics.fontSize, lineHeight: questionTextMetrics.lineHeight },
+            ]}
+            testID="quiz-question-text"
+          >
+            {question.text}
+          </Text>
+        </ScrollView>
       </Animated.View>
 
       {jokers && (
@@ -1893,6 +1916,20 @@ const styles = StyleSheet.create({
   questionTextLarge: {
     fontSize: 25,
     lineHeight: 32,
+  },
+  questionTextDense: {
+    fontFamily: THEME.fonts.display,
+    color: '#FFFFFF',
+    textAlign: 'center',
+  },
+  questionTextScroll: {
+    alignSelf: 'stretch',
+    flexGrow: 0,
+    flexShrink: 1,
+  },
+  questionTextScrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
   },
   // ---- Şıklar ----
   optionsContainer: {

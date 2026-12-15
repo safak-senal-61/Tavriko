@@ -56,7 +56,9 @@ interface CustomRoomScreenProps {
   apiBaseUrl?: string;
 }
 
-const QUESTION_OPTIONS = [7, 14, 21];
+// Oyun motoru en fazla 40 soruyu destekler; üst sınır buna göre doğrulanır.
+const MAX_QUESTION_COUNT = 40;
+const QUESTION_OPTIONS = [5, 10, 15, 20, 25, 30, 40];
 const TIME_OPTIONS = [20, 40];
 const PLAYER_OPTIONS = [2, 4, 6, 8];
 
@@ -156,6 +158,8 @@ export const CustomRoomScreen: React.FC<CustomRoomScreenProps> = ({
   // Oda Ayarları State
   const [maxPlayers, setMaxPlayers] = useState<number>(4);
   const [totalRounds, setTotalRounds] = useState<number>(7);
+  const [questionCountInput, setQuestionCountInput] = useState<string>('7');
+  const [questionCountError, setQuestionCountError] = useState<string | null>(null);
   const [questionTimeSec, setQuestionTimeSec] = useState<number>(20);
   const [difficulty, setDifficulty] = useState<DifficultyLevel | 'mixed'>('mixed');
   const [penaltyForWrong, setPenaltyForWrong] = useState<boolean>(true);
@@ -163,6 +167,23 @@ export const CustomRoomScreen: React.FC<CustomRoomScreenProps> = ({
   const [hasRoomPassword, setHasRoomPassword] = useState<boolean>(false);
   const [roomPassword, setRoomPassword] = useState<string>('');
   const [joinPassword, setJoinPassword] = useState<string>('');
+
+  /** Manuel soru sayısını doğrular; geçersizse mevcut seçimi bozmaz. */
+  const applyManualQuestionCount = (raw: string) => {
+    const trimmed = raw.trim();
+    const value = Number(trimmed);
+    if (!trimmed || !Number.isFinite(value) || !Number.isInteger(value)) {
+      setQuestionCountError('Lütfen tam sayı bir soru sayısı girin.');
+      return;
+    }
+    if (value < 1 || value > MAX_QUESTION_COUNT) {
+      setQuestionCountError(`Soru sayısı 1 ile ${MAX_QUESTION_COUNT} arasında olmalı.`);
+      return;
+    }
+    setQuestionCountError(null);
+    setTotalRounds(value);
+    setQuestionCountInput(String(value));
+  };
 
   const [passwordModalVisible, setPasswordModalVisible] = useState<boolean>(false);
   const [targetRoomCode, setTargetRoomCode] = useState<string>('');
@@ -241,6 +262,15 @@ export const CustomRoomScreen: React.FC<CustomRoomScreenProps> = ({
       return;
     }
 
+    // Manuel girilen soru sayısı, çip seçimini ezer; ama yalnızca geçerliyse.
+    const manualRounds = Number(questionCountInput.trim());
+    if (questionCountInput.trim() && (!Number.isInteger(manualRounds) || manualRounds < 1 || manualRounds > MAX_QUESTION_COUNT)) {
+      sound.playSound('wrong');
+      setQuestionCountError(`Soru sayısı 1 ile ${MAX_QUESTION_COUNT} arasında olmalı.`);
+      return;
+    }
+    const effectiveRounds = questionCountInput.trim() ? manualRounds : totalRounds;
+
     const isMixed = selectedCategory === 'mixed';
     const categories: CategoryId[] = isMixed
       ? ['science_tech', 'history', 'geography', 'sports', 'cinema_tv', 'art_culture']
@@ -249,7 +279,7 @@ export const CustomRoomScreen: React.FC<CustomRoomScreenProps> = ({
 
     const settings: CustomRoomSettings = {
       maxPlayers,
-      totalRounds,
+      totalRounds: effectiveRounds,
       questionTimeSec,
       difficulty,
       penaltyForWrong,
@@ -451,6 +481,8 @@ export const CustomRoomScreen: React.FC<CustomRoomScreenProps> = ({
                           sound.playSound('tap');
                           sound.triggerHaptic('light');
                           setTotalRounds(q);
+                          setQuestionCountInput(String(q));
+                          setQuestionCountError(null);
                         }}
                       >
                         <Text style={[styles.chipPillText, webChoiceText, isSelected && styles.chipPillTextActive]}>
@@ -460,6 +492,29 @@ export const CustomRoomScreen: React.FC<CustomRoomScreenProps> = ({
                     );
                   })}
                 </View>
+                <View style={styles.manualCountRow}>
+                  <TextInput
+                    style={[styles.manualCountInput, questionCountError ? styles.manualCountInputError : null]}
+                    value={questionCountInput}
+                    onChangeText={(text) => {
+                      setQuestionCountInput(text.replace(/[^0-9]/g, ''));
+                      if (questionCountError) setQuestionCountError(null);
+                    }}
+                    onEndEditing={() => applyManualQuestionCount(questionCountInput)}
+                    onSubmitEditing={() => applyManualQuestionCount(questionCountInput)}
+                    keyboardType="number-pad"
+                    maxLength={2}
+                    placeholder="Özel"
+                    placeholderTextColor="rgba(255,255,255,0.4)"
+                    returnKeyType="done"
+                    accessibilityLabel="Özel soru sayısı"
+                    testID="custom-question-count"
+                  />
+                  <Text style={styles.manualCountHint}>1-{MAX_QUESTION_COUNT} arası</Text>
+                </View>
+                {questionCountError ? (
+                  <Text style={styles.manualCountError}>{questionCountError}</Text>
+                ) : null}
               </View>
 
               {/* Süre */}
@@ -895,6 +950,12 @@ export const CustomRoomScreen: React.FC<CustomRoomScreenProps> = ({
         apiBaseUrl={apiBaseUrl || getApiBaseUrl()}
         onClose={() => setCategoryModalVisible(false)}
         onSelectCategory={(cat, sub) => {
+          // Karma Mod gerçek bir oyun yapılandırmasıdır; 'mixed' kimliğiyle saklanır.
+          if (cat.id === 'mixed') {
+            setSelectedCategory('mixed');
+            setSelectedSub(null);
+            return;
+          }
           setSelectedCategory(cat);
           setSelectedSub(sub || null);
         }}
@@ -1113,6 +1174,38 @@ const styles = StyleSheet.create({
         boxShadow: '0px 2px 8px rgba(245, 158, 11, 0.4)',
       },
     }),
+  },
+  manualCountRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginTop: 8,
+  },
+  manualCountInput: {
+    minWidth: 76,
+    minHeight: 44,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.18)',
+    paddingHorizontal: 12,
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontFamily: THEME.fonts.body,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+  },
+  manualCountInputError: {
+    borderColor: '#FF6B6B',
+  },
+  manualCountHint: {
+    color: 'rgba(255,255,255,0.55)',
+    fontSize: 12,
+    fontFamily: THEME.fonts.medium,
+  },
+  manualCountError: {
+    color: '#FF8A8A',
+    fontSize: 12,
+    marginTop: 4,
+    fontFamily: THEME.fonts.medium,
   },
   chipPillText: {
     fontSize: 14,

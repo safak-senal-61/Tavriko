@@ -521,6 +521,10 @@ export class GameRoomDO extends DurableObject<Env> {
           await this.handleUpdateRoomSettings(ws, playerId, envelope);
           break;
 
+        case SOCKET_EVENTS.REPLAY_GAME:
+          await this.handleReplayGame(ws, playerId, envelope);
+          break;
+
         case SOCKET_EVENTS.SUBMIT_ANSWER:
           await this.handleSubmitAnswer(ws, playerId, envelope);
           break;
@@ -916,15 +920,100 @@ export class GameRoomDO extends DurableObject<Env> {
       return;
     }
     const s = envelope.payload?.settings || {};
-    if (s.maxPlayers) this.room.maxPlayers = Number(s.maxPlayers);
-    if (s.totalRounds) this.room.totalRounds = Number(s.totalRounds);
-    if (s.questionTimeSec) this.room.questionTimeSec = Number(s.questionTimeSec);
+    const isInt = (v: unknown) => Number.isInteger(Number(v));
+
+    // Geçersiz yapılandırma sessizce kaydedilmesin; istemci ne gösterirse
+    // göstersin sunucu yalnızca desteklenen aralıktaki değerleri kabul eder.
+    if (s.maxPlayers !== undefined) {
+      const n = Number(s.maxPlayers);
+      if (!isInt(n) || n < 2 || n > 8) {
+        ws.send(createWsError('Oyuncu sayısı 2 ile 8 arasında olmalı', 'BAD_REQUEST', envelope.requestId));
+        return;
+      }
+    }
+    if (s.totalRounds !== undefined) {
+      const n = Number(s.totalRounds);
+      if (!isInt(n) || n < 1 || n > 40) {
+        ws.send(createWsError('Soru sayısı 1 ile 40 arasında olmalı', 'BAD_REQUEST', envelope.requestId));
+        return;
+      }
+    }
+    if (s.questionTimeSec !== undefined) {
+      const n = Number(s.questionTimeSec);
+      if (!isInt(n) || n < 5 || n > 180) {
+        ws.send(createWsError('Soru süresi 5 ile 180 saniye arasında olmalı', 'BAD_REQUEST', envelope.requestId));
+        return;
+      }
+    }
+
+    if (s.maxPlayers !== undefined) this.room.maxPlayers = Number(s.maxPlayers);
+    if (s.totalRounds !== undefined) this.room.totalRounds = Number(s.totalRounds);
+    if (s.questionTimeSec !== undefined) this.room.questionTimeSec = Number(s.questionTimeSec);
     if (s.difficulty) this.room.difficulty = s.difficulty;
     if (s.category) this.room.category = s.category;
     if (s.subCategory !== undefined) this.room.subCategory = s.subCategory ? String(s.subCategory).slice(0, 64) : undefined;
-    if (s.categories) this.room.categories = s.categories;
+    if (Array.isArray(s.categories) && s.categories.length > 0) this.room.categories = s.categories;
     if (s.mixedCategories !== undefined) this.room.mixedCategories = !!s.mixedCategories;
     if (s.penaltyForWrong !== undefined) this.room.penaltyForWrong = !!s.penaltyForWrong;
+    await this.persist();
+    this.broadcastStateSync();
+  }
+
+  /**
+   * Bitmiş bir odada aynı yapılandırmayla yeni bir oturum başlatır.
+   *
+   * Oda ayarları (mod, kategori/karışık kategori, zorluk, oyuncu sayısı, soru
+   * sayısı, süre, ceza, şifre) ve oda sahibi KORUNUR; yalnızca oyun ilerlemesi
+   * (puanlar, cevaplar, seriler, joker durumları) sıfırlanır. Böylece 3 kişilik
+   * özel oda "Tekrar Oyna"da 1v1'e dönüşmez. Eski sorular ve zamanlayıcılar
+   * temizlenir; yeni oturum kimliği üretilir.
+   */
+  private async handleReplayGame(ws: WebSocket, playerId: string, envelope: WsMessage): Promise<void> {
+    if (!this.room) return;
+    if (this.room.hostId !== playerId) {
+      ws.send(createWsError('Yalnızca oda kurucusu oyunu yeniden başlatabilir', 'FORBIDDEN', envelope.requestId));
+      return;
+    }
+    if (this.room.status !== 'game_over') {
+      ws.send(createWsError('Yalnızca biten oyun yeniden başlatılabilir', 'INVALID_STATE', envelope.requestId));
+      return;
+    }
+
+    const room = this.room;
+    room.status = 'lobby';
+    room.currentRound = 0;
+    room.currentQuestion = undefined;
+    room.roundStartedAt = 0;
+    room.scores = {};
+
+    for (const player of Object.values(room.players)) {
+      player.score = 0;
+      player.currentStreak = 0;
+      player.hasAnsweredCurrentRound = false;
+      player.totalResponseTimeMs = 0;
+      player.correctAnswersCount = 0;
+      player.isReady = true;
+      player.lastAnswerTimeMs = undefined;
+      player.lastSelectedOptionId = undefined;
+      player.lastAnswerIsCorrect = undefined;
+      player.lastPointsAwarded = undefined;
+      player.lastSpeedBonus = undefined;
+      player.jokerRound = undefined;
+      player.jokerSupportNext = undefined;
+      player.jokerGoldEarned = undefined;
+      player.rewardStarted = undefined;
+      player.rewardAnswers = undefined;
+      room.scores[player.id] = 0;
+    }
+
+    // Eski oturumun soruları ve zamanlayıcıları yeni oyuna sızmasın.
+    this.questions = [];
+    this.pendingJokers.clear();
+    await this.clearGameAlarms();
+    await this.ctx.storage.delete('questions');
+    this.matchId = crypto.randomUUID();
+    await this.ctx.storage.put('matchId', this.matchId);
+
     await this.persist();
     this.broadcastStateSync();
   }
@@ -1389,6 +1478,9 @@ export class GameRoomDO extends DurableObject<Env> {
       category: this.room.category, funnelMatch: this.funnelMatchId !== null, rewardCompletedPlayerIds,
       goldHuntPlayerIds: rewardCompletedPlayerIds.filter(id => this.room?.players[id]?.jokerGoldEarned) };
 
+    // Oyun durumu kalıcı olarak 'game_over' olur; aksi halde biten oda
+    // 'question_active' gibi görünüp tekrar oynatma isteği reddedilebiliyordu.
+    this.room.status = 'game_over';
     await this.persist();
     await this.clearGameAlarms();
 

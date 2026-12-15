@@ -1,14 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CARTOON, CartoonButton, CartoonIcon, CartoonIconButton, CartoonPanel } from '../../CartoonUi';
-import { ICON_BACK, ICON_HEART } from '../../cartoonIcons';
 import type { GameModuleProps } from '../../types';
 import {
   evaluateTap, generateSequence, GRID_SIZE, levelScore, MAX_LIVES, sequenceLengthForLevel, stepDurationMs,
 } from './logic';
 
-const BG = '#1E5A78';
+const ACCENT = '#3CC9A8';
+const INK = '#B7F2E2';
+const BG = '#0F1E1C';
 
 type Phase = 'watch' | 'input' | 'feedback' | 'over';
 
@@ -114,13 +114,18 @@ const SequenceMemoryGame: React.FC<GameModuleProps> = ({ onExit, reportResult, h
   return (
     <View style={[styles.root, { paddingTop: insets.top + 8, paddingBottom: Math.max(insets.bottom, 12) + 8 }]} testID="sequence-memory-game">
       <View style={styles.topBar}>
-        <CartoonIconButton icon={ICON_BACK} label="Oyun Merkezi'ne dön" onPress={onExit} testID="seq-exit" />
+        <Pressable onPress={onExit} accessibilityRole="button" accessibilityLabel="Oyun Merkezi'ne dön" testID="seq-exit" style={styles.exit}>
+          <Text style={styles.exitText}>Çık</Text>
+        </Pressable>
         <View style={styles.stats}>
           <Stat label="SEVİYE" value={String(level)} />
           <Stat label="PUAN" value={String(score)} />
           <View style={styles.stat} accessibilityLabel={`${lives} hak kaldı`}>
+            <Text style={styles.statLabel}>HAK</Text>
             <View style={styles.lives}>
-              {Array.from({ length: MAX_LIVES }, (_, i) => <CartoonIcon key={i} icon={ICON_HEART} size={24} dim={i >= lives} />)}
+              {Array.from({ length: MAX_LIVES }, (_, i) => (
+                <View key={i} style={[styles.life, i < lives ? styles.lifeOn : styles.lifeOff]} />
+              ))}
             </View>
           </View>
         </View>
@@ -156,13 +161,17 @@ const SequenceMemoryGame: React.FC<GameModuleProps> = ({ onExit, reportResult, h
 
       {phase === 'over' && (
         <View style={styles.overlay} testID="seq-over">
-          <CartoonPanel style={styles.sheet}>
-            <Text style={styles.overTitle}>OYUN BİTTİ</Text>
+          <View style={styles.sheet}>
+            <Text style={styles.overTitle}>Oyun bitti</Text>
             <Text style={styles.overScore}>{score} puan</Text>
             <Text style={styles.overSub}>Ulaştığın seviye: {level}</Text>
-            <CartoonButton label="TEKRAR OYNA" onPress={restart} testID="seq-restart" style={styles.btn} />
-            <CartoonButton label="OYUN MERKEZİ" onPress={onExit} testID="seq-hub" style={styles.btn} />
-          </CartoonPanel>
+            <Pressable onPress={restart} accessibilityRole="button" testID="seq-restart" style={[styles.btn, { backgroundColor: ACCENT }]}>
+              <Text style={[styles.btnText, { color: '#06241D' }]}>TEKRAR OYNA</Text>
+            </Pressable>
+            <Pressable onPress={onExit} accessibilityRole="button" testID="seq-hub" style={[styles.btn, styles.btnGhost]}>
+              <Text style={[styles.btnText, { color: '#EEF0F3' }]}>OYUN MERKEZİ</Text>
+            </Pressable>
+          </View>
         </View>
       )}
     </View>
@@ -179,23 +188,30 @@ const Stat: React.FC<{ label: string; value: string }> = ({ label, value }) => (
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: BG, paddingHorizontal: 16 },
   topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  exit: { minWidth: 56, minHeight: 44, borderRadius: 8, borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14 },
+  exitText: { color: '#EEF0F3', fontFamily: 'Nunito_800ExtraBold', fontSize: 14 },
   stats: { flexDirection: 'row', gap: 18, alignItems: 'center' },
   stat: { alignItems: 'center', minWidth: 44 },
-  statLabel: { color: '#BFE6F5', fontFamily: 'Nunito_800ExtraBold', fontSize: 10, letterSpacing: 1.2 },
-  statValue: { color: CARTOON.cream, fontFamily: 'Nunito_900Black', fontSize: 22 },
-  lives: { flexDirection: 'row', gap: 2, height: 32, alignItems: 'center' },
+  statLabel: { color: '#7FA79C', fontFamily: 'Nunito_800ExtraBold', fontSize: 9.5, letterSpacing: 1.4 },
+  statValue: { color: '#EEF0F3', fontFamily: 'Nunito_900Black', fontSize: 20 },
+  lives: { flexDirection: 'row', gap: 4, marginTop: 6, height: 20, alignItems: 'center' },
+  life: { width: 10, height: 10, borderRadius: 2 },
+  lifeOn: { backgroundColor: ACCENT },
+  lifeOff: { backgroundColor: 'rgba(255,255,255,0.12)' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  status: { color: CARTOON.cream, fontFamily: 'Nunito_900Black', fontSize: 24, marginBottom: 18, letterSpacing: 0.3 },
-  cell: { borderRadius: 18, backgroundColor: '#2E86AE', borderWidth: 3, borderColor: '#6CC4FF' },
-  cellOn: { backgroundColor: CARTOON.yellow, borderColor: CARTOON.yellowEdge },
-  cellBad: { backgroundColor: CARTOON.pink, borderColor: CARTOON.pinkEdge },
-  hint: { color: '#DDF3FB', fontFamily: 'Nunito_800ExtraBold', fontSize: 14, marginTop: 18, height: 20 },
-  overlay: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(10,34,48,0.8)', alignItems: 'center', justifyContent: 'center', padding: 24 },
-  sheet: { width: '100%', maxWidth: 360, padding: 22, alignItems: 'center' },
-  overTitle: { color: CARTOON.ink, fontFamily: 'Nunito_900Black', fontSize: 15, letterSpacing: 2 },
-  overScore: { color: CARTOON.ink, fontFamily: 'Nunito_900Black', fontSize: 44, marginTop: 6 },
-  overSub: { color: CARTOON.ink, fontFamily: 'Nunito_800ExtraBold', fontSize: 14, marginTop: 2, marginBottom: 18 },
-  btn: { width: '100%', marginTop: 8 },
+  status: { color: INK, fontFamily: 'Nunito_900Black', fontSize: 22, marginBottom: 18, letterSpacing: 0.3 },
+  cell: { borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.13)' },
+  cellOn: { backgroundColor: ACCENT, borderColor: INK },
+  cellBad: { backgroundColor: 'rgba(232,102,79,0.35)', borderColor: '#E8664F' },
+  hint: { color: '#7FA79C', fontFamily: 'Nunito_700Bold', fontSize: 14, marginTop: 18, height: 20 },
+  overlay: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(8,14,13,0.86)', alignItems: 'center', justifyContent: 'center', padding: 24 },
+  sheet: { width: '100%', maxWidth: 360, backgroundColor: '#121F1D', borderRadius: 12, borderWidth: 1, borderColor: 'rgba(60,201,168,0.35)', padding: 22, alignItems: 'center' },
+  overTitle: { color: INK, fontFamily: 'Nunito_800ExtraBold', fontSize: 14, letterSpacing: 2 },
+  overScore: { color: '#EEF0F3', fontFamily: 'Nunito_900Black', fontSize: 40, marginTop: 6 },
+  overSub: { color: '#8FB3A9', fontFamily: 'Nunito_700Bold', fontSize: 14, marginTop: 2, marginBottom: 18 },
+  btn: { width: '100%', minHeight: 50, borderRadius: 8, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
+  btnGhost: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' },
+  btnText: { fontFamily: 'Nunito_900Black', fontSize: 15, letterSpacing: 1.2 },
 });
 
 export default SequenceMemoryGame;

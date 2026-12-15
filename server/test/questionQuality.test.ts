@@ -90,3 +90,28 @@ describe('Question quality gate', () => {
     expect(byText('Hangi şehir')?.reviewStatus).toBe('published');
   });
 });
+
+describe('Answer length bias audit', () => {
+  const optsFor = (...t: string[]) => t.map((text, i) => ({ id: `opt_${'abcd'[i]}`, text }));
+  const bank = (correctId: string, options: string[], text = 'Bu bir deneme sorusudur, doğru mu?') => ({
+    id: 'q1', text, options: optsFor(...options), correctOptionId: correctId,
+    explanation: 'Açıklama metni yeterince uzundur.',
+  });
+
+  it('flags a question whose correct answer is noticeably longer than the rest', () => {
+    const audit = auditQuestionBank([
+      bank('opt_d', ['Ay', 'Güneş', 'Mars', 'Dünyanın tek doğal uydusu olan ve gece gökyüzünde parlayan gök cismi']),
+    ]);
+    expect(audit.lengthBiasedQuestions).toHaveLength(1);
+    expect(audit.lengthBiasedQuestions[0].correctLength).toBeGreaterThan(
+      audit.lengthBiasedQuestions[0].longestOtherLength
+    );
+  });
+
+  it('does not flag balanced options', () => {
+    const audit = auditQuestionBank([
+      bank('opt_b', ['İstanbul', 'Ankara', 'İzmir', 'Bursa']),
+    ]);
+    expect(audit.lengthBiasedQuestions).toHaveLength(0);
+  });
+});
