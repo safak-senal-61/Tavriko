@@ -94,7 +94,6 @@ const GameCard: React.FC<{ game: GameDefinition; compact: boolean; best?: number
       <View style={poster ? styles.cardArtPoster : [styles.cardArt, compact && styles.cardArtCompact]}>
         <GameArtwork art={game.cover} theme={game.theme} muted={soon} />
         <View style={styles.cardBadges}>
-          {playable && game.isNew ? <Chip label="YENİ" tone="accent" color={game.theme.accent} /> : null}
           {soon ? <Chip label="YAKINDA" /> : null}
         </View>
       </View>
