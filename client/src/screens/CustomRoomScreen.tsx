@@ -465,17 +465,17 @@ export const CustomRoomScreen: React.FC<CustomRoomScreenProps> = ({
             </TouchableOpacity>
 
             {/* 2. PARAMETRELER: SORU SAYISI & SÜRE */}
-            <View style={styles.paramGridRow}>
+            <View style={styles.paramStack}>
               {/* Soru Sayısı */}
-              <View style={styles.paramColumn}>
+              <View style={styles.paramBlock}>
                 <Text style={styles.sectionHeader}>SORU SAYISI</Text>
-                <View style={styles.chipGroup}>
+                <View style={[styles.chipGroup, styles.questionChipGroup]}>
                   {QUESTION_OPTIONS.map((q) => {
                     const isSelected = totalRounds === q;
                     return (
                       <TouchableOpacity
                         key={q}
-                        style={[styles.chipPill, webChoice, isSelected && styles.chipPillActive]}
+                        style={[styles.chipPill, styles.questionChip, webChoice, isSelected && styles.chipPillActive]}
                         activeOpacity={0.85}
                         onPress={() => {
                           sound.playSound('tap');
@@ -518,15 +518,15 @@ export const CustomRoomScreen: React.FC<CustomRoomScreenProps> = ({
               </View>
 
               {/* Süre */}
-              <View style={styles.paramColumn}>
+              <View style={styles.paramBlock}>
                 <Text style={styles.sectionHeader}>SÜRE</Text>
-                <View style={styles.chipGroup}>
+                <View style={[styles.chipGroup, styles.durationChipGroup]}>
                   {TIME_OPTIONS.map((sec) => {
                     const isSelected = questionTimeSec === sec;
                     return (
                       <TouchableOpacity
                         key={sec}
-                        style={[styles.chipPill, webChoice, isSelected && styles.chipPillActive]}
+                        style={[styles.chipPill, styles.durationChip, webChoice, isSelected && styles.chipPillActive]}
                         activeOpacity={0.85}
                         onPress={() => {
                           sound.playSound('tap');
@@ -1134,13 +1134,30 @@ const styles = StyleSheet.create({
     color: '#5ADBB5',
     textDecorationLine: 'underline',
   },
-  paramGridRow: {
-    flexDirection: 'row',
-    gap: 12,
+  paramStack: {
+    gap: 14,
     marginBottom: 14,
   },
-  paramColumn: {
-    flex: 1,
+  paramBlock: {
+    width: '100%',
+  },
+  questionChipGroup: {
+    gap: 5,
+    padding: 5,
+  },
+  questionChip: {
+    flexBasis: '22%',
+    minWidth: 58,
+    paddingVertical: 12,
+  },
+  durationChipGroup: {
+    gap: 5,
+    padding: 5,
+  },
+  durationChip: {
+    flexBasis: '45%',
+    minWidth: 110,
+    paddingVertical: 13,
   },
   chipGroup: {
     flexDirection: 'row',
@@ -1183,11 +1200,11 @@ const styles = StyleSheet.create({
   manualCountRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
     marginTop: 8,
   },
   manualCountInput: {
-    minWidth: 76,
+    width: 104,
     minHeight: 44,
     borderRadius: 12,
     borderWidth: 1,
@@ -1202,6 +1219,8 @@ const styles = StyleSheet.create({
     borderColor: '#FF6B6B',
   },
   manualCountHint: {
+    flex: 1,
+    textAlign: 'right',
     color: 'rgba(255,255,255,0.55)',
     fontSize: 12,
     fontFamily: THEME.fonts.medium,
