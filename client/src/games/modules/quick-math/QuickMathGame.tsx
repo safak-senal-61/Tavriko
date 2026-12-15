@@ -4,11 +4,10 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { GameModuleProps } from '../../types';
 import { useGameFx } from '../../useGameFx';
-import { CARTOON, CartoonBar, CartoonButton, CartoonIcon, CartoonIconButton, CartoonPanel } from '../../CartoonUi';
-import { ICON_BACK, ICON_COIN, ICON_HOME, ICON_STAR } from '../../cartoonIcons';
 import { GAME_SECONDS, levelForCorrect, makeQuestion, pointsFor } from './logic';
 
-const BG = '#16504E';
+const ACCENT = '#F2B84B';
+const BG = '#17130A';
 
 const QuickMathGame: React.FC<GameModuleProps> = ({ onExit, reportResult, haptics }) => {
   const insets = useSafeAreaInsets();
@@ -67,34 +66,32 @@ const QuickMathGame: React.FC<GameModuleProps> = ({ onExit, reportResult, haptic
   return (
     <View style={[styles.root, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12 }]} testID="quick-math">
       <View style={styles.top}>
-        <CartoonIconButton icon={ICON_BACK} label="Çık" onPress={onExit} testID="qm-exit" />
-        <View style={styles.stat}><Text style={styles.statValue} accessibilityLabel={`Süre ${left}`}>{left} sn</Text></View>
-        <View style={styles.stat}><CartoonIcon icon={ICON_STAR} size={30} /><Text style={styles.statValue} accessibilityLabel={`Puan ${score}`}>{score}</Text></View>
+        <Pressable onPress={onExit} style={styles.exit} accessibilityRole="button" testID="qm-exit"><Text style={styles.exitText}>Çık</Text></Pressable>
+        <View style={styles.stat}><Text style={styles.statLabel}>SÜRE</Text><Text style={styles.statValue}>{left}</Text></View>
+        <View style={styles.stat}><Text style={styles.statLabel}>PUAN</Text><Text style={styles.statValue}>{score}</Text></View>
       </View>
       {!done ? (
         <View style={styles.body}>
-          <CartoonBar ratio={left / GAME_SECONDS} />
+          <View style={styles.track}><View style={[styles.fill, { width: `${(left / GAME_SECONDS) * 100}%` }]} /></View>
           <Text style={styles.streak}>{streak >= 2 ? `${streak} seri` : ' '}</Text>
-          <Animated.View style={animatedStyle}>
-            <CartoonPanel style={styles.card}>
-              <Text style={styles.expr} testID="qm-expression" accessibilityLabel={`İşlem ${question.text}`}>{question.text}</Text>
-            </CartoonPanel>
+          <Animated.View style={[styles.card, animatedStyle]}>
+            <Text style={styles.expr} testID="qm-expression" accessibilityLabel={`İşlem ${question.text}`}>{question.text}</Text>
           </Animated.View>
           <View style={styles.options}>
             {question.options.map(o => (
-              <CartoonButton key={o} label={String(o)} testID={`qm-opt-${o}`} onPress={() => choose(o)} style={styles.option} textStyle={styles.optionText} />
+              <Pressable key={o} testID={`qm-opt-${o}`} onPress={() => choose(o)} style={({ pressed }) => [styles.option, pressed && styles.optionPressed]} accessibilityRole="button">
+                <Text style={styles.optionText}>{o}</Text>
+              </Pressable>
             ))}
           </View>
         </View>
       ) : (
         <View style={styles.body} testID="qm-over">
-          <CartoonPanel style={styles.overPanel}>
-            <Text style={styles.overTitle}>SÜRE DOLDU</Text>
-            <View style={styles.overRow}><CartoonIcon icon={ICON_COIN} size={44} /><Text style={styles.overScore}>{score}</Text></View>
-            <Text style={styles.overSub}>{correct} doğru · {wrong} yanlış · en iyi seri {best}</Text>
-          </CartoonPanel>
-          <CartoonButton label="TEKRAR OYNA" onPress={restart} testID="qm-restart" />
-          <View style={styles.homeRow}><CartoonIconButton icon={ICON_HOME} label="Oyun Merkezi" onPress={onExit} testID="qm-home" /></View>
+          <Text style={styles.overTitle}>SÜRE DOLDU</Text>
+          <Text style={styles.overScore}>{score}</Text>
+          <Text style={styles.overSub}>{correct} doğru · {wrong} yanlış · en iyi seri {best}</Text>
+          <Pressable onPress={restart} style={styles.primary} accessibilityRole="button" testID="qm-restart"><Text style={styles.primaryText}>TEKRAR OYNA</Text></Pressable>
+          <Pressable onPress={onExit} style={styles.secondary} accessibilityRole="button"><Text style={styles.secondaryText}>Oyun Merkezi</Text></Pressable>
         </View>
       )}
     </View>
@@ -104,21 +101,28 @@ const QuickMathGame: React.FC<GameModuleProps> = ({ onExit, reportResult, haptic
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: BG, paddingHorizontal: 16 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  stat: { flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 72, justifyContent: 'center' },
-  statValue: { color: CARTOON.cream, fontFamily: 'Nunito_900Black', fontSize: 22 },
+  exit: { minWidth: 56, minHeight: 44, borderRadius: 8, borderWidth: 1, borderColor: 'rgba(242,184,75,0.4)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },
+  exitText: { color: '#FBE3AE', fontFamily: 'Nunito_800ExtraBold', fontSize: 14 },
+  stat: { alignItems: 'center', minWidth: 64 },
+  statLabel: { color: '#A99560', fontFamily: 'Nunito_700Bold', fontSize: 10, letterSpacing: 1 },
+  statValue: { color: '#FFF', fontFamily: 'Nunito_900Black', fontSize: 22 },
   body: { flex: 1, justifyContent: 'center', gap: 16, width: '100%', maxWidth: 480, alignSelf: 'center' },
-  streak: { color: CARTOON.yellow, fontFamily: 'Nunito_900Black', fontSize: 16, textAlign: 'center', minHeight: 22 },
-  card: { paddingVertical: 36, alignItems: 'center' },
-  expr: { color: CARTOON.ink, fontFamily: 'Nunito_900Black', fontSize: 52 },
+  track: { height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' },
+  fill: { height: 6, backgroundColor: ACCENT },
+  streak: { color: ACCENT, fontFamily: 'Nunito_800ExtraBold', fontSize: 14, textAlign: 'center', minHeight: 20 },
+  card: { borderRadius: 14, borderWidth: 1, borderColor: 'rgba(242,184,75,0.35)', backgroundColor: '#211A0B', paddingVertical: 40, alignItems: 'center' },
+  expr: { color: '#FFF', fontFamily: 'Nunito_900Black', fontSize: 52 },
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  option: { flexBasis: '47%', flexGrow: 1, minHeight: 72 },
-  optionText: { fontSize: 30 },
-  overPanel: { paddingVertical: 28, paddingHorizontal: 16, alignItems: 'center', gap: 6 },
-  overTitle: { color: CARTOON.ink, fontFamily: 'Nunito_900Black', letterSpacing: 2, fontSize: 16 },
-  overRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  overScore: { color: CARTOON.ink, fontFamily: 'Nunito_900Black', fontSize: 64 },
-  overSub: { color: CARTOON.ink, fontFamily: 'Nunito_800ExtraBold', textAlign: 'center' },
-  homeRow: { alignItems: 'center' },
+  option: { flexBasis: '47%', flexGrow: 1, minHeight: 72, borderRadius: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)', backgroundColor: '#1F1A10', alignItems: 'center', justifyContent: 'center' },
+  optionPressed: { backgroundColor: '#2C2412' },
+  optionText: { color: '#FBE3AE', fontFamily: 'Nunito_800ExtraBold', fontSize: 28 },
+  overTitle: { color: ACCENT, fontFamily: 'Nunito_800ExtraBold', letterSpacing: 2, textAlign: 'center' },
+  overScore: { color: '#FFF', fontFamily: 'Nunito_900Black', fontSize: 72, textAlign: 'center' },
+  overSub: { color: '#C9B684', fontFamily: 'Nunito_600SemiBold', textAlign: 'center', marginBottom: 12 },
+  primary: { minHeight: 52, borderRadius: 8, backgroundColor: ACCENT, alignItems: 'center', justifyContent: 'center' },
+  primaryText: { color: '#2A1B00', fontFamily: 'Nunito_900Black', fontSize: 15, letterSpacing: 1 },
+  secondary: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  secondaryText: { color: '#FBE3AE', fontFamily: 'Nunito_700Bold', fontSize: 14 },
 });
 
 export default QuickMathGame;
