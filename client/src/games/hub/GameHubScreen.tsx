@@ -7,7 +7,7 @@ import { GradientFill } from '../../components/TavrikoGradient';
 import { getRegistry, isPlayable } from '../registry';
 import { hydrateGameHub, refreshGameOverrides, useGameHubStore } from '../hubStore';
 import type { GameDefinition } from '../types';
-import { GameArtwork } from './GameArtwork';
+import { GameArtwork, hasGameCardImage } from './GameArtwork';
 import { HUB } from './hubTheme';
 import { PlayerCard } from './PlayerCard';
 
@@ -88,21 +88,22 @@ const FeaturedCard: React.FC<{ onPlay: () => void; wide: boolean }> = ({ onPlay,
 const GameCard: React.FC<{ game: GameDefinition; compact: boolean; best?: number; onOpen: (id: string) => void }> = ({ game, compact, best, onOpen }) => {
   const playable = isPlayable(game);
   const soon = !playable;
+  const poster = hasGameCardImage(game.cover);
   return (
-    <View style={[styles.card, compact ? styles.cardCompact : styles.cardFull, { borderColor: playable ? game.theme.accent + '55' : HUB.hairline }]} testID={`hub-card-${game.id}`}>
-      <View style={[styles.cardArt, compact && styles.cardArtCompact]}>
+    <View style={[styles.card, poster && styles.cardPoster, compact ? styles.cardCompact : styles.cardFull, { borderColor: playable ? game.theme.accent + '55' : HUB.hairline }]} testID={`hub-card-${game.id}`}>
+      <View style={poster ? styles.cardArtPoster : [styles.cardArt, compact && styles.cardArtCompact]}>
         <GameArtwork art={game.cover} theme={game.theme} muted={soon} />
         <View style={styles.cardBadges}>
           {playable && game.isNew ? <Chip label="YENİ" tone="accent" color={game.theme.accent} /> : null}
           {soon ? <Chip label="YAKINDA" /> : null}
         </View>
       </View>
-      <View style={styles.cardBody}>
+      <View style={[styles.cardBody, poster && styles.cardBodyPoster]}>
         <Text style={[styles.cardCategory, { color: soon ? HUB.faint : game.theme.accent }]} numberOfLines={1}>
-          {game.category.toLocaleUpperCase('tr-TR')}{game.players && playable ? `  ·  ${game.players}` : ''}
+          {game.category.toLocaleUpperCase('tr-TR')}{!poster && game.players && playable ? `  ·  ${game.players}` : ''}
         </Text>
-        <Text style={[styles.cardTitle, soon && { color: HUB.muted }]} numberOfLines={2}>{game.title}</Text>
-        <Text style={styles.cardDesc} numberOfLines={compact ? 3 : 2}>{game.shortDescription}</Text>
+        <Text style={[styles.cardTitle, poster && styles.cardTitlePoster, soon && { color: HUB.muted }]} numberOfLines={poster ? 1 : 2}>{game.title}</Text>
+        <Text style={[styles.cardDesc, poster && styles.cardDescPoster]} numberOfLines={poster ? 2 : compact ? 3 : 2}>{game.shortDescription}</Text>
         {playable && best ? <Text style={styles.cardBest}>En iyi: {best}</Text> : null}
         <Pressable
           disabled={soon}
@@ -113,6 +114,7 @@ const GameCard: React.FC<{ game: GameDefinition; compact: boolean; best?: number
           testID={`hub-open-${game.id}`}
           style={({ pressed }) => [
             styles.cardButton,
+            poster && styles.cardButtonPoster,
             soon ? styles.cardButtonDisabled : { backgroundColor: game.theme.accent },
             pressed && !soon && styles.pressed,
           ]}
@@ -224,15 +226,21 @@ const styles = StyleSheet.create({
   card: { backgroundColor: HUB.surface, borderRadius: HUB.radius.card, overflow: 'hidden', borderWidth: 1, marginBottom: 12 },
   cardFull: { width: '100%' },
   cardCompact: { flexGrow: 1, flexBasis: 150, minWidth: 150, maxWidth: '100%', marginBottom: 0 },
+  cardPoster: { flexDirection: 'row', alignItems: 'stretch', minHeight: 168 },
   cardArt: { height: 150 },
   cardArtCompact: { height: 100 },
+  cardArtPoster: { width: 140, height: 168 },
   cardBadges: { position: 'absolute', top: 10, left: 10, flexDirection: 'row', gap: 6 },
   cardBody: { padding: 12 },
+  cardBodyPoster: { flex: 1, justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 12 },
   cardCategory: { fontFamily: HUB.font.extra, fontSize: 10.5, letterSpacing: 1.4 },
   cardTitle: { color: HUB.text, fontFamily: HUB.font.black, fontSize: 18, marginTop: 3 },
+  cardTitlePoster: { fontSize: 16, marginTop: 2 },
   cardDesc: { color: HUB.muted, fontFamily: HUB.font.semi, fontSize: 13, lineHeight: 18, marginTop: 3 },
+  cardDescPoster: { fontSize: 12.5, lineHeight: 16, marginTop: 2 },
   cardBest: { color: HUB.faint, fontFamily: HUB.font.bold, fontSize: 12, marginTop: 6 },
   cardButton: { marginTop: 12, minHeight: 46, borderRadius: HUB.radius.button, alignItems: 'center', justifyContent: 'center' },
+  cardButtonPoster: { marginTop: 8, minHeight: 40 },
   cardButtonDisabled: { backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: StyleSheet.hairlineWidth, borderColor: HUB.hairlineStrong },
   cardButtonText: { fontFamily: HUB.font.black, fontSize: 14, letterSpacing: 1.2 },
   empty: { color: HUB.muted, fontFamily: HUB.font.semi, fontSize: 14, textAlign: 'center', paddingVertical: 24 },
