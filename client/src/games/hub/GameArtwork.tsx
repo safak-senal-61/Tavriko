@@ -1,4 +1,6 @@
 import React from 'react';
+import { Image } from 'react-native';
+import type { ImageSourcePropType } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, RadialGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import type { GameArtId, GameTheme } from '../types';
 
@@ -15,6 +17,19 @@ interface Props {
   /** Soluk (yakında) görünüm: doygunluk azalır. */
   muted?: boolean;
 }
+
+/**
+ * Oyuncuya gösterilen oyun kartı görselleri. Kaynak: tasarım referansındaki
+ * beş kart; her biri ayrı ayrı kırpılıp kart kapağı için yeniden boyutlandırıldı.
+ * Görsel yoksa aşağıdaki SVG sahneleri yedek olarak kullanılır.
+ */
+const CARD_ART_IMAGES: Partial<Record<GameArtId, ImageSourcePropType>> = {
+  'sequence-grid': require('../../../bundled/game-cards/sequence-memory.jpg'),
+  'logo-tiles': require('../../../bundled/game-cards/logo-quiz.jpg'),
+  'target-scale': require('../../../bundled/game-cards/closest-guess.jpg'),
+  'math-ops': require('../../../bundled/game-cards/quick-math-poster.jpg'),
+  'color-ring': require('../../../bundled/game-cards/color-clash-poster.jpg'),
+};
 
 const VB_W = 320;
 const VB_H = 180;
@@ -313,7 +328,24 @@ function BlockStack({ theme, ids }: SceneProps) {
   );
 }
 
+/** Kart görseli olan oyunlar yatay poster düzeninde gösterilir. */
+export function hasGameCardImage(art: GameArtId): boolean {
+  return Boolean(CARD_ART_IMAGES[art]);
+}
+
 export const GameArtwork: React.FC<Props> = ({ art, theme, muted }) => {
+  const cardImage = CARD_ART_IMAGES[art];
+  if (cardImage) {
+    return (
+      <Image
+        source={cardImage}
+        resizeMode="cover"
+        accessibilityIgnoresInvertColors
+        style={{ width: '100%', height: '100%', opacity: muted ? 0.62 : 1 }}
+      />
+    );
+  }
+
   const id = `ga-${art}`;
   const ids: ArtIds = {
     bg: `${id}-bg`,
