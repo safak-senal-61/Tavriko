@@ -35,6 +35,25 @@ const withAlpha = (hex: string, alpha: number): string => {
  * Eskiden elle tutulan ayrı bir liste vardı; Keşfet ile uyuşmuyordu ve
  * "tematik paket" id'lerinin çoğu sunucuda mevcut değildi.
  */
+/**
+ * "Karma Mod" (mixed) kategori seçicide kalıcı olarak gösterilir. Katalogda
+ * gerçek bir kategori olarak tanımlıdır; oyun motoru da 'mixed' kimliğini
+ * destekler. Bu nesne, Karma Mod'un seçilebilir bir seçenek olarak kalmasını
+ * sağlar (daha önce listeden filtrelenip "kayboluyordu").
+ */
+const mixedDefinition = SHARED_CATEGORIES.find((c) => c.id === 'mixed');
+export const MIXED_CATEGORY: CategoryData = {
+  id: 'mixed',
+  name: mixedDefinition?.name || 'Karma Mod',
+  type: 'general',
+  badge: mixedDefinition?.description || 'Tüm kategorilerden karışık sorular',
+  primaryColor: mixedDefinition?.primaryColor || '#8B5CF6',
+  secondaryColor: mixedDefinition?.accentColor || '#C084FC',
+  neonBorder: mixedDefinition?.primaryColor || '#8B5CF6',
+  accentGlow: withAlpha(mixedDefinition?.primaryColor || '#8B5CF6', 0.6),
+  iconName: 'mixed',
+};
+
 export const GENERAL_CATEGORIES: CategoryData[] = SHARED_CATEGORIES.filter(
   (c) => c.id !== 'mixed'
 ).map((c) => ({

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getQuizArenaLayout } from './quizArenaLayout';
+import { fitQuestionFontSize, getQuizArenaLayout } from './quizArenaLayout';
 
 describe('quiz arena responsiveness', () => {
   it('reserves room for category artwork even on small phones', () => {
@@ -30,5 +30,24 @@ describe('quiz arena responsiveness', () => {
     const short = getQuizArenaLayout(980, 500, 8);
     expect(short).toMatchObject({ wideAnswers: true, dense: true, uiGrowth: 0, denseScale: 0.65 });
     expect(getQuizArenaLayout(343, 667, 2)).toMatchObject({ dense: false, denseScale: 1, categoryArtSize: 19 });
+  });
+});
+
+describe('question text fitting', () => {
+  it('keeps short questions at the preferred readable size', () => {
+    const short = fitQuestionFontSize('Başkent neresi?', 360, 220, 22);
+    expect(short.fontSize).toBe(22);
+    expect(short.lineHeight).toBe(29);
+  });
+
+  it('shrinks long questions instead of truncating them', () => {
+    const long = fitQuestionFontSize('x'.repeat(420), 300, 140, 22, 14);
+    expect(long.fontSize).toBeLessThan(22);
+    expect(long.fontSize).toBeGreaterThanOrEqual(14);
+  });
+
+  it('never goes below the minimum readable size', () => {
+    const huge = fitQuestionFontSize('x'.repeat(4000), 240, 80, 22, 15);
+    expect(huge.fontSize).toBe(15);
   });
 });

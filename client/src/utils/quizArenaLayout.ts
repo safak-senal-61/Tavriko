@@ -36,3 +36,36 @@ export function getQuizArenaLayout(contentWidth: number, height: number, playerC
     categoryHorizontalPadding: compactHeader ? (tightHeader ? 5 : 6) : Math.round(8 + 4 * widthGrowth),
   };
 }
+
+/**
+ * Soru metni için okunabilir, kırpmasız yazı ölçüsü seçer.
+ *
+ * Android'de `numberOfLines` + `adjustsFontSizeToFit` birleşimi, metin en küçük
+ * ölçekte bile sığmadığında sonu "..." ile kesiyordu. Burada metin uzunluğuna,
+ * kullanılabilir genişliğe ve yüksekliğe göre yazı boyutu kademeli küçültülür;
+ * alt sınırın altına inilmez. Sığmayan çok uzun metinler bileşende kaydırılabilir
+ * alanda gösterilir, böylece hiçbir zaman metin kaybolmaz.
+ */
+export function fitQuestionFontSize(
+  text: string,
+  availableWidth: number,
+  availableHeight: number,
+  baseSize: number,
+  minSize = 14
+): { fontSize: number; lineHeight: number } {
+  const length = Math.max(0, String(text || '').trim().length);
+  const width = Math.max(120, availableWidth);
+  const height = Math.max(40, availableHeight);
+  const floor = Math.max(10, Math.min(minSize, baseSize));
+  let size = Math.max(floor, baseSize);
+  while (size > floor) {
+    // Ortalama karakter genişliği ~0.55em kabul edilir; Türkçe metinler için
+    // güvenli tarafta kalan bir tahmindir.
+    const charsPerLine = Math.max(8, Math.floor(width / (size * 0.55)));
+    const lines = Math.max(1, Math.ceil(length / charsPerLine));
+    const neededHeight = lines * Math.ceil(size * 1.3);
+    if (neededHeight <= height) break;
+    size -= 1;
+  }
+  return { fontSize: size, lineHeight: Math.ceil(size * 1.3) };
+}

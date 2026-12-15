@@ -699,6 +699,11 @@ export class SocketService {
     this.sendEnvelope(SOCKET_EVENTS.START_GAME, { roomCode, playerId });
   }
 
+  /** Biten oyunu aynı oda ve ayarlarla yeniden başlatır (oda sahibi). */
+  public replayGame(roomCode: string, playerId: string): void {
+    this.sendEnvelope(SOCKET_EVENTS.REPLAY_GAME, { roomCode, playerId });
+  }
+
   public submitAnswer(roomCode: string, playerId: string, selectedOptionId: string, roundNumber: number, questionId?: string): void {
     this.sendEnvelope(SOCKET_EVENTS.SUBMIT_ANSWER, {
       roomCode,

@@ -2342,6 +2342,29 @@ export const RootNavigator: React.FC = () => {
             userXp={user.xp}
             rewards={matchRewards}
             onPlayAgain={() => {
+              // Özel odada "Tekrar Oyna", oyunu 1v1 hızlı maça çevirmemeli:
+              // aynı oda ve aynı yapılandırmayla lobiye dönülür. Oda sahibi
+              // sunucuda yeni bir oturum başlatır; diğer oyuncular senkron kalır.
+              const room = activeRoomRef.current;
+              const isRoomGame = !!room && room.mode !== 'duel' && room.mode !== 'quick_match';
+              if (room && isRoomGame && user) {
+                if (room.hostId === user.id) {
+                  socketService.replayGame(room.code, user.id);
+                }
+                const lobbyRoom = {
+                  ...room,
+                  status: 'lobby' as const,
+                  currentRound: 0,
+                  currentQuestion: undefined,
+                  roundStartedAt: undefined,
+                  scores: Object.fromEntries(Object.keys(room.players || {}).map((id) => [id, 0])),
+                };
+                resetGame();
+                setActiveRoom(lobbyRoom);
+                activeRoomRef.current = lobbyRoom;
+                navigateTo('lobby');
+                return;
+              }
               resetGame();
               handleStartQuickMatch();
             }}

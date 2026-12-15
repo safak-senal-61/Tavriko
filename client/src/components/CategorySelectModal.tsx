@@ -13,7 +13,7 @@ import {
 import { Search, X, Check } from 'lucide-react-native';
 import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import { ALL_CATEGORIES as SHARED_CATEGORIES } from '@trivia/shared';
-import { CategoryData, GENERAL_CATEGORIES } from './CategorySquircleCard';
+import { CategoryData, GENERAL_CATEGORIES, MIXED_CATEGORY } from './CategorySquircleCard';
 import { DISCOVER_CATEGORY_IMG, DISCOVER_SUBCATEGORY_IMG } from './DiscoverArtwork';
 import { SegmentedFilter } from './SegmentedFilter';
 import { CategoryCarousel } from './CategoryCarousel';
@@ -36,7 +36,8 @@ import { CategorySquircleIcon } from './TavrikoIcons';
  *  - "Özel" sekmesi: seçilen ana kategorinin TÜM alt kategorileri (görselleriyle).
  *    Seçilirse sorular yalnızca o alt kategoriden gelir.
  */
-const MAIN_CATEGORIES: CategoryData[] = [...GENERAL_CATEGORIES];
+// Karma Mod listeden filtrelenmez; kategori seçicide her zaman görünür kalır.
+const MAIN_CATEGORIES: CategoryData[] = [MIXED_CATEGORY, ...GENERAL_CATEGORIES];
 
 export interface SelectedSubCategory {
   id: string;

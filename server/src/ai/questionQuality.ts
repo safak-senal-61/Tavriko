@@ -274,6 +274,14 @@ export interface BankAudit {
   /** İki soru arasında aynı 3 çeldirici setinin tekrarı. */
   repeatedDistractorSets: Array<{ ids: string[]; set: string[] }>;
   correctPositionCounts: Record<string, number>;
+  /** Doğru cevabın uzunluğuyla öne çıktığı (tahmin edilebilir) sorular. */
+  lengthBiasedQuestions: Array<{
+    id: string;
+    text: string;
+    correctAnswer: string;
+    correctLength: number;
+    longestOtherLength: number;
+  }>;
 }
 
 export function auditQuestionBank(
@@ -286,6 +294,7 @@ export function auditQuestionBank(
   const distractorUse = new Map<string, { label: string; ids: Set<string> }>();
   const setUse = new Map<string, { ids: string[]; set: string[] }>();
   const correctPositionCounts: Record<string, number> = { a: 0, b: 0, c: 0, d: 0 };
+  const lengthBiasedQuestions: BankAudit['lengthBiasedQuestions'] = [];
   let passed = 0;
   let warningOnly = 0;
 
@@ -295,6 +304,26 @@ export function auditQuestionBank(
     const correct = options.find(o => o.id === q.correctOptionId)?.text ?? '';
     const pos = options.findIndex(o => o.id === q.correctOptionId);
     if (pos >= 0 && !String(q.id).startsWith('rich:')) correctPositionCounts['abcd'[pos]] = (correctPositionCounts['abcd'[pos]] ?? 0) + 1;
+
+    // Uzunluk yanlılığı: doğru cevap diğerlerinden belirgin biçimde uzunsa
+    // oyuncu içeriği bilmeden en uzun şıkkı seçerek doğruyu bulabilir.
+    const correctText = String(correct || '').trim();
+    const otherLengths = options
+      .filter(o => o.id !== q.correctOptionId)
+      .map(o => String(o.text || '').trim().length);
+    if (correctText && otherLengths.length > 0) {
+      const longestOtherLength = Math.max(...otherLengths);
+      const correctLength = correctText.length;
+      if (correctLength > longestOtherLength * 1.25 && correctLength - longestOtherLength >= 10) {
+        lengthBiasedQuestions.push({
+          id: q.id,
+          text: q.text,
+          correctAnswer: correctText,
+          correctLength,
+          longestOtherLength,
+        });
+      }
+    }
 
     const sig = normalizeText(q.text ?? '');
     if (sig) byText.set(sig, [...(byText.get(sig) ?? []), q.id]);
@@ -342,5 +371,6 @@ export function auditQuestionBank(
     duplicateQuestions,
     repeatedDistractorSets,
     correctPositionCounts,
+    lengthBiasedQuestions,
   };
 }

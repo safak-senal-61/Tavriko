@@ -207,8 +207,9 @@ Eğer zorluk "easy" (KOLAY) ise;
 FORMAT KURALI:
 1. Yanıtını YALNIZCA geçerli bir JSON array formatında döndür.
 2. Her soru için 4 seçenek üret: 'opt_a', 'opt_b', 'opt_c', 'opt_d'. Doğru cevap şıkkını rastgele dağıt (sadece A olmasın).
-3. 'explanation' alanı en az 15 karakter olmalıdır.
-4. 'sourceOrVerification' alanında cevabın doğrulama kaynağını belirt.
+3. Şık uzunlukları dengeli olsun: doğru cevap ASLA diğerlerinden belirgin biçimde uzun olmasın (en fazla ~%25 fark). Dört şık da aynı anlamsal kategoriden, makul ve birbirine denk ayrıntıda olsun. Şık uzunluğundan doğru cevap tahmin edilebilmesin.
+4. 'explanation' alanı en az 15 karakter olmalıdır.
+5. 'sourceOrVerification' alanında cevabın doğrulama kaynağını belirt.
 
 JSON FORMATI:
 [

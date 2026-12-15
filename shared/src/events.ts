@@ -7,6 +7,8 @@ export const SOCKET_EVENTS = {
   START_GAME: 'room:start_game',
   KICK_PLAYER: 'room:kick_player',
   UPDATE_ROOM_SETTINGS: 'room:update_settings',
+  /** Oyun bittikten sonra aynı oda ve aynı ayarlarla yeni oturum başlatır (yalnızca oda sahibi). */
+  REPLAY_GAME: 'room:replay',
 
   // Matchmaking
   FIND_MATCH: 'matchmaking:find',
