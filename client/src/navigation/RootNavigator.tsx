@@ -574,6 +574,9 @@ export const RootNavigator: React.FC = () => {
   }, [clearAllGameTimers]);
 
   const activeRoomRef = useRef<GameRoom | null>(activeRoom);
+  // Özel odanın son bilinen hali: maç sonucu ekranında state temizlenmiş olsa
+  // bile "Tekrar Oyna" 1v1 hızlı maça düşmeden aynı oda yapılandırmasını kullanır.
+  const lastCustomRoomRef = useRef<GameRoom | null>(null);
   useEffect(() => {
     activeRoomRef.current = activeRoom;
   }, [activeRoom]);
@@ -721,6 +724,9 @@ export const RootNavigator: React.FC = () => {
       }
       setActiveRoom(room);
       activeRoomRef.current = room;
+      if (room.mode !== 'duel' && room.mode !== 'quick_match') {
+        lastCustomRoomRef.current = room;
+      }
       if (user && !isGuest && room.mode !== 'duel' && room.mode !== 'quick_match') {
         const playerCount = Object.values(room.players || {}).filter((p) => !p.isBot && p.isConnected !== false).length;
         const hostPlayer = room.players?.[room.hostId] || Object.values(room.players || {})[0];
@@ -964,6 +970,7 @@ export const RootNavigator: React.FC = () => {
           };
           setActiveRoom(duelRoom);
           activeRoomRef.current = duelRoom;
+          lastCustomRoomRef.current = null;
           // PostHog: eşleşme süresi + maç başladı event'i
           trackMatchFound(opp?.isBot ? 'bot' : 'human');
           trackEvent('match_started', {
@@ -1213,6 +1220,7 @@ export const RootNavigator: React.FC = () => {
       socketService.cancelMatch(user.id);
     }
     activeRoomRef.current = null;
+    lastCustomRoomRef.current = null;
     setActiveRoom(null);
 
     if (user && !isGuest) {
@@ -1350,6 +1358,7 @@ export const RootNavigator: React.FC = () => {
       };
       setActiveRoom(initialRoom);
       activeRoomRef.current = initialRoom;
+      lastCustomRoomRef.current = initialRoom;
       socketService.createRoom(roomCode, user.id, user.displayName, user.avatarUrl, settings);
 
       if (!isGuest) {
@@ -1513,6 +1522,7 @@ export const RootNavigator: React.FC = () => {
     setIsSinglePlayerActive(true);
     isSinglePlayerActiveRef.current = true;
     activeRoomRef.current = null;
+    lastCustomRoomRef.current = null;
     setActiveRoom(null);
     setDuelOpponent(null);
     setAnsweredOpponentIds(new Set());
@@ -2359,7 +2369,7 @@ export const RootNavigator: React.FC = () => {
               // Özel odada "Tekrar Oyna", oyunu 1v1 hızlı maça çevirmemeli:
               // aynı oda ve aynı yapılandırmayla lobiye dönülür. Oda sahibi
               // sunucuda yeni bir oturum başlatır; diğer oyuncular senkron kalır.
-              const room = activeRoomRef.current;
+              const room = activeRoomRef.current || lastCustomRoomRef.current || useGameStore.getState().activeRoom;
               const isRoomGame = !!room && room.mode !== 'duel' && room.mode !== 'quick_match';
               if (room && isRoomGame && user) {
                 if (room.hostId === user.id) {

@@ -58,7 +58,7 @@ interface CustomRoomScreenProps {
 
 // Oyun motoru en fazla 40 soruyu destekler; üst sınır buna göre doğrulanır.
 const MAX_QUESTION_COUNT = 40;
-const QUESTION_OPTIONS = [5, 10, 15, 20, 25, 30, 40];
+const QUESTION_OPTIONS = [5, 10, 15, 20, 25, 30, 35, 40];
 const TIME_OPTIONS = [20, 40];
 const PLAYER_OPTIONS = [2, 4, 6, 8];
 
@@ -945,7 +945,7 @@ export const CustomRoomScreen: React.FC<CustomRoomScreenProps> = ({
       {/* KATEGORİ SEÇİM MODALI */}
       <CategorySelectModal
         visible={isCategoryModalVisible}
-        initialCategoryId={selectedCategory === 'mixed' ? 'general_culture' : selectedCategory.id}
+        initialCategoryId={selectedCategory === 'mixed' ? 'mixed' : selectedCategory.id}
         initialSubCategoryId={selectedSub?.id}
         apiBaseUrl={apiBaseUrl || getApiBaseUrl()}
         onClose={() => setCategoryModalVisible(false)}
@@ -1144,6 +1144,8 @@ const styles = StyleSheet.create({
   },
   chipGroup: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 3,
     backgroundColor: '#1E293B',
     borderRadius: THEME.radius.lg,
     padding: 3,
@@ -1154,7 +1156,10 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   chipPill: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: 36,
+    minWidth: 34,
+    paddingHorizontal: 6,
     paddingVertical: 10,
     borderRadius: 17,
     justifyContent: 'center',

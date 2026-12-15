@@ -517,6 +517,10 @@ export class GameRoomDO extends DurableObject<Env> {
           await this.handleKickPlayer(ws, playerId, envelope);
           break;
 
+        case SOCKET_EVENTS.MUTE_PLAYER:
+          await this.handleMutePlayer(ws, playerId, envelope);
+          break;
+
         case SOCKET_EVENTS.UPDATE_ROOM_SETTINGS:
           await this.handleUpdateRoomSettings(ws, playerId, envelope);
           break;
@@ -847,9 +851,6 @@ export class GameRoomDO extends DurableObject<Env> {
   private async handleStartGame(ws: WebSocket, playerId: string, envelope: WsMessage): Promise<void> {
     if (!this.room) return;
 
-    // Özel odada oyuna başlarken bot varsa uçur (yalnızca gerçek katılımcılar kalır)
-    await this.pruneBotsInCustomRoom();
-
     if (this.room.hostId !== playerId) {
       ws.send(createWsError('Yalnızca oda kurucusu oyunu başlatabilir', 'FORBIDDEN', envelope.requestId));
       return;
@@ -860,21 +861,34 @@ export class GameRoomDO extends DurableObject<Env> {
       return;
     }
 
-    // Fetch authoritative questions from backend or defaults
+    // Özel odada oyuna başlarken bot varsa uçur (yalnızca gerçek katılımcılar kalır)
+    await this.pruneBotsInCustomRoom();
+    await this.launchGame(ws, envelope);
+  }
+
+  /**
+   * Oda yapılandırmasıyla yeni bir oturum başlatır: soruları oda ayarlarına göre
+   * yükler, süreyi oda ayarına sabitler ve geri sayımı başlatır. Hem ilk başlatma
+   * hem de "Tekrar Oyna" aynı yolu kullanır; böylece 3 kişilik oda yeniden
+   * başlarken oyuncu sayısı, kategori ve süre ayarları korunur.
+   */
+  private async launchGame(ws: WebSocket, envelope: WsMessage): Promise<void> {
+    if (!this.room) return;
+
     const planned = Math.min(40, Math.max(1, Math.trunc(this.room.totalRounds || 5)));
-    const questions = await this.apiService.fetchRoomQuestions(
+    const fetched = await this.apiService.fetchRoomQuestions(
       this.room.category,
       this.room.difficulty,
       planned + (this.room.mode === 'friends_private' ? Math.min(planned, 50 - planned) : 0),
       this.room.subCategory
     );
 
-    if (questions.length === 0) {
+    if (fetched.length === 0) {
       ws.send(createWsError('Sorular yüklenemedi, lütfen tekrar deneyin', 'QUESTIONS_ERROR', envelope.requestId));
       return;
     }
 
-    this.questions = questions;
+    this.questions = this.applyRoomQuestionTiming(fetched);
     this.room.totalRounds = Math.min(planned, this.questions.length);
     this.room.currentRound = 0;
     this.room.status = 'countdown';
@@ -892,6 +906,17 @@ export class GameRoomDO extends DurableObject<Env> {
     await this.scheduleAlarm('countdown', countdownSec * 1000);
   }
 
+  /**
+   * Özel odalarda seçilen "soru süresi" gerçekten uygulanır. Önceden sorunun
+   * kendi timeLimitSec değeri oda ayarını eziyordu; bu yüzden 20sn seçilse bile
+   * oyun 15sn'lik sorularla oynanıyordu. Düello/hızlı maçta soru süresi korunur.
+   */
+  private applyRoomQuestionTiming(questions: Question[]): Question[] {
+    if (!this.room || this.isDuelRoom()) return questions;
+    const sec = Math.min(180, Math.max(5, Math.trunc(Number(this.room.questionTimeSec) || 15)));
+    return questions.map((q) => ({ ...q, timeLimitSec: sec }));
+  }
+
   private async handleKickPlayer(ws: WebSocket, playerId: string, envelope: WsMessage): Promise<void> {
     if (!this.room) return;
     if (this.room.hostId !== playerId) {
@@ -905,6 +930,30 @@ export class GameRoomDO extends DurableObject<Env> {
     }
     delete this.room.players[targetPlayerId];
     delete this.room.scores[targetPlayerId];
+    await this.persist();
+    this.broadcastStateSync();
+  }
+
+  /**
+   * Oda sahibi bir oyuncunun lobi sohbetini/hazır mesajlarını susturabilir.
+   * Yetki sunucuda doğrulanır; istemcide düğmenin gizlenmesi yeterli değildir.
+   */
+  private async handleMutePlayer(ws: WebSocket, playerId: string, envelope: WsMessage): Promise<void> {
+    if (!this.room) return;
+    if (this.room.hostId !== playerId) {
+      ws.send(createWsError('Yalnızca oda kurucusu oyuncuları susturabilir', 'FORBIDDEN', envelope.requestId));
+      return;
+    }
+    const targetPlayerId = String(envelope.payload?.targetPlayerId || '');
+    if (!targetPlayerId || targetPlayerId === playerId || !this.room.players[targetPlayerId]) {
+      ws.send(createWsError('Geçersiz oyuncu seçimi', 'BAD_REQUEST', envelope.requestId));
+      return;
+    }
+    const muted = envelope.payload?.muted !== false;
+    const mutedIds = new Set(this.room.mutedPlayerIds || []);
+    if (muted) mutedIds.add(targetPlayerId);
+    else mutedIds.delete(targetPlayerId);
+    this.room.mutedPlayerIds = [...mutedIds];
     await this.persist();
     this.broadcastStateSync();
   }
@@ -1016,6 +1065,13 @@ export class GameRoomDO extends DurableObject<Env> {
 
     await this.persist();
     this.broadcastStateSync();
+
+    // "Tekrar Oyna" oyunu doğrudan yeniden başlatır; oda sahibinin ayrıca
+    // "Başlat" demesi gerekmez. Yeterli oyuncu yoksa lobide beklenir.
+    const activePlayers = Object.values(this.room.players).filter((p) => p.isConnected && !p.isBot);
+    if (this.room.hostId === playerId && activePlayers.length >= 2) {
+      await this.launchGame(ws, envelope);
+    }
   }
 
   private async beginQuestionRound(roundNum: number): Promise<void> {
@@ -1506,6 +1562,8 @@ export class GameRoomDO extends DurableObject<Env> {
     const text = envelope.payload?.text;
     const player = this.room?.players?.[playerId];
     if (!player || !isLobbyQuickMessage(text)) return;
+    // Susturulan oyuncunun mesajları sunucuda engellenir.
+    if ((this.room?.mutedPlayerIds || []).includes(playerId)) return;
     const payload = {
       id: crypto.randomUUID(),
       roomCode: this.room?.code,

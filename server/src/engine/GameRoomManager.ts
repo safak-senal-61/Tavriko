@@ -284,8 +284,14 @@ export class GameRoomManager {
     const questions = uniqueQuestions(this.questionProvider(room.category, room.difficulty, room.totalRounds, room.subCategory), room.totalRounds);
     if (questions.length === 0) return false;
 
-    this.questionsByRoom.set(code, questions);
-    room.totalRounds = questions.length;
+    // Özel odada seçilen soru süresi oda ayarından gelir; sorunun kendi
+    // timeLimitSec değeri bu ayarı ezmemeli. Düello/hızlı maçta soru süresi korunur.
+    const timed = room.mode === 'duel' || room.mode === 'quick_match'
+      ? questions
+      : questions.map((q) => ({ ...q, timeLimitSec: room.questionTimeSec }));
+
+    this.questionsByRoom.set(code, timed);
+    room.totalRounds = timed.length;
     room.currentRound = 0;
 
     addBreadcrumb(`Maç başladı: ${code}`, 'game', {

@@ -35,7 +35,7 @@ import Reanimated, {
 } from 'react-native-reanimated';
 import Svg, { Path, Rect, Circle } from 'react-native-svg';
 import * as Clipboard from 'expo-clipboard';
-import { Flame, ThumbsUp, Smile, Heart, Zap, Target, Rocket, Flag } from 'lucide-react-native';
+import { Flame, ThumbsUp, Smile, Heart, Zap, Target, Rocket, Flag, Volume2, VolumeX } from 'lucide-react-native';
 import { GameRoom, UserProfile, LOBBY_QUICK_MESSAGES, LOBBY_REACTIONS, isLobbyQuickMessage, isLobbyReaction, plainDisplayText } from '@trivia/shared';
 import { THEME } from '../theme/tokens';
 import { sound } from '../services/soundService';
@@ -595,7 +595,11 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
     socketService.sendEmote(room.code, currentUserId, emoji, emoteId);
   };
 
+  const mutedPlayerIds = room.mutedPlayerIds || [];
+  const iAmMuted = mutedPlayerIds.includes(currentUserId);
+
   const handleSendChat = (textToSend: typeof LOBBY_QUICK_MESSAGES[number]) => {
+    if (iAmMuted) return;
     sound.playSound('tap');
     sound.triggerHaptic('medium');
 
@@ -897,6 +901,22 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                     <Text style={styles.kickBtnText}>⋯</Text>
                   </TouchableOpacity>
                 )}
+                {/* Kurucu Susturma Butonu */}
+                {isHost && !playerIsHost && !p.isBot && (
+                  <TouchableOpacity
+                    style={styles.kickBtn}
+                    accessibilityRole="button"
+                    accessibilityLabel={mutedPlayerIds.includes(p.id) ? `${p.displayName}: susturmayı kaldır` : `${p.displayName}: sohbeti sustur`}
+                    onPress={() => {
+                      sound.playSound('tap');
+                      socketService.mutePlayer(room.code, currentUserId, p.id, !mutedPlayerIds.includes(p.id));
+                    }}
+                  >
+                    {mutedPlayerIds.includes(p.id)
+                      ? <VolumeX size={15} color="#FF8A8A" />
+                      : <Volume2 size={15} color="#D9CDF5" />}
+                  </TouchableOpacity>
+                )}
                 {/* Kurucu Kick Butonu */}
                 {isHost && !playerIsHost && onKickPlayer && (
                   <TouchableOpacity
@@ -922,6 +942,11 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
         {/* 4. TAVRİKO UI KIT LOBİ REAKSİYONLARI BAR (8 Emojili Canlı WebSocket Reaksiyonları) */}
         <View style={styles.reactionsSection}>
           <Text style={styles.reactionsHeader}>LOBİ REAKSİYONLARI</Text>
+          {iAmMuted ? (
+            <Text style={{ color: '#FF8A8A', fontSize: 12, marginBottom: 6, fontFamily: THEME.fonts.medium }}>
+              Oda kurucusu lobi sohbetini susturdu.
+            </Text>
+          ) : null}
           <View style={styles.reactionsPillBar}>
             {LOBBY_REACTIONS.map((emoji) => (
               <BouncyReaction

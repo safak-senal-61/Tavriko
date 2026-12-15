@@ -969,9 +969,9 @@ export const QuizArenaScreen: React.FC<QuizArenaScreenProps> = ({
   const questionTextMetrics = fitQuestionFontSize(
     question.text,
     Math.max(160, contentWidth - (mobileCards ? 36 : 48)),
-    Math.max(60, Math.round(windowHeight * (denseLayout ? 0.2 : 0.26))),
+    Math.max(60, Math.round(windowHeight * (denseLayout ? 0.2 : 0.3))),
     questionTextBaseSize,
-    14
+    12
   );
   const denseOptionSize = Math.max(13, ds(compact ? 16 : 18)) + (isLargeText ? 2 : 0);
   const isGroup = multiPlayers.length > 0;

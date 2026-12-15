@@ -828,6 +828,11 @@ export class SocketService {
     return this.on(SOCKET_EVENTS.EMOTE_RECEIVED, callback);
   }
 
+  /** Oda sahibi bir oyuncunun lobi sohbetini susturur/açar. */
+  public mutePlayer(roomCode: string, hostId: string, targetPlayerId: string, muted: boolean): void {
+    this.sendEnvelope(SOCKET_EVENTS.MUTE_PLAYER, { roomCode, hostId, targetPlayerId, muted });
+  }
+
   public sendLobbyChat(
     roomCode: string,
     playerId: string,

@@ -370,7 +370,7 @@ export const MatchResultPodiumScreen: React.FC<MatchResultPodiumScreenProps> = (
                       )}
                     </View>
                     <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text style={styles.reviewQuestion} numberOfLines={isOpen ? undefined : 2}>
+                      <Text style={styles.reviewQuestion}>
                         {item.questionText}
                       </Text>
                       <Text style={styles.reviewMeta} numberOfLines={isOpen ? undefined : 1}>
