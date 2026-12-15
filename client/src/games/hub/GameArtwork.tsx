@@ -1,5 +1,5 @@
 import React from 'react';
-import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, G, Line, LinearGradient, Path, RadialGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import type { GameArtId, GameTheme } from '../types';
 
 /**
@@ -68,197 +68,179 @@ function Signature({ theme }: { theme: GameTheme }) {
 }
 
 function SequenceGrid({ theme, ids }: SceneProps) {
-  const size = 25;
+  const size = 27;
   const gap = 7;
   const originX = 176;
   const originY = 22;
-  const lit = new Set([0, 5, 6, 9, 13, 14]);
-  const order = [0, 5, 6, 9, 13, 14];
-  const cellCenter = (i: number) => ({
-    x: originX + (i % 4) * (size + gap) + size / 2,
-    y: originY + Math.floor(i / 4) * (size + gap) + size / 2,
-  });
+  // Referanstaki gibi 1-2-3 sırasıyla yanan üç kare: oyunun mekaniğini
+  // tek bakışta anlatan sahne.
+  const litOrder = [0, 5, 10];
+  const lit = new Set(litOrder);
   const cells: React.ReactNode[] = [];
   for (let r = 0; r < 4; r++) {
     for (let c = 0; c < 4; c++) {
       const i = r * 4 + c;
       const on = lit.has(i);
+      const x = originX + c * (size + gap);
+      const y = originY + r * (size + gap);
       cells.push(
-        <Rect
-          key={i}
-          x={originX + c * (size + gap)}
-          y={originY + r * (size + gap)}
-          width={size}
-          height={size}
-          rx={6}
-          fill={on ? `url(#${ids.accent})` : 'rgba(255,255,255,0.045)'}
-          stroke={on ? theme.ink : 'rgba(255,255,255,0.14)'}
-          strokeWidth={on ? 1.2 : 0.8}
-        />,
+        <G key={i}>
+          <Rect
+            x={x}
+            y={y}
+            width={size}
+            height={size}
+            rx={7}
+            fill={on ? `url(#${ids.accent})` : 'rgba(255,255,255,0.045)'}
+            stroke={on ? theme.ink : 'rgba(255,255,255,0.14)'}
+            strokeWidth={on ? 1.2 : 0.8}
+          />
+          {on ? (
+            <SvgText
+              x={x + size / 2}
+              y={y + size / 2 + 4.5}
+              textAnchor="middle"
+              fontSize={12}
+              fontWeight="800"
+              fill={theme.onAccent}
+            >
+              {String(litOrder.indexOf(i) + 1)}
+            </SvgText>
+          ) : null}
+        </G>,
       );
     }
   }
-  const path = order
-    .map((i, idx) => {
-      const { x, y } = cellCenter(i);
-      return `${idx === 0 ? 'M' : 'L'} ${x} ${y}`;
-    })
-    .join(' ');
   return (
     <G>
-      {/* Yanan karelerin arkasındaki ışık */}
-      <Circle cx={230} cy={86} r={62} fill={`url(#${ids.glow})`} opacity={0.85} />
-      <Path d={path} stroke={theme.ink} strokeWidth={1.4} strokeDasharray="3 5" fill="none" opacity={0.55} />
+      <Circle cx={238} cy={86} r={68} fill={`url(#${ids.glow})`} opacity={0.9} />
       {cells}
-      {/* Son dokunuş: sıradaki kare */}
-      <Circle cx={cellCenter(14).x} cy={cellCenter(14).y} r={size * 0.62} stroke={theme.ink} strokeWidth={1} fill="none" opacity={0.35} />
       <Signature theme={theme} />
     </G>
   );
 }
-
 function LogoTiles({ theme, ids }: SceneProps) {
-  const cards: Array<[number, number, number, number]> = [
-    [176, 30, -9, 0.55],
-    [208, 20, 4, 0.9],
-    [242, 54, -4, 1],
+  // Beyaz logo kartı + dört cevap seçeneği: "Görsel / Logo Bil" kartının
+  // referanstaki kurgusu. Gerçek marka işaretleri kullanılmaz.
+  const options: Array<[number, number, string, boolean]> = [
+    [172, 108, 'A', false],
+    [240, 108, 'B', true],
+    [172, 132, 'C', false],
+    [240, 132, 'D', false],
   ];
   return (
     <G>
-      <Circle cx={240} cy={70} r={72} fill={`url(#${ids.glow})`} />
-      {cards.map(([x, y, rot, opacity], i) => (
-        <G key={i} transform={`rotate(${rot} ${x + 38} ${y + 30})`} opacity={opacity}>
-          <Rect x={x} y={y} width={76} height={60} rx={12} fill="#121821" stroke={i === 2 ? theme.accent : 'rgba(255,255,255,0.16)'} strokeWidth={i === 2 ? 1.6 : 1} />
-          {/* Soyut marka işaretleri (gerçek logolar değil) */}
-          {i === 0 ? <Circle cx={x + 38} cy={y + 30} r={13} stroke={theme.ink} strokeWidth={2} fill="none" /> : null}
-          {i === 1 ? (
-            <Path d={`M ${x + 26} ${y + 42} L ${x + 38} ${y + 18} L ${x + 50} ${y + 42} Z`} fill="none" stroke={theme.ink} strokeWidth={2} strokeLinejoin="round" />
-          ) : null}
-          {i === 2 ? (
-            <G>
-              <Rect x={x + 24} y={y + 18} width={28} height={24} rx={6} fill={theme.accent} />
-              <Circle cx={x + 38} cy={y + 30} r={4} fill={theme.surface} />
-            </G>
-          ) : null}
+      <Circle cx={238} cy={64} r={74} fill={`url(#${ids.glow})`} />
+      <Rect x={190} y={22} width={100} height={76} rx={16} fill="#F7FAFF" stroke="rgba(255,255,255,0.35)" strokeWidth={1} />
+      <Circle cx={232} cy={56} r={17} fill="none" stroke="#101826" strokeWidth={3.2} />
+      <Circle cx={232} cy={56} r={5.5} fill={theme.accent} />
+      <Path d="M250 40 l9 -6" stroke="#101826" strokeWidth={3} strokeLinecap="round" />
+      <Circle cx={262} cy={32} r={4.2} fill={theme.accent} />
+      {options.map(([x, y, letter, active]) => (
+        <G key={letter}>
+          <Rect
+            x={x}
+            y={y}
+            width={64}
+            height={19}
+            rx={9.5}
+            fill={active ? theme.accent : 'rgba(255,255,255,0.055)'}
+            stroke={active ? theme.accent : 'rgba(255,255,255,0.14)'}
+            strokeWidth={1}
+          />
+          <SvgText
+            x={x + 12}
+            y={y + 13.5}
+            textAnchor="middle"
+            fontSize={9}
+            fontWeight="800"
+            fill={active ? theme.onAccent : theme.ink}
+          >
+            {letter}
+          </SvgText>
+          <Rect x={x + 22} y={y + 7.5} width={32} height={4} rx={2} fill={active ? theme.onAccent : theme.ink} opacity={active ? 0.55 : 0.28} />
         </G>
       ))}
-      {/* Işıltılar */}
-      <Path d="M150 40 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 Z" fill={theme.accent} opacity={0.85} />
-      <Path d="M292 118 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill={theme.ink} opacity={0.65} />
-      <Circle cx={168} cy={104} r={2} fill={theme.accent} opacity={0.6} />
       <Signature theme={theme} />
     </G>
   );
 }
-
 function TargetScale({ theme, ids }: SceneProps) {
-  const cx = 236;
+  const cx = 238;
   const cy = 72;
+  // Hedef sayı + yakınlık sıralaması: "En Yakın Tahmin" kartının özeti.
+  const rows: Array<[number, number, number]> = [
+    [116, 184, 0.9],
+    [132, 168, 0.55],
+    [148, 152, 0.32],
+  ];
   return (
     <G>
       <Circle cx={cx} cy={cy} r={70} fill={`url(#${ids.glow})`} />
-      {[48, 34, 20].map((r, i) => (
-        <Circle key={r} cx={cx} cy={cy} r={r} fill="none" stroke={i === 2 ? theme.accent : theme.ink} strokeWidth={i === 2 ? 2.2 : 1} opacity={i === 2 ? 1 : 0.35 + i * 0.06} />
+      <SvgText x={cx} y={26} textAnchor="middle" fontSize={8} fontWeight="700" letterSpacing={2} fill={theme.ink} opacity={0.62}>
+        HEDEF SAYI
+      </SvgText>
+      {[46, 34, 22].map((r, i) => (
+        <Circle key={r} cx={cx} cy={cy} r={r} fill="none" stroke={i === 2 ? theme.accent : theme.ink} strokeWidth={i === 2 ? 2 : 1} opacity={i === 2 ? 1 : 0.28 + i * 0.06} />
       ))}
-      <Circle cx={cx} cy={cy} r={48} fill={theme.accent} opacity={0.06} />
-      <Line x1={cx - 60} y1={cy} x2={cx + 60} y2={cy} stroke={theme.ink} strokeWidth={0.9} opacity={0.3} />
-      <Line x1={cx} y1={cy - 60} x2={cx} y2={cy + 60} stroke={theme.ink} strokeWidth={0.9} opacity={0.3} />
-      {/* İğne: hedefe yaklaşan tahmin */}
-      <Line x1={cx} y1={cy} x2={cx + 26} y2={cy - 34} stroke={theme.accent} strokeWidth={2.6} strokeLinecap="round" />
-      <Circle cx={cx + 26} cy={cy - 34} r={5} fill={theme.accent} stroke={theme.surface} strokeWidth={1.4} />
-      <Circle cx={cx} cy={cy} r={3.4} fill={theme.ink} />
-      {/* Alt ölçek */}
-      {Array.from({ length: 11 }).map((_, i) => (
-        <Line
-          key={i}
-          x1={192 + i * 11}
-          y1={140}
-          x2={192 + i * 11}
-          y2={i % 5 === 0 ? 132 : 136}
-          stroke={theme.ink}
-          strokeWidth={1.2}
-          opacity={0.45}
-        />
+      <SvgText x={cx} y={cy + 15} textAnchor="middle" fontSize={40} fontWeight="800" fill={theme.ink}>
+        37
+      </SvgText>
+      {rows.map(([y, barWidth, opacity], i) => (
+        <G key={y} opacity={opacity + 0.1}>
+          <Circle cx={180} cy={y} r={2.4} fill={i === 0 ? theme.accent : theme.ink} />
+          <Rect x={190} y={y - 3.5} width={barWidth * 0.42} height={7} rx={3.5} fill="rgba(255,255,255,0.12)" />
+          <Rect x={268} y={y - 3.5} width={36 - i * 4} height={7} rx={3.5} fill={i === 0 ? theme.accent : 'rgba(255,255,255,0.16)'} />
+        </G>
       ))}
       <Signature theme={theme} />
     </G>
   );
 }
-
 function MathOps({ theme, ids }: SceneProps) {
-  const chips: Array<[number, number, string, number]> = [
-    [178, 28, '+', -8],
-    [232, 18, '−', 5],
-    [196, 84, '×', 4],
-    [250, 74, '=', -6],
-  ];
-  const glyph = (kind: string, x: number, y: number, hot: boolean) => {
-    const color = hot ? theme.surface : theme.ink;
-    if (kind === '+') return <Path d={`M ${x + 23} ${y + 12} V ${y + 34} M ${x + 12} ${y + 23} H ${x + 34}`} stroke={color} strokeWidth={3} strokeLinecap="round" />;
-    if (kind === '−') return <Path d={`M ${x + 12} ${y + 23} H ${x + 34}`} stroke={color} strokeWidth={3} strokeLinecap="round" />;
-    if (kind === '×') return <Path d={`M ${x + 14} ${y + 14} L ${x + 32} ${y + 32} M ${x + 32} ${y + 14} L ${x + 14} ${y + 32}`} stroke={color} strokeWidth={3} strokeLinecap="round" />;
-    return <Path d={`M ${x + 12} ${y + 18} H ${x + 34} M ${x + 12} ${y + 28} H ${x + 34}`} stroke={color} strokeWidth={3} strokeLinecap="round" />;
-  };
+  // Referanstaki gibi işlem ve doğrulanmış sonuç: "Hızlı Hesap" kartı.
+  return (
+    <G>
+      <Circle cx={236} cy={78} r={76} fill={`url(#${ids.glow})`} />
+      <SvgText x={236} y={62} textAnchor="middle" fontSize={23} fontWeight="800" fill={theme.ink}>
+        18 + 27
+      </SvgText>
+      <SvgText x={236} y={88} textAnchor="middle" fontSize={17} fontWeight="700" fill={theme.ink} opacity={0.55}>
+        = ?
+      </SvgText>
+      <Rect x={204} y={102} width={64} height={32} rx={16} fill={`url(#${ids.accent})`} stroke={theme.ink} strokeWidth={0.8} />
+      <SvgText x={224} y={124} textAnchor="middle" fontSize={18} fontWeight="800" fill={theme.onAccent}>
+        45
+      </SvgText>
+      <Path d="M242 118 l4 5 8 -10" stroke={theme.onAccent} strokeWidth={2.6} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <Signature theme={theme} />
+    </G>
+  );
+}
+function ColorRing({ theme, ids }: SceneProps) {
+  // Stroop etkisi: "YEŞİL" kelimesi mavi yazılı, altında dört renk seçeneği.
+  const colors = ['#E5484D', '#3E8BFF', '#3FB950', '#F2C94C'];
   return (
     <G>
       <Circle cx={232} cy={66} r={74} fill={`url(#${ids.glow})`} />
-      <Ellipse cx={232} cy={70} rx={78} ry={40} fill="none" stroke={theme.ink} strokeWidth={0.9} strokeDasharray="4 7" opacity={0.3} transform="rotate(-12 232 70)" />
-      {chips.map(([x, y, kind, rot], i) => {
-        const hot = kind === '+' || kind === '=';
+      <Rect x={164} y={24} width={136} height={66} rx={13} fill="#F7FAFF" stroke="rgba(255,255,255,0.35)" strokeWidth={1} />
+      <SvgText x={232} y={67} textAnchor="middle" fontSize={29} fontWeight="800" fill="#2F6BFF">
+        YEŞİL
+      </SvgText>
+      {colors.map((c, i) => {
+        const x = 184 + i * 36;
+        const selected = i === 2;
         return (
-          <G key={kind} transform={`rotate(${rot} ${x + 23} ${y + 23})`}>
-            <Rect x={x} y={y} width={46} height={46} rx={11} fill={hot ? theme.accent : 'rgba(255,255,255,0.055)'} stroke={hot ? theme.ink : 'rgba(255,255,255,0.16)'} strokeWidth={hot ? 1.2 : 0.9} />
-            {glyph(kind, x, y, hot)}
-            {i === 1 ? <Circle cx={x + 46} cy={y} r={2.6} fill={theme.accent} /> : null}
+          <G key={c}>
+            <Circle cx={x} cy={126} r={14} fill={c} />
+            {selected ? <Circle cx={x} cy={126} r={14} fill="none" stroke="#FFFFFF" strokeWidth={2.4} /> : null}
           </G>
         );
       })}
-      <Circle cx={182} cy={128} r={2.2} fill={theme.accent} opacity={0.7} />
-      <Circle cx={286} cy={40} r={1.8} fill={theme.ink} opacity={0.5} />
       <Signature theme={theme} />
     </G>
   );
 }
-
-function ColorRing({ theme, ids }: SceneProps) {
-  const cx = 236;
-  const cy = 74;
-  const r = 44;
-  const colors = ['#E5484D', '#F2A93B', '#3FB950', '#3E8BFF', '#8E5BFF', '#E85BB0'];
-  const circumference = 2 * Math.PI * r;
-  const segment = circumference / colors.length;
-  return (
-    <G>
-      <Circle cx={cx} cy={cy} r={74} fill={`url(#${ids.glow})`} />
-      <Circle cx={cx} cy={cy} r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth={16} />
-      {colors.map((color, i) => (
-        <Circle
-          key={color}
-          cx={cx}
-          cy={cy}
-          r={r}
-          fill="none"
-          stroke={color}
-          strokeWidth={15}
-          strokeDasharray={`${segment - 5} ${circumference - segment + 5}`}
-          strokeDashoffset={-i * segment}
-          transform={`rotate(-90 ${cx} ${cy})`}
-          opacity={0.92}
-        />
-      ))}
-      <Circle cx={cx} cy={cy} r={24} fill={theme.surface} stroke="rgba(255,255,255,0.14)" strokeWidth={1} />
-      <Circle cx={cx} cy={cy} r={9} fill="none" stroke={theme.accent} strokeWidth={2.4} />
-      {/* Seçili renk kartı */}
-      <G transform="rotate(-8 178 120)">
-        <Rect x={150} y={104} width={56} height={40} rx={9} fill="#121821" stroke="rgba(255,255,255,0.18)" strokeWidth={1} />
-        <Circle cx={168} cy={124} r={8} fill="#E5484D" />
-        <Path d="M181 124 l4 4 8 -9" stroke={theme.accent} strokeWidth={2.4} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      </G>
-      <Signature theme={theme} />
-    </G>
-  );
-}
-
 function Constellation({ theme, ids }: SceneProps) {
   const pts: Array<[number, number]> = [[182, 44], [218, 28], [246, 62], [212, 96], [268, 96], [286, 48], [252, 134]];
   const edges: Array<[number, number]> = [[0, 1], [1, 2], [1, 3], [3, 4], [2, 5], [3, 6], [4, 6]];

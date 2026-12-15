@@ -35,7 +35,7 @@ export const GAME_DEFINITIONS: GameDefinition[] = [
     availability: 'available',
     isNew: true,
     players: 'Tek oyunculu',
-    theme: { accent: '#3CC9A8', onAccent: '#06241D', surface: '#0F1E1C', ink: '#B7F2E2' },
+    theme: { accent: '#B58CFF', onAccent: '#1A0B33', surface: '#150D26', ink: '#EAD9FF' },
     intro: {
       tagline: 'Gözün değil, hafızan oynasın.',
       objective: 'Her turda uzayan kare dizisini doğru sırayla tekrar ederek en yüksek seviyeye ulaş.',
@@ -67,7 +67,7 @@ export const GAME_DEFINITIONS: GameDefinition[] = [
     availability: 'available',
     isNew: true,
     players: 'Tek oyunculu',
-    theme: { accent: '#FF8A4C', onAccent: '#2A1100', surface: '#1E140D', ink: '#FFD9C2' },
+    theme: { accent: '#4F9CFF', onAccent: '#04162E', surface: '#0A1930', ink: '#D5E7FF' },
     intro: {
       tagline: 'Gördüğün logonun adını söyleyebilir misin?',
       objective: '10 logoyu 12 saniyelik sürelerle tanıyarak en yüksek puana ulaş.',
@@ -100,7 +100,7 @@ export const GAME_DEFINITIONS: GameDefinition[] = [
     availability: 'available',
     isNew: true,
     players: '1-4 oyuncu',
-    theme: { accent: '#B5D95A', onAccent: '#1B2605', surface: '#151B0C', ink: '#E6F3B8' },
+    theme: { accent: '#E8AE5C', onAccent: '#291703', surface: '#1E1409', ink: '#F7DEB6' },
     intro: {
       tagline: 'Bilmesen de en yakın tahmin kazanır.',
       objective: 'Sorulan sayıyı tahmin et; doğru cevaba en çok yaklaşan turu kazanır.',
@@ -133,7 +133,7 @@ export const GAME_DEFINITIONS: GameDefinition[] = [
     availability: 'available',
     isNew: true,
     players: '1 oyuncu',
-    theme: { accent: '#F2B84B', onAccent: '#2A1B00', surface: '#1E1809', ink: '#FBE3AE' },
+    theme: { accent: '#3ED598', onAccent: '#042318', surface: '#0A1F16', ink: '#C9F7E2' },
     intro: {
       tagline: 'Hızlı düşün, seriyi bozma.',
       objective: '45 saniye içinde mümkün olduğunca çok işlemin sonucunu bul.',
@@ -165,7 +165,7 @@ export const GAME_DEFINITIONS: GameDefinition[] = [
     availability: 'available',
     isNew: true,
     players: '1 oyuncu',
-    theme: { accent: '#5CC8A8', onAccent: '#04231A', surface: '#0F1D19', ink: '#CDEFE4' },
+    theme: { accent: '#FF6B6B', onAccent: '#2A0707', surface: '#210B0D', ink: '#FFD3D3' },
     intro: {
       tagline: 'Okuma, bak.',
       objective: 'Renk adının değil, yazının boyandığı rengin düğmesine bas.',
