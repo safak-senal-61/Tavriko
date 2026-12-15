@@ -12,13 +12,15 @@ interface Props {
   bestScore?: number;
   onBack: () => void;
   onPlay: () => void;
+  /** Arkadaşla eşzamanlı yarış modunu açar; verilmezse düğme görünmez. */
+  onPlayFriends?: () => void;
 }
 
 /**
  * Tek yeniden kullanılabilir iskelet; her oyun kendi çizimi, rengi ve
  * metinleriyle (registry'deki `theme`, `cover`, `intro`) kendi kimliğini taşır.
  */
-export const GameIntroScreen: React.FC<Props> = ({ game, bestScore, onBack, onPlay }) => {
+export const GameIntroScreen: React.FC<Props> = ({ game, bestScore, onBack, onPlay, onPlayFriends }) => {
   const insets = useSafeAreaInsets();
   const playable = isPlayable(game);
   const { accent, onAccent } = game.theme;
@@ -82,6 +84,17 @@ export const GameIntroScreen: React.FC<Props> = ({ game, bestScore, onBack, onPl
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) + 4, backgroundColor: game.theme.surface }]}>
+        {playable && onPlayFriends ? (
+          <Pressable
+            onPress={onPlayFriends}
+            accessibilityRole="button"
+            accessibilityLabel={`${game.title} oyununu arkadaşlarınla oyna`}
+            testID="game-intro-play-friends"
+            style={({ pressed }) => [styles.friends, { borderColor: accent + '88' }, pressed && { opacity: 0.85 }]}
+          >
+            <Text style={[styles.friendsText, { color: accent }]}>ARKADAŞLA OYNA</Text>
+          </Pressable>
+        ) : null}
         <Pressable
           disabled={!playable}
           onPress={onPlay}
@@ -131,6 +144,8 @@ const styles = StyleSheet.create({
   ruleDash: { width: 10, height: 2, marginTop: 11 },
   ruleText: { flex: 1, color: HUB.muted, fontFamily: HUB.font.semi, fontSize: 14.5, lineHeight: 21 },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 16, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: HUB.hairlineStrong, alignItems: 'center' },
+  friends: { width: '100%', maxWidth: 640, minHeight: 46, borderRadius: HUB.radius.button, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  friendsText: { fontFamily: HUB.font.black, fontSize: 14, letterSpacing: 1.2 },
   play: { width: '100%', maxWidth: 640, minHeight: 54, borderRadius: HUB.radius.button, alignItems: 'center', justifyContent: 'center' },
   playDisabled: { backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: StyleSheet.hairlineWidth, borderColor: HUB.hairlineStrong },
   playText: { fontFamily: HUB.font.black, fontSize: 16, letterSpacing: 1.4 },

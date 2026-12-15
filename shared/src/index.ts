@@ -6,6 +6,7 @@ export * from './cosmetics';
 export * from './nickStyles';
 export * from './legal';
 export * from './rewards';
+export * from './miniGameRewards';
 export * from './gameplayRewards';
 export * from './questionSelection';
 export * from './lobbyChat';

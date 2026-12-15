@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { ACHIEVEMENTS, levelProgress, currentStreak, suggestNextGame } from '../progress';
+import { calculateLevelFromXp } from '@trivia/shared';
+import { useGameStore } from '../../store/gameStore';
 import { hydrateProgress, useProgressStore } from '../progressStore';
 import { useGameHubStore } from '../hubStore';
 import { getRegistry, isPlayable } from '../registry';
@@ -20,7 +22,15 @@ export const PlayerCard: React.FC<{ onOpenGame: (id: string) => void }> = ({ onO
 
   useEffect(() => { void hydrateProgress(); }, []);
 
-  const { level, into, span, ratio } = levelProgress(progress.xp);
+  const account = useGameStore(s => s.user);
+  const local = levelProgress(progress.xp);
+  // Hesap cüzdanı varsa seviye/puan oradan gelir: mini oyunlarda kazanılan XP,
+  // bilgi yarışmasıyla aynı hesaba yazıldığı için tek bir ilerleme gösterilir.
+  const accountLevel = account ? calculateLevelFromXp(account.xp || 0) : null;
+  const level = account && accountLevel ? account.level || accountLevel.level : local.level;
+  const into = accountLevel ? accountLevel.currentLevelXp : local.into;
+  const span = accountLevel ? accountLevel.nextLevelXpRequired : local.span;
+  const ratio = accountLevel ? Math.max(0, Math.min(1, accountLevel.progressPct / 100)) : local.ratio;
   const streak = currentStreak(progress.days, Date.now());
   const unlockedCount = ACHIEVEMENTS.filter(a => progress.unlocked[a.id]).length;
 
@@ -42,7 +52,9 @@ export const PlayerCard: React.FC<{ onOpenGame: (id: string) => void }> = ({ onO
           <Text style={styles.levelValue}>{level}</Text>
         </View>
         <View style={styles.flex}>
-          <Text style={styles.xpText}>{progress.xp} puan · {into}/{span} sonraki seviyeye</Text>
+          <Text style={styles.xpText}>
+            {account ? `${account.xp} XP · ${account.coins} jeton` : `${progress.xp} puan`} · {into}/{span} sonraki seviyeye
+          </Text>
           <View style={styles.track}><Animated.View style={[styles.fill, barStyle]} /></View>
           <Text style={styles.meta}>
             {streak > 0 ? `${streak} günlük seri · ` : ''}{progress.totalPlays} oyun · {unlockedCount}/{ACHIEVEMENTS.length} başarım

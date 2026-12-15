@@ -51,6 +51,11 @@ import {
   getChestOpening,
   isPermanentGameplayBadge,
   GOLD_HUNT_BONUS,
+  calculateMiniGameRewards,
+  applyMiniGameDailyCap,
+  nextMiniGameDailyUsage,
+  isMiniGameId,
+  type MiniGameDailyUsage,
 } from '@trivia/shared';
 import type { TrackedMatchSummary } from '../services/playerAnalytics';
 import { ALL_CATEGORIES, QUESTION_BANK } from './questionsData';
@@ -229,6 +234,27 @@ export interface AppliedMatchRewards {
   boosted: boolean;
   /** Bu maçta hesaba yazılan Lig Puanı değişimi (negatif olabilir, dereceli değilse 0) */
   lp?: number;
+  alreadyRecorded?: boolean;
+}
+
+/** Mini oyun defterindeki tek sonuç kaydı. */
+interface MiniGameLedgerEntry {
+  xp: number;
+  coins: number;
+  at: number;
+}
+
+/** Mini oyun defteri: günlük sayaç + sonuç kimliğine göre ödül kayıtları. */
+interface MiniGameLedger {
+  daily?: MiniGameDailyUsage;
+  results: Record<string, MiniGameLedgerEntry>;
+}
+
+/** Mini oyun sonucunda hesaba gerçekten yazılan ödül. */
+export interface AppliedMiniGameRewards {
+  xp: number;
+  coins: number;
+  cappedByDailyLimit: boolean;
   alreadyRecorded?: boolean;
 }
 
@@ -2299,6 +2325,29 @@ export class PrismaService {
     return raw && typeof raw === 'object' ? (raw as Record<string, AppliedMatchRewards>) : {};
   }
 
+  /** Mini oyun defteri: sonuç kimliği -> o sonuçta hesaba yazılan ödül ve günlük sayaç. */
+  private readMiniRewards(record: UserRecord): MiniGameLedger {
+    const raw = (record.eventProgress as any)?.__miniRewards;
+    const dailyRaw = raw?.daily;
+    const daily: MiniGameDailyUsage | undefined =
+      dailyRaw && typeof dailyRaw === 'object'
+        ? { day: String(dailyRaw.day || ''), xp: Math.max(0, Number(dailyRaw.xp) || 0), coins: Math.max(0, Number(dailyRaw.coins) || 0) }
+        : undefined;
+    const results: Record<string, MiniGameLedgerEntry> = {};
+    const resultsRaw = raw?.results && typeof raw.results === 'object' ? raw.results : {};
+    for (const [key, value] of Object.entries(resultsRaw as Record<string, any>)) {
+      if (!value || typeof value !== 'object') continue;
+      if (!Number.isFinite(value.xp) || !Number.isFinite(value.coins)) continue;
+      results[key] = { xp: Math.max(0, Number(value.xp)), coins: Math.max(0, Number(value.coins)), at: Number(value.at) || 0 };
+    }
+    return { daily, results };
+  }
+
+  private writeMiniRewards(record: UserRecord, ledger: MiniGameLedger): void {
+    if (!record.eventProgress) record.eventProgress = {};
+    (record.eventProgress as any).__miniRewards = ledger;
+  }
+
   private writeMatchLedger(record: UserRecord, roomCode: string, rewards: AppliedMatchRewards): void {
     if (!record.eventProgress) record.eventProgress = {};
     const ledger = { ...this.readMatchLedger(record), [roomCode]: { ...rewards, alreadyRecorded: undefined } };
@@ -2580,6 +2629,139 @@ export class PrismaService {
       }
     }
     return { user: this.toProfile(record), rewards: appliedRewards };
+  }
+
+  /**
+   * Mini oyun sonucunu hesaba yazar (oyun merkezi ile bilgi yarışması aynı cüzdanı kullanır).
+   * Ödül sunucuda hesaplanır; istemciden gelen XP/jeton miktarı yok sayılır.
+   * Aynı `resultId` ikinci kez gönderilirse ödül tekrar yazılmaz (yeniden oynatma koruması).
+   */
+  public async recordMiniGameResult(
+    userId: string,
+    input: { resultId: string; gameId: string; score: number; won?: boolean; multiplayer?: boolean }
+  ): Promise<{ user: UserProfile; rewards: AppliedMiniGameRewards } | null> {
+    const record = await this.loadRecord(userId);
+    if (!record) return null;
+
+    const resultId = typeof input.resultId === 'string' ? input.resultId.trim().slice(0, 80) : '';
+    if (!resultId) throw new Error('Geçersiz oyun sonucu kimliği.');
+    if (!isMiniGameId(input.gameId)) throw new Error('Desteklenmeyen oyun.');
+
+    const now = Date.now();
+    // Veritabanı yazımı başarısız olursa bellekteki kaydı geri alabilmek için anlık görüntü.
+    const snapshot = {
+      xp: record.xp || 0,
+      coins: record.coins || 0,
+      level: record.level,
+      rankTitle: record.rankTitle,
+      updatedAt: record.updatedAt,
+      eventProgress: JSON.parse(JSON.stringify(record.eventProgress || {})),
+    };
+    const ledger = this.readMiniRewards(record);
+    const previous = ledger.results[resultId];
+    if (previous) {
+      return {
+        user: this.toProfile(record),
+        rewards: { xp: previous.xp, coins: previous.coins, cappedByDailyLimit: false, alreadyRecorded: true },
+      };
+    }
+
+    const raw = calculateMiniGameRewards({
+      score: Number(input.score) || 0,
+      won: input.won === true,
+      multiplayer: input.multiplayer === true,
+    });
+    const applied = applyMiniGameDailyCap(raw, ledger.daily, now);
+
+    record.xp = Math.max(0, (record.xp || 0) + applied.xp);
+    record.coins = Math.max(0, (record.coins || 0) + applied.coins);
+    const progress = calculateLevelFromXp(record.xp);
+    record.level = progress.level;
+    record.rankTitle = progress.rankTitle;
+    record.updatedAt = now;
+
+    const nextResults: Record<string, MiniGameLedgerEntry> = { ...ledger.results, [resultId]: { xp: applied.xp, coins: applied.coins, at: now } };
+    for (const key of Object.keys(nextResults)) {
+      if (now - (nextResults[key].at || 0) > 48 * 60 * 60 * 1000) delete nextResults[key];
+    }
+    const keys = Object.keys(nextResults);
+    for (const key of keys.slice(0, Math.max(0, keys.length - 60))) delete nextResults[key];
+
+    const nextLedger: MiniGameLedger = {
+      daily: nextMiniGameDailyUsage(ledger.daily, applied, now),
+      results: nextResults,
+    };
+    this.writeMiniRewards(record, nextLedger);
+
+    this.users.set(userId, record);
+    this.users.set(record.id, record);
+    if (record.username) this.users.set(record.username, record);
+
+    if (!record.isGuest) {
+      this.savePersistedUsers();
+      try {
+        const saved = await this.rawClient.$transaction(async tx => {
+          const [locked] = await tx.$queryRaw<{ eventProgress: UserRecord['eventProgress'] }[]>`
+            SELECT "eventProgress" FROM "users" WHERE "id" = ${record.id} FOR UPDATE`;
+          if (!locked) throw new Error('Oyuncu hesabı bulunamadı.');
+          record.eventProgress = locked.eventProgress || {};
+          const current = this.readMiniRewards(record);
+          const duplicate = current.results[resultId];
+          if (duplicate) return { duplicate, balances: null };
+          const merged: MiniGameLedger = {
+            daily: nextMiniGameDailyUsage(current.daily, applied, now),
+            results: { ...current.results, [resultId]: { xp: applied.xp, coins: applied.coins, at: now } },
+          };
+          this.writeMiniRewards(record, merged);
+          const balances = await tx.user.update({
+            where: { id: record.id },
+            data: {
+              coins: { increment: applied.coins },
+              xp: record.xp,
+              level: record.level,
+              rankTitle: record.rankTitle,
+              eventProgress: (record.eventProgress || {}) as any,
+              updatedAt: new Date(now),
+            },
+            select: { coins: true, gems: true },
+          });
+          return { duplicate: null, balances };
+        });
+        if (saved.duplicate) {
+          // Başka bir istek bu sonucu zaten yazdı: bellekteki kaydı geri al ve
+          // veritabanındaki güncel hâli döndür (çift ödül yazılmaz).
+          record.xp = Math.max(0, (record.xp || 0) - applied.xp);
+          record.coins = Math.max(0, (record.coins || 0) - applied.coins);
+          this.users.set(record.id, record);
+          if (record.username) this.users.set(record.username, record);
+          const current = (await this.loadRecord(record.id)) || record;
+          return {
+            user: this.toProfile(current),
+            rewards: { xp: saved.duplicate.xp, coins: saved.duplicate.coins, cappedByDailyLimit: false, alreadyRecorded: true },
+          };
+        }
+        record.coins = saved.balances!.coins;
+        record.gems = saved.balances!.gems;
+      } catch (err) {
+        console.error('[recordMiniGameResult] PostgreSQL update error:', err);
+        // Yazılamayan ödül bellekte kalırsa aynı sonuç kimliğiyle tekrar deneme
+        // "zaten kaydedildi" sanılır; bu yüzden kayıt başlangıç hâline döndürülür.
+        record.xp = snapshot.xp;
+        record.coins = snapshot.coins;
+        record.level = snapshot.level;
+        record.rankTitle = snapshot.rankTitle;
+        record.updatedAt = snapshot.updatedAt;
+        record.eventProgress = snapshot.eventProgress;
+        this.users.set(record.id, record);
+        if (record.username) this.users.set(record.username, record);
+        throw new Error('Oyun ödülü kaydedilemedi. Lütfen tekrar dene.');
+      }
+    }
+
+    return {
+      user: this.toProfile(record),
+      rewards: { xp: applied.xp, coins: applied.coins, cappedByDailyLimit: applied.cappedByDailyLimit },
+    };
   }
 
   /**

@@ -15,6 +15,7 @@ export const WEB_PAGES = {
   game_hub: { mode: 'dashboard' },
   game_intro: { mode: 'focus' },
   game_play: { mode: 'focus' },
+  game_race: { mode: 'focus' },
   home: { mode: 'dashboard' },
   categories: { mode: 'dashboard' },
   leaderboard: { mode: 'dashboard' },
