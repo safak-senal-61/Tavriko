@@ -29,6 +29,7 @@ import { metricsMiddleware, metricsHandler, setSocketServer } from './utils/metr
 import { initErrorMonitor, captureError } from './utils/errorMonitor';
 import triviaRoutes from './routes/triviaRoutes';
 import socialRoutes from './routes/socialRoutes';
+import miniGameRoutes from './routes/miniGameRoutes';
 import { polarGemPlayerRoutes, polarGemWebhook } from './routes/polarGemRoutes';
 import { polarSeasonPlayerRoutes, polarSeasonWebhook } from './routes/polarSeasonRoutes';
 import { handlePlayRtdnWebhook, handlePlayVoidedCron, playBillingPlayerRoutes } from './routes/playBillingRoutes';
@@ -3788,6 +3789,7 @@ export function createApp() {
     res.redirect('/api/auth/google/callback');
   });
   app.use('/api', triviaRoutes);
+  app.use('/api/games', miniGameRoutes);
   app.use('/api/social', socialRoutes);
   app.use('/api/social', polarGemPlayerRoutes);
   app.use('/api/social', polarSeasonPlayerRoutes);

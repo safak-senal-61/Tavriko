@@ -121,6 +121,8 @@ import { GameIntroScreen } from '../games/hub/GameIntroScreen';
 import { GamePlayHost } from '../games/hub/GamePlayHost';
 import { getRegistry, isPlayable as isGamePlayable } from '../games/registry';
 import { reportGameResult, useGameHubStore } from '../games/hubStore';
+import { submitMiniGameResult } from '../games/rewardsApi';
+import { MiniGameRaceScreen } from '../screens/MiniGameRaceScreen';
 import { PlayerWebLayoutContext } from './PlayerWebLayoutContext';
 export type { ScreenName } from './webLayout';
 import { CLOUD_BASE_URL, DEFAULT_API_BASE, getApiBaseUrl } from '../config';
@@ -594,7 +596,7 @@ export const RootNavigator: React.FC = () => {
     if (Platform.OS !== 'android') return;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       const screen = currentScreenRef.current;
-      if (screen === 'game_play' || screen === 'game_intro') { navigateToRef.current('game_hub'); return true; }
+      if (screen === 'game_play' || screen === 'game_intro' || screen === 'game_race') { navigateToRef.current('game_hub'); return true; }
       if (screen === 'home' || (screen === 'categories' && useGameStore.getState().user?.isGuest)) {
         navigateToRef.current('game_hub');
         return true;
@@ -1952,6 +1954,7 @@ export const RootNavigator: React.FC = () => {
             bestScore={hubHistory[hubGame.id]?.bestScore}
             onBack={() => navigateTo('game_hub')}
             onPlay={() => { if (isGamePlayable(hubGame)) navigateTo('game_play'); }}
+            onPlayFriends={() => { if (isGamePlayable(hubGame)) navigateTo('game_race'); }}
           />
         )}
         {currentScreen === 'game_play' && user && hubGame && isGamePlayable(hubGame) && (
@@ -1959,7 +1962,18 @@ export const RootNavigator: React.FC = () => {
             game={hubGame}
             player={{ id: user.id, displayName: user.username ?? 'Oyuncu', isGuest: Boolean(isGuest) }}
             onExit={() => navigateTo('game_hub')}
-            reportResult={(r) => reportGameResult(hubGame.id, r)}
+            reportResult={(r) => {
+              reportGameResult(hubGame.id, r);
+              void submitMiniGameResult(hubGame.id, r);
+            }}
+            haptics={(k) => sound.triggerHaptic(k)}
+          />
+        )}
+        {currentScreen === 'game_race' && user && hubGame && isGamePlayable(hubGame) && (
+          <MiniGameRaceScreen
+            game={hubGame}
+            player={{ id: user.id, displayName: user.username ?? 'Oyuncu', isGuest: Boolean(isGuest) }}
+            onExit={() => navigateTo('game_hub')}
             haptics={(k) => sound.triggerHaptic(k)}
           />
         )}
