@@ -48,6 +48,7 @@ import {
   SEASON_REWARD_HOURS,
   isRankedMatch,
   uniqueQuestions,
+  preferBalancedAnswerLengths,
   getChestOpening,
   isPermanentGameplayBadge,
   GOLD_HUNT_BONUS,
@@ -3426,7 +3427,10 @@ export class PrismaService {
       const subPool = categoryPool.filter(
         (q) => q.subCategory && acceptedNames.has(q.subCategory.trim().toLowerCase())
       );
-      const shuffledSub = [...subPool].sort(() => 0.5 - Math.random());
+      // Doğru cevabı yalnızca uzun olduğu için belli olan sorular, yeterli
+      // dengeli soru varsa havuza alınmaz.
+      const balancedSub = preferBalancedAnswerLengths(subPool, count);
+      const shuffledSub = [...balancedSub].sort(() => 0.5 - Math.random());
       let subPicked = shuffledSub.filter((q) => !seen.has(q.id));
       if (difficulty && (difficulty as any) !== 'mixed') {
         const withDiff = subPicked.filter((q) => q.difficulty === difficulty);
@@ -3436,7 +3440,8 @@ export class PrismaService {
       return uniqueQuestions([...subPicked, ...shuffledSub.filter((q) => seen.has(q.id))], count);
     }
 
-    const effectivePool = categoryPool.length > 0 ? categoryPool : allPublished;
+    const balancedCategoryPool = preferBalancedAnswerLengths(categoryPool, count);
+    const effectivePool = balancedCategoryPool.length > 0 ? balancedCategoryPool : allPublished;
     let primaryPool = effectivePool;
     if (difficulty && (difficulty as any) !== 'mixed') {
       const withDiff = primaryPool.filter((q) => q.difficulty === difficulty);

@@ -25,3 +25,37 @@ export function uniqueQuestions<T extends { id: string; text: string }>(
   }
   return result;
 }
+
+/**
+ * Doğru cevap yalnızca uzun olduğu için tahmin edilebiliyor mu?
+ *
+ * Oyuncular içeriği bilmese bile "en uzun şık doğrudur" stratejisiyle doğruyu
+ * bulabiliyordu. Burada doğru cevap, diğer şıkların en uzunundan belirgin
+ * biçimde uzunsa soru yanlı kabul edilir ve oyun havuzunda geri plana atılır.
+ */
+export function isAnswerLengthBiased(
+  question: { options?: Array<{ id: string; text: string }>; correctOptionId?: string },
+  options: { ratio?: number; minGap?: number } = {}
+): boolean {
+  const list = Array.isArray(question.options) ? question.options : [];
+  const correct = list.find((opt) => opt.id === question.correctOptionId);
+  if (!correct || list.length < 2) return false;
+  const correctLength = String(correct.text || '').trim().length;
+  const otherLengths = list
+    .filter((opt) => opt.id !== question.correctOptionId)
+    .map((opt) => String(opt.text || '').trim().length);
+  if (!correctLength || otherLengths.length === 0) return false;
+  const longestOther = Math.max(...otherLengths);
+  const ratio = options.ratio ?? 1.3;
+  const minGap = options.minGap ?? 5;
+  return correctLength > longestOther * ratio && correctLength - longestOther >= minGap;
+}
+
+/** Yanlı soruları, yeterli sayıda dengeli soru varsa havuzdan çıkarır. */
+export function preferBalancedAnswerLengths<T extends {
+  options?: Array<{ id: string; text: string }>;
+  correctOptionId?: string;
+}>(candidates: T[], needed: number): T[] {
+  const balanced = candidates.filter((q) => !isAnswerLengthBiased(q));
+  return balanced.length >= Math.max(1, needed) ? balanced : candidates;
+}

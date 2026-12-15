@@ -193,6 +193,8 @@ export interface GameRoom {
   currentQuestion?: Question;
   roundStartedAt?: number;
   scores: Record<string, number>;
+  /** Oda sahibinin lobi sohbetinde susturduğu oyuncular. */
+  mutedPlayerIds?: string[];
 }
 
 export interface PublicRoomSummary {
