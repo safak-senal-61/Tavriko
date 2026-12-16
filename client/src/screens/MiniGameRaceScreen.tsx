@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '../services/supabaseClient';
 import { GamePlayHost } from '../games/hub/GamePlayHost';
@@ -18,6 +18,14 @@ import {
   type RacePlayer,
 } from '../games/multiplayer/raceLogic';
 import { submitMiniGameResult, type MiniGameRewardAck } from '../games/rewardsApi';
+import { loadMiniGameDefaults, saveMiniGameDefaults } from '../services/gameSettingsStorage';
+import {
+  MINI_GAME_SETTINGS,
+  coerceMiniGameSettings,
+  defaultMiniGameSettings,
+  type MiniGameSettingDefinition,
+  type MiniGameSettings,
+} from '../games/miniGameSettings';
 
 interface Props {
   game: GameDefinition;
@@ -47,9 +55,26 @@ export const MiniGameRaceScreen: React.FC<Props> = ({ game, player, onExit, hapt
   const [now, setNow] = useState(Date.now());
   const [myResult, setMyResult] = useState<GameResult | null>(null);
   const [rewards, setRewards] = useState<MiniGameRewardAck | null>(null);
+  const [settings, setSettings] = useState<MiniGameSettings>(() => defaultMiniGameSettings(game.id));
+  const [settingsHydrated, setSettingsHydrated] = useState(false);
+  const [activeSettings, setActiveSettings] = useState<MiniGameSettings | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsDefinition = MINI_GAME_SETTINGS[game.id];
 
   const channelRef = useRef<any>(null);
   const presenceRef = useRef<RacePlayer | null>(null);
+
+  // Oda sahibinin bu oyun için son kullandığı kurallar cihazda saklanır.
+  useEffect(() => {
+    let active = true;
+    setSettingsHydrated(false);
+    loadMiniGameDefaults(game.id).then(saved => {
+      if (!active) return;
+      if (saved) setSettings(saved);
+      setSettingsHydrated(true);
+    }).catch(() => { if (active) setSettingsHydrated(true); });
+    return () => { active = false; };
+  }, [game.id]);
   const myFinishedAtRef = useRef<number | null>(null);
   const submittedRef = useRef(false);
 
@@ -84,6 +109,7 @@ export const MiniGameRaceScreen: React.FC<Props> = ({ game, player, onExit, hapt
     setMyResult(null);
     setRewards(null);
     setStartAt(null);
+    setActiveSettings(null);
     submittedRef.current = false;
     myFinishedAtRef.current = null;
     setStage('lobby');
@@ -149,8 +175,15 @@ export const MiniGameRaceScreen: React.FC<Props> = ({ game, player, onExit, hapt
       setPlayers(flattenPresence(state as Record<string, unknown[]>));
     });
 
+    channel.on('broadcast', { event: 'race:settings' }, ({ payload }: any) => {
+      setSettings(coerceMiniGameSettings(game.id, payload?.settings));
+    });
+
     channel.on('broadcast', { event: 'race:start' }, ({ payload }: any) => {
       const at = Number(payload?.at);
+      const incoming = coerceMiniGameSettings(game.id, payload?.settings);
+      setSettings(incoming);
+      setActiveSettings(incoming);
       setStartAt(Number.isFinite(at) ? at : Date.now());
       setStage('playing');
       track({ phase: 'playing', score: null, finishedAt: null });
@@ -180,7 +213,7 @@ export const MiniGameRaceScreen: React.FC<Props> = ({ game, player, onExit, hapt
         setError('Odaya bağlanılamadı. İnternet bağlantını kontrol et.');
       }
     });
-  }, [flattenPresence, player.displayName, player.id, resetToLobby, track]);
+  }, [flattenPresence, game.id, player.displayName, player.id, resetToLobby, track]);
 
   // Geri sayım için hafif saat.
   useEffect(() => {
@@ -191,6 +224,22 @@ export const MiniGameRaceScreen: React.FC<Props> = ({ game, player, onExit, hapt
 
   const hostId = useMemo(() => hostPlayerId(players), [players]);
   const amHost = hostId === player.id;
+
+  // Oda sahibi lobide kural değiştirdiğinde ve yeni oyuncu katıldığında
+  // güncel kuralları herkese yayınlar; oyun başlayınca bu değerler sabitlenir.
+  useEffect(() => {
+    if (stage !== 'lobby' || !amHost || !settingsHydrated) return;
+    void saveMiniGameDefaults(game.id, settings);
+    try {
+      channelRef.current?.send?.({
+        type: 'broadcast',
+        event: 'race:settings',
+        payload: { settings, from: player.id },
+      });
+    } catch {
+      // Kural yayını başarısız olsa da lobi çalışmaya devam eder.
+    }
+  }, [amHost, game.id, player.id, players.length, settings, settingsHydrated, stage]);
 
   const effectivePlayers = useMemo(() => {
     const merged = players.map(p =>
@@ -244,6 +293,8 @@ export const MiniGameRaceScreen: React.FC<Props> = ({ game, player, onExit, hapt
 
   const handleStart = useCallback(() => {
     const at = Date.now() + 3200;
+    const frozen = coerceMiniGameSettings(game.id, settings);
+    setActiveSettings(frozen);
     setStartAt(at);
     setStage('playing');
     setMyResult(null);
@@ -252,11 +303,11 @@ export const MiniGameRaceScreen: React.FC<Props> = ({ game, player, onExit, hapt
     myFinishedAtRef.current = null;
     track({ phase: 'playing', score: null, finishedAt: null });
     try {
-      channelRef.current?.send?.({ type: 'broadcast', event: 'race:start', payload: { at } });
+      channelRef.current?.send?.({ type: 'broadcast', event: 'race:start', payload: { at, settings: frozen } });
     } catch {
       setError('Başlatma sinyali gönderilemedi.');
     }
-  }, [track]);
+  }, [game.id, settings, track]);
 
   const handleFinishEarly = useCallback(() => {
     try {
@@ -329,6 +380,7 @@ export const MiniGameRaceScreen: React.FC<Props> = ({ game, player, onExit, hapt
           onExit={() => { leaveRoom(); onExit(); }}
           reportResult={handleResult}
           haptics={haptics}
+          settings={activeSettings ?? coerceMiniGameSettings(game.id, settings)}
         />
         <View style={[styles.liveChip, { top: topPad }]}>
           <Text style={styles.liveChipText}>
@@ -414,6 +466,79 @@ export const MiniGameRaceScreen: React.FC<Props> = ({ game, player, onExit, hapt
                   {p.playerId === hostId ? <Text style={[styles.hostTag, { color: accent }]}>ODA SAHİBİ</Text> : null}
                 </View>
               ))}
+
+            {settingsDefinition ? (
+              <View style={styles.settingsCard}>
+                <Pressable
+                  onPress={() => { haptics('light'); setSettingsOpen(open => !open); }}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: settingsOpen }}
+                  style={styles.settingsHeader}
+                >
+                  <View style={styles.flex}>
+                    <Text style={styles.settingsTitle}>{settingsDefinition.title}</Text>
+                    <Text style={styles.hint}>{amHost ? 'Kuralları düzenle' : 'Oda sahibi kuralları belirler'}</Text>
+                  </View>
+                  <Text style={[styles.settingsChevron, { color: accent }]}>{settingsOpen ? '−' : '+'}</Text>
+                </Pressable>
+                {settingsOpen ? settingsDefinition.settings.map((definition: MiniGameSettingDefinition) => {
+                  const value = settings[definition.key] ?? definition.default;
+                  return (
+                    <View key={definition.key} style={styles.settingRow}>
+                      <View style={styles.settingCopy}>
+                        <Text style={styles.settingLabel}>{definition.label}</Text>
+                        <Text style={styles.settingDescription}>{definition.description}</Text>
+                      </View>
+                      {definition.kind === 'toggle' ? (
+                        <Switch
+                          value={value === true}
+                          disabled={!amHost}
+                          onValueChange={next => setSettings(current => ({ ...current, [definition.key]: next }))}
+                          trackColor={{ false: 'rgba(255,255,255,0.2)', true: accent }}
+                          thumbColor={value === true ? '#101010' : '#D9CDF5'}
+                          accessibilityLabel={definition.label}
+                        />
+                      ) : definition.kind === 'select' ? (
+                        <View style={styles.settingOptions}>
+                          {(definition.options ?? []).map(option => {
+                            const selected = value === option.value;
+                            return (
+                              <Pressable
+                                key={option.value}
+                                disabled={!amHost}
+                                onPress={() => setSettings(current => ({ ...current, [definition.key]: option.value }))}
+                                style={[styles.settingOption, selected && { borderColor: accent }]}
+                                accessibilityRole="button"
+                                accessibilityState={{ selected }}
+                              >
+                                <Text style={[styles.settingOptionText, selected && { color: accent }]}>{option.label}</Text>
+                              </Pressable>
+                            );
+                          })}
+                        </View>
+                      ) : (
+                        <View style={styles.settingStepper}>
+                          <Pressable
+                            disabled={!amHost || Number(value) <= (definition.min ?? 0)}
+                            onPress={() => setSettings(current => ({ ...current, [definition.key]: Math.max(definition.min ?? 0, Number(value) - 1) }))}
+                            style={styles.stepperButton}
+                            accessibilityLabel={`${definition.label} azalt`}
+                          ><Text style={styles.stepperText}>−</Text></Pressable>
+                          <Text style={styles.stepperValue}>{String(value)}{definition.unit ? ` ${definition.unit}` : ''}</Text>
+                          <Pressable
+                            disabled={!amHost || Number(value) >= (definition.max ?? 999)}
+                            onPress={() => setSettings(current => ({ ...current, [definition.key]: Math.min(definition.max ?? 999, Number(value) + 1) }))}
+                            style={styles.stepperButton}
+                            accessibilityLabel={`${definition.label} artır`}
+                          ><Text style={styles.stepperText}>+</Text></Pressable>
+                        </View>
+                      )}
+                    </View>
+                  );
+                }) : null}
+                {!amHost ? <Text style={styles.hint}>Yalnızca oda sahibi kural değiştirebilir.</Text> : null}
+              </View>
+            ) : null}
 
             {error ? <Text style={styles.error}>{error}</Text> : null}
 
@@ -510,4 +635,19 @@ const styles = StyleSheet.create({
   countMeta: { color: HUB.muted, fontSize: 14, fontFamily: HUB.font.semi, textAlign: 'center' },
   liveChip: { position: 'absolute', right: 12, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: HUB.radius.chip, paddingHorizontal: 10, paddingVertical: 5 },
   liveChipText: { color: HUB.text, fontSize: 11, fontFamily: HUB.font.bold },
+  settingsCard: { borderWidth: 1, borderColor: HUB.hairline, borderRadius: HUB.radius.card, backgroundColor: HUB.surface, padding: 14, marginTop: 18 },
+  settingsHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  settingsTitle: { color: HUB.text, fontSize: 15, fontFamily: HUB.font.black },
+  settingsChevron: { fontSize: 24, fontFamily: HUB.font.bold },
+  settingRow: { borderTopWidth: 1, borderTopColor: HUB.hairline, paddingTop: 12, marginTop: 12, gap: 8 },
+  settingCopy: { gap: 2 },
+  settingLabel: { color: HUB.text, fontSize: 14, fontFamily: HUB.font.bold },
+  settingDescription: { color: HUB.faint, fontSize: 11, lineHeight: 16, fontFamily: HUB.font.semi },
+  settingOptions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  settingOption: { minHeight: 36, borderWidth: 1, borderColor: HUB.hairlineStrong, borderRadius: HUB.radius.chip, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
+  settingOptionText: { color: HUB.muted, fontSize: 12, fontFamily: HUB.font.bold },
+  settingStepper: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  stepperButton: { width: 38, height: 36, borderWidth: 1, borderColor: HUB.hairlineStrong, borderRadius: HUB.radius.chip, alignItems: 'center', justifyContent: 'center' },
+  stepperText: { color: HUB.text, fontSize: 20, fontFamily: HUB.font.bold },
+  stepperValue: { color: HUB.text, fontSize: 13, fontFamily: HUB.font.bold, minWidth: 74, textAlign: 'center' },
 });

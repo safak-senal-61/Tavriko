@@ -1,4 +1,5 @@
 export * from './types';
+export * from './roomSettings';
 export * from './events';
 export * from './scoring';
 export * from './categories';
@@ -6,6 +7,7 @@ export * from './cosmetics';
 export * from './nickStyles';
 export * from './legal';
 export * from './rewards';
+export * from './miniGameRewards';
 export * from './gameplayRewards';
 export * from './questionSelection';
 export * from './lobbyChat';

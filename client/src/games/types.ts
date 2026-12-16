@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import type { MiniGameSettings } from './miniGameSettings';
 
 /** Kayıt defterinde (registry) tutulan oyun durumu. */
 export type GameAvailability = 'available' | 'coming_soon';
@@ -36,6 +37,8 @@ export interface GameModuleProps {
   reportResult: (result: GameResult) => void;
   /** Ses ve titreşim ayarları merkezden gelir. */
   haptics: (kind: 'light' | 'success' | 'warning') => void;
+  /** Oda sahibinin seçtiği, oyun mantığında uygulanan isteğe bağlı kurallar. */
+  settings?: MiniGameSettings;
 }
 
 export interface GameResult {

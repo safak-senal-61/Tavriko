@@ -58,6 +58,28 @@ describe('Scoring Logic', () => {
     expect(result.streak).toBe(0);
   });
 
+  it('can disable the streak bonus without changing base and speed points', () => {
+    const result = calculateScore({
+      isCorrect: true,
+      timeRemainingMs: 15000,
+      totalTimeMs: 15000,
+      currentStreak: 4,
+      penaltyForWrong: false,
+      streakBonusEnabled: false,
+    });
+    expect(result.pointsAwarded).toBe(150);
+    expect(result.streakBonus).toBe(0);
+  });
+
+  it('uses correct answers before response time when selected', () => {
+    const players: PlayerResult[] = [
+      { playerId: 'fast', name: 'Hızlı', score: 200, avgResponseTimeMs: 1000, correctCount: 2 },
+      { playerId: 'accurate', name: 'İsabetli', score: 200, avgResponseTimeMs: 4000, correctCount: 4 },
+    ];
+    expect(calculateRankings(players, 'correct_answers').map(p => p.playerId)).toEqual(['accurate', 'fast']);
+    expect(calculateRankings(players, 'response_time').map(p => p.playerId)).toEqual(['fast', 'accurate']);
+  });
+
   it('breaks ties deterministically using average response time in calculateRankings', () => {
     const players: PlayerResult[] = [
       { playerId: 'p1', name: 'Ayşe', score: 250, avgResponseTimeMs: 3200, correctCount: 2 },

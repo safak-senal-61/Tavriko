@@ -25,6 +25,7 @@ import {
   supportsLiveJokers,
   JokerEffect,
   JokerTactics,
+  coerceCustomRoomSettings,
 } from '@trivia/shared';
 import { Env } from '../env';
 import { encodeWsMessage, decodeWsMessage, createWsError, WsMessage } from '../websocket/protocol';
@@ -50,7 +51,7 @@ interface SavedRoomJoker {
   roundNumber: number;
   effect: JokerEffect;
 }
-type AlarmType = 'countdown' | 'round_end' | 'intermission' | 'join_timeout';
+type AlarmType = 'countdown' | 'round_end' | 'intermission' | 'join_timeout' | 'lobby_autostart';
 
 /** Eşleşen 1v1 oyuncuların odaya bağlanması için tanınan süre. */
 const DUEL_JOIN_TIMEOUT_MS = 10_000;
@@ -312,6 +313,30 @@ export class GameRoomDO extends DurableObject<Env> {
         this.isPrivateRoom = true;
       }
 
+      // Oda kuralları istemciden gelse bile Worker'da yeniden doğrulanır.
+      const result = coerceCustomRoomSettings({
+        maxPlayers: qpMaxPlayers > 0 ? qpMaxPlayers : (mode === 'duel' ? 2 : 8),
+        minPlayers: url.searchParams.get('minPlayers') || 2,
+        totalRounds: qpTotalRounds > 0 ? qpTotalRounds : 5,
+        questionTimeSec: qpQuestionTime > 0 ? qpQuestionTime : 15,
+        difficulty: url.searchParams.get('difficulty') || difficulty,
+        penaltyForWrong: url.searchParams.has('penaltyForWrong') ? qpPenalty : false,
+        ...(url.searchParams.has('wrongPenaltyPoints') ? { wrongPenaltyPoints: url.searchParams.get('wrongPenaltyPoints') } : {}),
+        readyRequired: url.searchParams.get('readyRequired') === 'true',
+        autoStartSec: url.searchParams.get('autoStartSec') || 0,
+        streakBonus: url.searchParams.get('streakBonus') !== 'false',
+        lastRoundDouble: url.searchParams.get('lastRoundDouble') === 'true',
+        tieBreaker: url.searchParams.get('tieBreaker') || 'response_time',
+        noRepeatQuestions: url.searchParams.get('noRepeatQuestions') !== 'false',
+      });
+      if (result.error) {
+        return new Response(JSON.stringify({ error: result.error, code: 'INVALID_ROOM_SETTINGS' }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      const rules = result.settings;
+
       this.room = {
         code: rawRoomCode || 'TAV-' + Math.random().toString(36).substring(2, 7).toUpperCase(),
         mode,
@@ -319,12 +344,21 @@ export class GameRoomDO extends DurableObject<Env> {
         status: 'lobby',
         category,
         subCategory: (url.searchParams.get('subCategory') || '').slice(0, 64) || undefined,
-        difficulty,
-        maxPlayers: qpMaxPlayers > 0 ? qpMaxPlayers : (mode === 'duel' ? 2 : 8),
+        // 'mixed' API tarafında desteklenen bir havuz seçimidir; tür daraltması yalnızca yazım içindir.
+        difficulty: rules.difficulty as DifficultyLevel,
+        maxPlayers: rules.maxPlayers,
+        minPlayers: rules.minPlayers,
         currentRound: 0,
-        totalRounds: qpTotalRounds > 0 ? qpTotalRounds : 5,
-        questionTimeSec: qpQuestionTime > 0 ? qpQuestionTime : 15,
-        penaltyForWrong: qpPenalty,
+        totalRounds: rules.totalRounds,
+        questionTimeSec: rules.questionTimeSec,
+        penaltyForWrong: rules.penaltyForWrong ?? false,
+        wrongPenaltyPoints: rules.wrongPenaltyPoints ?? 50,
+        readyRequired: rules.readyRequired ?? false,
+        autoStartSec: rules.autoStartSec ?? 0,
+        streakBonus: rules.streakBonus !== false,
+        lastRoundDouble: rules.lastRoundDouble === true,
+        tieBreaker: rules.tieBreaker ?? 'response_time',
+        noRepeatQuestions: rules.noRepeatQuestions !== false,
         password: url.searchParams.get('password') || undefined,
         hasPassword: Boolean(url.searchParams.get('password')),
         players: {},
@@ -441,6 +475,7 @@ export class GameRoomDO extends DurableObject<Env> {
     }
 
     this.broadcastStateSync();
+    if (this.room.status === 'lobby' && !this.isDuelRoom()) await this.syncAutoStartAlarm();
 
     // In 1v1 duel or quick match, auto-start countdown when all expected human players have connected
     if (this.room.mode === 'duel' || this.room.mode === 'quick_match') {
@@ -592,6 +627,7 @@ export class GameRoomDO extends DurableObject<Env> {
           remainingHumans[0].isHost = true;
           remainingHumans[0].isReady = true;
         }
+        await this.syncAutoStartAlarm();
         await this.persist();
         this.broadcastStateSync();
         return;
@@ -662,6 +698,14 @@ export class GameRoomDO extends DurableObject<Env> {
         }
         break;
 
+      case 'lobby_autostart': {
+        if (this.room.status !== 'lobby' || this.isDuelRoom() || this.roomStartBlockReason()) break;
+        // Otomatik başlatma sistem tarafından yürütülür; oda sahibinin soketi
+        // kapansa bile lobi koşulları sağlanmışsa oyun başlar.
+        await this.launchGame(null);
+        break;
+      }
+
       case 'join_timeout': {
         if (this.room.status !== 'lobby' || !this.isDuelRoom()) break;
         const missing = Object.values(this.room.players).filter((p) => !p.isBot && !p.isConnected);
@@ -693,6 +737,7 @@ export class GameRoomDO extends DurableObject<Env> {
       await this.persist();
     }
     this.broadcastStateSync();
+    if (this.room.status === 'lobby' && !this.isDuelRoom()) await this.syncAutoStartAlarm();
 
     // In 1v1 duel or quick match, auto-start countdown when all expected human players have connected
     if (this.room.mode === 'duel' || this.room.mode === 'quick_match') {
@@ -741,7 +786,9 @@ export class GameRoomDO extends DurableObject<Env> {
         if (this.room.hostId === playerId && remainingPlayers.length > 0) {
           this.room.hostId = remainingPlayers[0].id;
           remainingPlayers[0].isHost = true;
+          remainingPlayers[0].isReady = true;
         }
+        await this.syncAutoStartAlarm();
         this.broadcastStateSync();
       }
 
@@ -844,6 +891,7 @@ export class GameRoomDO extends DurableObject<Env> {
     if (!player) return;
 
     player.isReady = !player.isReady;
+    await this.syncAutoStartAlarm();
     await this.persist();
     this.broadcastStateSync();
   }
@@ -863,6 +911,11 @@ export class GameRoomDO extends DurableObject<Env> {
 
     // Özel odada oyuna başlarken bot varsa uçur (yalnızca gerçek katılımcılar kalır)
     await this.pruneBotsInCustomRoom();
+    const blocked = this.roomStartBlockReason();
+    if (blocked) {
+      ws.send(createWsError(blocked, 'NOT_READY', envelope.requestId));
+      return;
+    }
     await this.launchGame(ws, envelope);
   }
 
@@ -872,7 +925,7 @@ export class GameRoomDO extends DurableObject<Env> {
    * hem de "Tekrar Oyna" aynı yolu kullanır; böylece 3 kişilik oda yeniden
    * başlarken oyuncu sayısı, kategori ve süre ayarları korunur.
    */
-  private async launchGame(ws: WebSocket, envelope: WsMessage): Promise<void> {
+  private async launchGame(ws: WebSocket | null, envelope?: WsMessage): Promise<void> {
     if (!this.room) return;
 
     const planned = Math.min(40, Math.max(1, Math.trunc(this.room.totalRounds || 5)));
@@ -884,11 +937,23 @@ export class GameRoomDO extends DurableObject<Env> {
     );
 
     if (fetched.length === 0) {
-      ws.send(createWsError('Sorular yüklenemedi, lütfen tekrar deneyin', 'QUESTIONS_ERROR', envelope.requestId));
+      if (ws && envelope) ws.send(createWsError('Sorular yüklenemedi, lütfen tekrar deneyin', 'QUESTIONS_ERROR', envelope.requestId));
       return;
     }
 
-    this.questions = this.applyRoomQuestionTiming(fetched);
+    let unique = fetched;
+    if (this.room.noRepeatQuestions !== false) {
+      const seenIds = new Set<string>();
+      const seenTexts = new Set<string>();
+      unique = fetched.filter((question) => {
+        const textKey = question.text.trim().toLocaleLowerCase('tr-TR');
+        if (seenIds.has(question.id) || seenTexts.has(textKey)) return false;
+        seenIds.add(question.id);
+        seenTexts.add(textKey);
+        return true;
+      });
+    }
+    this.questions = this.applyRoomQuestionTiming(unique);
     this.room.totalRounds = Math.min(planned, this.questions.length);
     this.room.currentRound = 0;
     this.room.status = 'countdown';
@@ -930,6 +995,7 @@ export class GameRoomDO extends DurableObject<Env> {
     }
     delete this.room.players[targetPlayerId];
     delete this.room.scores[targetPlayerId];
+    await this.syncAutoStartAlarm();
     await this.persist();
     this.broadcastStateSync();
   }
@@ -968,42 +1034,60 @@ export class GameRoomDO extends DurableObject<Env> {
       ws.send(createWsError('Oyun devam ederken ayar değiştirilemez', 'INVALID_STATE', envelope.requestId));
       return;
     }
-    const s = envelope.payload?.settings || {};
-    const isInt = (v: unknown) => Number.isInteger(Number(v));
+    const patch = envelope.payload?.settings || {};
+    const result = coerceCustomRoomSettings(patch, {
+      maxPlayers: this.room.maxPlayers,
+      minPlayers: this.room.minPlayers,
+      totalRounds: this.room.totalRounds,
+      questionTimeSec: this.room.questionTimeSec,
+      difficulty: this.room.difficulty,
+      penaltyForWrong: this.room.penaltyForWrong,
+      wrongPenaltyPoints: this.room.wrongPenaltyPoints,
+      readyRequired: this.room.readyRequired,
+      autoStartSec: this.room.autoStartSec,
+      streakBonus: this.room.streakBonus,
+      lastRoundDouble: this.room.lastRoundDouble,
+      tieBreaker: this.room.tieBreaker,
+      noRepeatQuestions: this.room.noRepeatQuestions,
+      categories: this.room.categories,
+      subCategory: this.room.subCategory,
+      mixedCategories: this.room.mixedCategories,
+    });
+    if (result.error) {
+      ws.send(createWsError(result.error, 'BAD_REQUEST', envelope.requestId));
+      return;
+    }
+    const rules = result.settings;
+    const connectedCount = Object.values(this.room.players).filter((p) => p.isConnected).length;
+    if (rules.maxPlayers < connectedCount) {
+      ws.send(createWsError('Maksimum oyuncu sayısı odadaki oyunculardan az olamaz', 'BAD_REQUEST', envelope.requestId));
+      return;
+    }
 
-    // Geçersiz yapılandırma sessizce kaydedilmesin; istemci ne gösterirse
-    // göstersin sunucu yalnızca desteklenen aralıktaki değerleri kabul eder.
-    if (s.maxPlayers !== undefined) {
-      const n = Number(s.maxPlayers);
-      if (!isInt(n) || n < 2 || n > 8) {
-        ws.send(createWsError('Oyuncu sayısı 2 ile 8 arasında olmalı', 'BAD_REQUEST', envelope.requestId));
-        return;
-      }
+    this.room.maxPlayers = rules.maxPlayers;
+    this.room.minPlayers = rules.minPlayers;
+    this.room.totalRounds = rules.totalRounds;
+    this.room.questionTimeSec = rules.questionTimeSec;
+    this.room.difficulty = rules.difficulty as DifficultyLevel;
+    this.room.penaltyForWrong = rules.penaltyForWrong ?? false;
+    this.room.wrongPenaltyPoints = rules.wrongPenaltyPoints ?? 50;
+    this.room.readyRequired = rules.readyRequired ?? false;
+    this.room.autoStartSec = rules.autoStartSec ?? 0;
+    this.room.streakBonus = rules.streakBonus !== false;
+    this.room.lastRoundDouble = rules.lastRoundDouble === true;
+    this.room.tieBreaker = rules.tieBreaker ?? 'response_time';
+    this.room.noRepeatQuestions = rules.noRepeatQuestions !== false;
+    if (typeof patch.category === 'string' && patch.category.length <= 40) {
+      this.room.category = patch.category as CategoryId;
     }
-    if (s.totalRounds !== undefined) {
-      const n = Number(s.totalRounds);
-      if (!isInt(n) || n < 1 || n > 40) {
-        ws.send(createWsError('Soru sayısı 1 ile 40 arasında olmalı', 'BAD_REQUEST', envelope.requestId));
-        return;
-      }
+    if (patch.subCategory !== undefined) {
+      this.room.subCategory = patch.subCategory ? String(patch.subCategory).slice(0, 64) : undefined;
     }
-    if (s.questionTimeSec !== undefined) {
-      const n = Number(s.questionTimeSec);
-      if (!isInt(n) || n < 5 || n > 180) {
-        ws.send(createWsError('Soru süresi 5 ile 180 saniye arasında olmalı', 'BAD_REQUEST', envelope.requestId));
-        return;
-      }
+    if (Array.isArray(patch.categories) && patch.categories.length > 0) {
+      this.room.categories = rules.categories;
     }
-
-    if (s.maxPlayers !== undefined) this.room.maxPlayers = Number(s.maxPlayers);
-    if (s.totalRounds !== undefined) this.room.totalRounds = Number(s.totalRounds);
-    if (s.questionTimeSec !== undefined) this.room.questionTimeSec = Number(s.questionTimeSec);
-    if (s.difficulty) this.room.difficulty = s.difficulty;
-    if (s.category) this.room.category = s.category;
-    if (s.subCategory !== undefined) this.room.subCategory = s.subCategory ? String(s.subCategory).slice(0, 64) : undefined;
-    if (Array.isArray(s.categories) && s.categories.length > 0) this.room.categories = s.categories;
-    if (s.mixedCategories !== undefined) this.room.mixedCategories = !!s.mixedCategories;
-    if (s.penaltyForWrong !== undefined) this.room.penaltyForWrong = !!s.penaltyForWrong;
+    if (patch.mixedCategories !== undefined) this.room.mixedCategories = !!patch.mixedCategories;
+    await this.syncAutoStartAlarm();
     await this.persist();
     this.broadcastStateSync();
   }
@@ -1069,9 +1153,44 @@ export class GameRoomDO extends DurableObject<Env> {
     // "Tekrar Oyna" oyunu doğrudan yeniden başlatır; oda sahibinin ayrıca
     // "Başlat" demesi gerekmez. Yeterli oyuncu yoksa lobide beklenir.
     const activePlayers = Object.values(this.room.players).filter((p) => p.isConnected && !p.isBot);
-    if (this.room.hostId === playerId && activePlayers.length >= 2) {
+    if (this.room.hostId === playerId && activePlayers.length >= Math.max(2, this.room.minPlayers ?? 2) && !this.roomStartBlockReason()) {
       await this.launchGame(ws, envelope);
     }
+  }
+
+  /** Lobide oyunu başlatmayı engelleyen yapılandırma/kurul koşulunu döndürür. */
+  private roomStartBlockReason(): string | null {
+    if (!this.room) return 'Oda bulunamadı';
+    const connected = Object.values(this.room.players).filter((p) => p.isConnected && !p.isBot);
+    const minimum = Math.max(2, this.room.minPlayers ?? 2);
+    if (connected.length < minimum) {
+      return `Oyunu başlatmak için en az ${minimum} oyuncu bağlı olmalı`;
+    }
+    if (this.room.readyRequired) {
+      const notReady = connected.filter((p) => !p.isReady);
+      if (notReady.length > 0) return 'Tüm oyuncular hazır olduğunda oyun başlatılabilir';
+    }
+    return null;
+  }
+
+  /**
+   * Otomatik başlatma açıksa ve lobi koşulları sağlanıyorsa tek seferlik alarm
+   * kurar. Hazır zorunluluğu veya asgari oyuncu sayısı bozulursa alarmı kaldırır.
+   */
+  private async syncAutoStartAlarm(): Promise<void> {
+    if (!this.room) return;
+    const shouldRun = this.room.status === 'lobby' && !this.isDuelRoom() && (this.room.autoStartSec ?? 0) > 0;
+    const blocked = shouldRun ? this.roomStartBlockReason() : 'disabled';
+    if (!shouldRun || blocked) {
+      if (this.alarmContext?.type === 'lobby_autostart') {
+        this.alarmContext = null;
+        await this.ctx.storage.delete('alarmContext');
+        await this.ctx.storage.deleteAlarm();
+      }
+      return;
+    }
+    const seconds = Math.min(300, Math.max(5, Math.trunc(this.room.autoStartSec ?? 0)));
+    await this.scheduleAlarm('lobby_autostart', seconds * 1000);
   }
 
   private async beginQuestionRound(roundNum: number): Promise<void> {

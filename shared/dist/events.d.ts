@@ -5,7 +5,11 @@ export declare const SOCKET_EVENTS: {
     readonly TOGGLE_READY: "room:toggle_ready";
     readonly START_GAME: "room:start_game";
     readonly KICK_PLAYER: "room:kick_player";
+    /** Oda sahibi bir oyuncunun lobi sohbetini susturur/açar. */
+    readonly MUTE_PLAYER: "room:mute_player";
     readonly UPDATE_ROOM_SETTINGS: "room:update_settings";
+    /** Oyun bittikten sonra aynı oda ve aynı ayarlarla yeni oturum başlatır (yalnızca oda sahibi). */
+    readonly REPLAY_GAME: "room:replay";
     readonly FIND_MATCH: "matchmaking:find";
     readonly CANCEL_MATCH: "matchmaking:cancel";
     readonly MATCH_FOUND: "matchmaking:found";

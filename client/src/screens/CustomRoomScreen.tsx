@@ -25,6 +25,7 @@ import { CustomRoomSettings, CategoryId, DifficultyLevel } from '@trivia/shared'
 import { THEME } from '../theme/tokens';
 import { sound } from '../services/soundService';
 import { socketService } from '../services/socketService';
+import { loadCustomRoomDefaults, saveCustomRoomDefaults } from '../services/gameSettingsStorage';
 import { getApiBaseUrl, getRealtimeUrl } from '../config';
 import { fetchPageJson, PAGE_TTL, pageDataCache } from '../utils/pageDataCache';
 import { usePageData } from '../utils/usePageData';
@@ -163,10 +164,42 @@ export const CustomRoomScreen: React.FC<CustomRoomScreenProps> = ({
   const [questionTimeSec, setQuestionTimeSec] = useState<number>(20);
   const [difficulty, setDifficulty] = useState<DifficultyLevel | 'mixed'>('mixed');
   const [penaltyForWrong, setPenaltyForWrong] = useState<boolean>(true);
+  const [wrongPenaltyPoints, setWrongPenaltyPoints] = useState<number>(50);
+  const [minPlayers, setMinPlayers] = useState<number>(2);
+  const [readyRequired, setReadyRequired] = useState<boolean>(false);
+  const [autoStartSec, setAutoStartSec] = useState<number>(0);
+  const [streakBonus, setStreakBonus] = useState<boolean>(true);
+  const [lastRoundDouble, setLastRoundDouble] = useState<boolean>(false);
+  const [noRepeatQuestions, setNoRepeatQuestions] = useState<boolean>(true);
+  const [tieBreaker, setTieBreaker] = useState<'response_time' | 'correct_answers'>('response_time');
+  const [advancedOpen, setAdvancedOpen] = useState<boolean>(false);
   const [privacy, setPrivacy] = useState<'public' | 'private'>('public');
   const [hasRoomPassword, setHasRoomPassword] = useState<boolean>(false);
   const [roomPassword, setRoomPassword] = useState<string>('');
   const [joinPassword, setJoinPassword] = useState<string>('');
+
+  // Son kullanılan oda kuralları cihazda saklanır; yeni oda formu bunlarla açılır.
+  useEffect(() => {
+    let active = true;
+    loadCustomRoomDefaults().then(saved => {
+      if (!active || !saved) return;
+      setMaxPlayers(saved.maxPlayers);
+      setMinPlayers(saved.minPlayers ?? 2);
+      setTotalRounds(saved.totalRounds);
+      setQuestionCountInput(String(saved.totalRounds));
+      setQuestionTimeSec(saved.questionTimeSec);
+      setDifficulty(saved.difficulty);
+      setPenaltyForWrong(saved.penaltyForWrong ?? false);
+      setWrongPenaltyPoints(saved.wrongPenaltyPoints ?? 0);
+      setReadyRequired(saved.readyRequired ?? false);
+      setAutoStartSec(saved.autoStartSec ?? 0);
+      setStreakBonus(saved.streakBonus !== false);
+      setLastRoundDouble(saved.lastRoundDouble === true);
+      setNoRepeatQuestions(saved.noRepeatQuestions !== false);
+      setTieBreaker(saved.tieBreaker ?? 'response_time');
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
 
   /** Manuel soru sayısını doğrular; geçersizse mevcut seçimi bozmaz. */
   const applyManualQuestionCount = (raw: string) => {
@@ -279,10 +312,18 @@ export const CustomRoomScreen: React.FC<CustomRoomScreenProps> = ({
 
     const settings: CustomRoomSettings = {
       maxPlayers,
+      minPlayers,
       totalRounds: effectiveRounds,
       questionTimeSec,
       difficulty,
       penaltyForWrong,
+      wrongPenaltyPoints,
+      readyRequired,
+      autoStartSec,
+      streakBonus,
+      lastRoundDouble,
+      noRepeatQuestions,
+      tieBreaker,
       categories,
       subCategory,
       mixedCategories: isMixed,
@@ -291,6 +332,7 @@ export const CustomRoomScreen: React.FC<CustomRoomScreenProps> = ({
       hasPassword: hasRoomPassword,
     };
 
+    void saveCustomRoomDefaults(settings);
     onCreateRoom(settings);
   };
 
@@ -558,6 +600,7 @@ export const CustomRoomScreen: React.FC<CustomRoomScreenProps> = ({
                       sound.playSound('tap');
                       sound.triggerHaptic('light');
                       setMaxPlayers(num);
+                      if (minPlayers > num) setMinPlayers(num);
                     }}
                   >
                     <Text style={[styles.chipPillText, webChoiceText, isSelected && styles.chipPillTextActive]}>
@@ -618,7 +661,9 @@ export const CustomRoomScreen: React.FC<CustomRoomScreenProps> = ({
             <View style={styles.switchRow}>
               <View style={{ flex: 1, paddingRight: 8 }}>
                 <Text style={styles.switchLabel}>Yanlış Cevap Cezası</Text>
-                <Text style={styles.switchSub}>Yanlış cevaplarda -50 puan düşer</Text>
+                <Text style={styles.switchSub}>
+                  {penaltyForWrong ? `Yanlış cevaplarda -${wrongPenaltyPoints} puan düşer` : 'Yanlış cevap puan götürmez'}
+                </Text>
               </View>
               <Switch
                 accessibilityLabel="Yanlış cevap cezası"
@@ -626,11 +671,186 @@ export const CustomRoomScreen: React.FC<CustomRoomScreenProps> = ({
                 onValueChange={(val) => {
                   sound.playSound('tap');
                   setPenaltyForWrong(val);
+                  if (val && wrongPenaltyPoints === 0) setWrongPenaltyPoints(50);
+                  if (!val) setWrongPenaltyPoints(0);
                 }}
                 trackColor={{ false: 'rgba(255,255,255,0.2)', true: '#FF6BC4' }}
                 thumbColor={penaltyForWrong ? '#12052C' : '#D9CDF5'}
               />
             </View>
+
+            <TouchableOpacity
+              style={styles.advancedToggle}
+              activeOpacity={0.82}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: advancedOpen }}
+              onPress={() => {
+                sound.playSound('tap');
+                setAdvancedOpen(open => !open);
+              }}
+            >
+              <View style={{ flex: 1 }}>
+                <Text style={styles.advancedToggleTitle}>Gelişmiş oyun kuralları</Text>
+                <Text style={styles.advancedToggleSub}>
+                  Hazır olma, otomatik başlatma, seri bonusu, son tur ve eşitlik
+                </Text>
+              </View>
+              <Text style={styles.advancedChevron}>{advancedOpen ? '−' : '+'}</Text>
+            </TouchableOpacity>
+
+            {advancedOpen && (
+              <View testID="room-advanced-settings" style={styles.advancedPanel}>
+                <Text style={styles.sectionHeader}>EN AZ OYUNCU</Text>
+                <View style={styles.chipRowFull}>
+                  {Array.from({ length: Math.max(1, maxPlayers - 1) }, (_, index) => index + 2).map(num => (
+                    <TouchableOpacity
+                      key={num}
+                      style={[styles.chipPillSmall, webChoice, minPlayers === num && styles.chipPillActive]}
+                      activeOpacity={0.85}
+                      onPress={() => {
+                        sound.playSound('tap');
+                        setMinPlayers(num);
+                      }}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: minPlayers === num }}
+                    >
+                      <Text style={[styles.chipPillText, webChoiceText, minPlayers === num && styles.chipPillTextActive]}>
+                        {num} Kişi
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+
+                <View style={styles.switchRow}>
+                  <View style={{ flex: 1, paddingRight: 8 }}>
+                    <Text style={styles.switchLabel}>Herkes hazır olsun</Text>
+                    <Text style={styles.switchSub}>Tüm oyuncular hazır demeden oyun başlamaz</Text>
+                  </View>
+                  <Switch
+                    accessibilityLabel="Herkes hazır olsun"
+                    value={readyRequired}
+                    onValueChange={setReadyRequired}
+                    trackColor={{ false: 'rgba(255,255,255,0.2)', true: '#5ADBB5' }}
+                    thumbColor={readyRequired ? '#12052C' : '#D9CDF5'}
+                  />
+                </View>
+
+                <Text style={styles.sectionHeader}>OTOMATİK BAŞLATMA</Text>
+                <View style={styles.chipRowFull}>
+                  {[0, 10, 20, 30].map(sec => (
+                    <TouchableOpacity
+                      key={sec}
+                      style={[styles.chipPillSmall, webChoice, autoStartSec === sec && styles.chipPillActive]}
+                      activeOpacity={0.85}
+                      onPress={() => {
+                        sound.playSound('tap');
+                        setAutoStartSec(sec);
+                      }}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: autoStartSec === sec }}
+                    >
+                      <Text style={[styles.chipPillText, webChoiceText, autoStartSec === sec && styles.chipPillTextActive]}>
+                        {sec === 0 ? 'Kapalı' : `${sec} sn`}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+
+                <View style={styles.penaltyStepperRow}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.switchLabel}>Yanlış cevap puanı</Text>
+                    <Text style={styles.switchSub}>Ceza miktarını 0-100 arasında belirle</Text>
+                  </View>
+                  <View style={styles.penaltyStepper}>
+                    <TouchableOpacity
+                      style={styles.penaltyStepBtn}
+                      accessibilityLabel="Ceza puanını azalt"
+                      onPress={() => {
+                        const next = Math.max(0, wrongPenaltyPoints - 10);
+                        setWrongPenaltyPoints(next);
+                        setPenaltyForWrong(next > 0);
+                      }}
+                    ><Text style={styles.penaltyStepText}>−</Text></TouchableOpacity>
+                    <Text style={styles.penaltyStepValue}>{wrongPenaltyPoints}</Text>
+                    <TouchableOpacity
+                      style={styles.penaltyStepBtn}
+                      accessibilityLabel="Ceza puanını artır"
+                      onPress={() => {
+                        const next = Math.min(100, wrongPenaltyPoints + 10);
+                        setWrongPenaltyPoints(next);
+                        setPenaltyForWrong(next > 0);
+                      }}
+                    ><Text style={styles.penaltyStepText}>+</Text></TouchableOpacity>
+                  </View>
+                </View>
+
+                <View style={styles.switchRow}>
+                  <View style={{ flex: 1, paddingRight: 8 }}>
+                    <Text style={styles.switchLabel}>Seri bonusu</Text>
+                    <Text style={styles.switchSub}>Art arda doğru cevaplarda ek puan kazanılır</Text>
+                  </View>
+                  <Switch
+                    accessibilityLabel="Seri bonusu"
+                    value={streakBonus}
+                    onValueChange={setStreakBonus}
+                    trackColor={{ false: 'rgba(255,255,255,0.2)', true: '#FFC43D' }}
+                    thumbColor={streakBonus ? '#12052C' : '#D9CDF5'}
+                  />
+                </View>
+
+                <View style={styles.switchRow}>
+                  <View style={{ flex: 1, paddingRight: 8 }}>
+                    <Text style={styles.switchLabel}>Son tur çift puan</Text>
+                    <Text style={styles.switchSub}>Son soruda doğru cevabın puanı ikiye katlanır</Text>
+                  </View>
+                  <Switch
+                    accessibilityLabel="Son tur çift puan"
+                    value={lastRoundDouble}
+                    onValueChange={setLastRoundDouble}
+                    trackColor={{ false: 'rgba(255,255,255,0.2)', true: '#FFC43D' }}
+                    thumbColor={lastRoundDouble ? '#12052C' : '#D9CDF5'}
+                  />
+                </View>
+
+                <View style={styles.switchRow}>
+                  <View style={{ flex: 1, paddingRight: 8 }}>
+                    <Text style={styles.switchLabel}>Sorular tekrar etmesin</Text>
+                    <Text style={styles.switchSub}>Aynı soru bir oyunda yalnızca bir kez sorulur</Text>
+                  </View>
+                  <Switch
+                    accessibilityLabel="Sorular tekrar etmesin"
+                    value={noRepeatQuestions}
+                    onValueChange={setNoRepeatQuestions}
+                    trackColor={{ false: 'rgba(255,255,255,0.2)', true: '#5ADBB5' }}
+                    thumbColor={noRepeatQuestions ? '#12052C' : '#D9CDF5'}
+                  />
+                </View>
+
+                <Text style={styles.sectionHeader}>EŞİTLİK KURALI</Text>
+                <View style={styles.chipRowFull}>
+                  {([
+                    { id: 'response_time', label: 'Hızlı cevap' },
+                    { id: 'correct_answers', label: 'Çok doğru' },
+                  ] as const).map(option => (
+                    <TouchableOpacity
+                      key={option.id}
+                      style={[styles.chipPillSmall, webChoice, tieBreaker === option.id && styles.chipPillActive]}
+                      activeOpacity={0.85}
+                      onPress={() => {
+                        sound.playSound('tap');
+                        setTieBreaker(option.id);
+                      }}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: tieBreaker === option.id }}
+                    >
+                      <Text style={[styles.chipPillText, webChoiceText, tieBreaker === option.id && styles.chipPillTextActive]}>
+                        {option.label}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            )}
 
             {/* Oda Şifresi */}
             <View style={styles.switchRow}>
@@ -1644,5 +1864,76 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: THEME.fonts.display,
     fontWeight: '900',
+  },
+  advancedToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.10)',
+    marginTop: 14,
+    paddingTop: 14,
+    paddingBottom: 4,
+  },
+  advancedToggleTitle: {
+    color: '#F4EAFF',
+    fontSize: 14,
+    fontFamily: THEME.fonts.bold,
+  },
+  advancedToggleSub: {
+    color: '#9D8FBA',
+    fontSize: 11,
+    lineHeight: 16,
+    fontFamily: THEME.fonts.medium,
+    marginTop: 2,
+  },
+  advancedChevron: {
+    color: '#FFC43D',
+    fontSize: 24,
+    fontFamily: THEME.fonts.display,
+  },
+  advancedPanel: {
+    borderWidth: 1,
+    borderColor: 'rgba(255,196,61,0.22)',
+    backgroundColor: 'rgba(10,4,24,0.24)',
+    borderRadius: THEME.radius.md,
+    paddingHorizontal: 12,
+    paddingBottom: 12,
+    marginTop: 10,
+  },
+  penaltyStepperRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(255,255,255,0.08)',
+  },
+  penaltyStepper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  penaltyStepBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  penaltyStepText: {
+    color: '#F4EAFF',
+    fontSize: 19,
+    fontFamily: THEME.fonts.bold,
+  },
+  penaltyStepValue: {
+    color: '#FFD98A',
+    fontSize: 16,
+    fontFamily: THEME.fonts.display,
+    fontWeight: '900',
+    minWidth: 34,
+    textAlign: 'center',
   },
 });

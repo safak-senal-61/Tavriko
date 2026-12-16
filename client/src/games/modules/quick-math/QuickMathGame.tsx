@@ -3,22 +3,26 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { GameModuleProps } from '../../types';
+import { booleanSetting, numberSetting } from '../../miniGameSettings';
 import { useGameFx } from '../../useGameFx';
 import { GAME_SECONDS, levelForCorrect, makeQuestion, pointsFor } from './logic';
 
 const ACCENT = '#F2B84B';
 const BG = '#17130A';
 
-const QuickMathGame: React.FC<GameModuleProps> = ({ onExit, reportResult, haptics }) => {
+const QuickMathGame: React.FC<GameModuleProps> = ({ onExit, reportResult, haptics, settings }) => {
   const insets = useSafeAreaInsets();
+  const duration = numberSetting(settings, 'durationSec', GAME_SECONDS);
+  const startingLevel = numberSetting(settings, 'startingLevel', 1);
+  const streakBonus = booleanSetting(settings, 'streakBonus', true);
   const { pop, wobble, playSfx, animatedStyle } = useGameFx();
-  const [left, setLeft] = useState(GAME_SECONDS);
+  const [left, setLeft] = useState(duration);
   const [score, setScore] = useState(0);
   const [correct, setCorrect] = useState(0);
   const [wrong, setWrong] = useState(0);
   const [streak, setStreak] = useState(0);
   const [best, setBest] = useState(0);
-  const [question, setQuestion] = useState(() => makeQuestion(1));
+  const [question, setQuestion] = useState(() => makeQuestion(startingLevel));
   const [done, setDone] = useState(false);
   const reported = useRef(false);
 
@@ -41,26 +45,26 @@ const QuickMathGame: React.FC<GameModuleProps> = ({ onExit, reportResult, haptic
     if (value === question.answer) {
       const nextStreak = streak + 1;
       const nextCorrect = correct + 1;
-      setScore(s => s + pointsFor(streak));
+      setScore(s => s + pointsFor(streak, streakBonus));
       setCorrect(nextCorrect);
       setStreak(nextStreak);
       setBest(b => Math.max(b, nextStreak));
       haptics('light');
       pop();
-      setQuestion(makeQuestion(levelForCorrect(nextCorrect)));
+      setQuestion(makeQuestion(levelForCorrect(nextCorrect, startingLevel)));
     } else {
       setWrong(w => w + 1);
       setStreak(0);
       haptics('warning');
       wobble();
-      setQuestion(makeQuestion(levelForCorrect(correct)));
+      setQuestion(makeQuestion(levelForCorrect(correct, startingLevel)));
     }
-  }, [done, question, streak, correct, haptics, pop, wobble]);
+  }, [done, question, streak, correct, haptics, pop, wobble, streakBonus, startingLevel]);
 
   const restart = () => {
     reported.current = false;
-    setLeft(GAME_SECONDS); setScore(0); setCorrect(0); setWrong(0); setStreak(0); setBest(0);
-    setQuestion(makeQuestion(1)); setDone(false);
+    setLeft(duration); setScore(0); setCorrect(0); setWrong(0); setStreak(0); setBest(0);
+    setQuestion(makeQuestion(startingLevel)); setDone(false);
   };
 
   return (
@@ -72,7 +76,7 @@ const QuickMathGame: React.FC<GameModuleProps> = ({ onExit, reportResult, haptic
       </View>
       {!done ? (
         <View style={styles.body}>
-          <View style={styles.track}><View style={[styles.fill, { width: `${(left / GAME_SECONDS) * 100}%` }]} /></View>
+          <View style={styles.track}><View style={[styles.fill, { width: `${(left / duration) * 100}%` }]} /></View>
           <Text style={styles.streak}>{streak >= 2 ? `${streak} seri` : ' '}</Text>
           <Animated.View style={[styles.card, animatedStyle]}>
             <Text style={styles.expr} testID="qm-expression" accessibilityLabel={`İşlem ${question.text}`}>{question.text}</Text>

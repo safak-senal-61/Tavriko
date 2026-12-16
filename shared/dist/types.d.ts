@@ -134,6 +134,22 @@ export interface GameRoom {
     totalRounds: number;
     questionTimeSec: number;
     penaltyForWrong: boolean;
+    /** Odaya giriş için gereken en az oyuncu sayısı. */
+    minPlayers?: number;
+    /** Oyun başlamadan önce tüm bağlı oyuncuların hazır olması gerekir. */
+    readyRequired?: boolean;
+    /** 0 kapalı; aksi halde lobi bu saniye kadar bekleyip oyunu otomatik başlatır. */
+    autoStartSec?: number;
+    /** Doğru cevap serilerine puan bonusu uygulanır. */
+    streakBonus?: boolean;
+    /** Son soruda doğru cevaplar iki kat puan kazandırır. */
+    lastRoundDouble?: boolean;
+    /** Yanlış cevapta düşülecek puan (0 cezasız). */
+    wrongPenaltyPoints?: number;
+    /** Eşit puanda sıralamayı belirleyen kural. */
+    tieBreaker?: 'response_time' | 'correct_answers';
+    /** Aynı sorunun aynı oyunda ikinci kez gelmesini engeller. */
+    noRepeatQuestions?: boolean;
     categories?: CategoryId[];
     mixedCategories?: boolean;
     privacy?: 'public' | 'private' | 'password';
@@ -143,6 +159,8 @@ export interface GameRoom {
     currentQuestion?: Question;
     roundStartedAt?: number;
     scores: Record<string, number>;
+    /** Oda sahibinin lobi sohbetinde susturduğu oyuncular. */
+    mutedPlayerIds?: string[];
 }
 export interface PublicRoomSummary {
     code: string;
@@ -172,6 +190,14 @@ export interface CustomRoomSettings {
     totalRounds: number;
     difficulty: DifficultyLevel | 'mixed';
     questionTimeSec: number;
+    minPlayers?: number;
+    readyRequired?: boolean;
+    autoStartSec?: number;
+    streakBonus?: boolean;
+    lastRoundDouble?: boolean;
+    wrongPenaltyPoints?: number;
+    tieBreaker?: 'response_time' | 'correct_answers';
+    noRepeatQuestions?: boolean;
     categories?: CategoryId[];
     /** Tek alt kategori seçildiyse alt kategori id'si; sorular yalnızca ondan gelir */
     subCategory?: string;

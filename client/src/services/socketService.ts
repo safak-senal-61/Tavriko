@@ -549,6 +549,14 @@ export class SocketService {
       if (settings.difficulty) queryParts.push(`difficulty=${settings.difficulty}`);
       if (settings.privacy) queryParts.push(`privacy=${settings.privacy}`);
       if (settings.password) queryParts.push(`password=${encodeURIComponent(settings.password)}`);
+      if (settings.minPlayers !== undefined) queryParts.push(`minPlayers=${settings.minPlayers}`);
+      if (settings.readyRequired !== undefined) queryParts.push(`readyRequired=${settings.readyRequired}`);
+      if (settings.autoStartSec !== undefined) queryParts.push(`autoStartSec=${settings.autoStartSec}`);
+      if (settings.streakBonus !== undefined) queryParts.push(`streakBonus=${settings.streakBonus}`);
+      if (settings.lastRoundDouble !== undefined) queryParts.push(`lastRoundDouble=${settings.lastRoundDouble}`);
+      if (settings.wrongPenaltyPoints !== undefined) queryParts.push(`wrongPenaltyPoints=${settings.wrongPenaltyPoints}`);
+      if (settings.tieBreaker) queryParts.push(`tieBreaker=${settings.tieBreaker}`);
+      if (settings.noRepeatQuestions !== undefined) queryParts.push(`noRepeatQuestions=${settings.noRepeatQuestions}`);
       if (settings.mixedCategories) queryParts.push('category=mixed');
       else if (settings.categories && settings.categories.length > 0) queryParts.push(`category=${settings.categories[0]}`);
       if (settings.subCategory) queryParts.push(`subCategory=${encodeURIComponent(settings.subCategory)}`);

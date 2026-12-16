@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { GameModuleProps } from '../../types';
+import { booleanSetting, numberSetting } from '../../miniGameSettings';
 import { LOGO_ATTRIBUTION, LOGO_ENTRIES, logoUri } from './logoData';
 import { buildRounds, ROUND_SECONDS, ROUNDS, roundScore } from './logic';
 
@@ -9,14 +10,17 @@ const ACCENT = '#FF8A4C';
 const BG = '#1A110C';
 const INK = '#FFD9C2';
 
-const LogoQuizGame: React.FC<GameModuleProps> = ({ onExit, reportResult, haptics }) => {
+const LogoQuizGame: React.FC<GameModuleProps> = ({ onExit, reportResult, haptics, settings }) => {
   const insets = useSafeAreaInsets();
-  const [rounds, setRounds] = useState(() => buildRounds(LOGO_ENTRIES, ROUNDS));
+  const questionCount = numberSetting(settings, 'rounds', ROUNDS);
+  const seconds = numberSetting(settings, 'seconds', ROUND_SECONDS);
+  const speedBonus = booleanSetting(settings, 'speedBonus', true);
+  const [rounds, setRounds] = useState(() => buildRounds(LOGO_ENTRIES, questionCount));
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
-  const [left, setLeft] = useState(ROUND_SECONDS);
+  const [left, setLeft] = useState(seconds);
   const [imgFailed, setImgFailed] = useState(false);
   const [done, setDone] = useState(false);
   const reported = useRef(false);
@@ -33,14 +37,14 @@ const LogoQuizGame: React.FC<GameModuleProps> = ({ onExit, reportResult, haptics
     }
     setIndex(i => i + 1);
     setPicked(null);
-    setLeft(ROUND_SECONDS);
+    setLeft(seconds);
     setImgFailed(false);
   }, [index, rounds.length, reportResult]);
 
   const answer = useCallback((name: string | null) => {
     if (picked !== null || done) return;
     const ok = name === q.entry.name;
-    const gained = roundScore(ok, left);
+    const gained = roundScore(ok, left, seconds, speedBonus);
     haptics(ok ? 'success' : 'warning');
     setPicked(name ?? '');
     const ns = score + gained;
@@ -48,7 +52,7 @@ const LogoQuizGame: React.FC<GameModuleProps> = ({ onExit, reportResult, haptics
     setScore(ns);
     setCorrectCount(nc);
     setTimeout(() => advance(ns, nc), 900);
-  }, [picked, done, q, left, score, correctCount, haptics, advance]);
+  }, [picked, done, q, left, score, correctCount, haptics, advance, seconds, speedBonus]);
 
   useEffect(() => {
     if (picked !== null || done) return;
@@ -59,8 +63,8 @@ const LogoQuizGame: React.FC<GameModuleProps> = ({ onExit, reportResult, haptics
 
   const restart = () => {
     reported.current = false;
-    setRounds(buildRounds(LOGO_ENTRIES, ROUNDS));
-    setIndex(0); setScore(0); setCorrectCount(0); setPicked(null); setLeft(ROUND_SECONDS); setImgFailed(false); setDone(false);
+    setRounds(buildRounds(LOGO_ENTRIES, questionCount));
+    setIndex(0); setScore(0); setCorrectCount(0); setPicked(null); setLeft(seconds); setImgFailed(false); setDone(false);
   };
 
   const uri = useMemo(() => logoUri(q.entry.symbol), [q]);
@@ -75,7 +79,7 @@ const LogoQuizGame: React.FC<GameModuleProps> = ({ onExit, reportResult, haptics
 
       {!done ? (
         <View style={styles.body}>
-          <View style={styles.timerTrack}><View style={[styles.timerFill, { width: `${(left / ROUND_SECONDS) * 100}%` }]} /></View>
+          <View style={styles.timerTrack}><View style={[styles.timerFill, { width: `${(left / seconds) * 100}%` }]} /></View>
           <Text style={styles.prompt}>Bu hangi markanın logosu?</Text>
           <View style={styles.logoTile}>
             {imgFailed

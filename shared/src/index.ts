@@ -1,4 +1,5 @@
 export * from './types';
+export * from './roomSettings';
 export * from './events';
 export * from './scoring';
 export * from './categories';

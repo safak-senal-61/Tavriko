@@ -19,8 +19,8 @@ export function generateSequence(length: number, rng: Rng = Math.random): number
   return seq;
 }
 
-export function sequenceLengthForLevel(level: number): number {
-  return START_LENGTH + Math.max(0, level - 1);
+export function sequenceLengthForLevel(level: number, startingLength = START_LENGTH): number {
+  return Math.max(2, Math.min(12, Math.trunc(startingLength))) + Math.max(0, level - 1);
 }
 
 export type TapOutcome = 'correct' | 'wrong' | 'level_complete';
@@ -39,6 +39,8 @@ export function levelScore(level: number, perfect: boolean): number {
 }
 
 /** Dizi gösterim hızı; seviye arttıkça kısalır ama okunabilir kalır. */
-export function stepDurationMs(level: number): number {
-  return Math.max(280, 620 - (level - 1) * 28);
+export function stepDurationMs(level: number, speed: 'slow' | 'normal' | 'fast' = 'normal'): number {
+  const base = Math.max(280, 620 - (level - 1) * 28);
+  const multiplier = speed === 'slow' ? 1.4 : speed === 'fast' ? 0.72 : 1;
+  return Math.max(180, Math.round(base * multiplier));
 }

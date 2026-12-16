@@ -3,21 +3,26 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { GameModuleProps } from '../../types';
+import { booleanSetting, numberSetting } from '../../miniGameSettings';
 import { useGameFx } from '../../useGameFx';
 import { COLORS, GAME_SECONDS, MAX_LIVES, makeQuestion, pointsFor } from './logic';
 
 const ACCENT = '#5CC8A8';
 const BG = '#0B1613';
 
-const ColorClashGame: React.FC<GameModuleProps> = ({ onExit, reportResult, haptics }) => {
+const ColorClashGame: React.FC<GameModuleProps> = ({ onExit, reportResult, haptics, settings }) => {
   const insets = useSafeAreaInsets();
+  const duration = numberSetting(settings, 'durationSec', GAME_SECONDS);
+  const maxLives = numberSetting(settings, 'maxLives', MAX_LIVES);
+  const congruentChance = numberSetting(settings, 'congruentPercent', 20) / 100;
+  const streakBonus = booleanSetting(settings, 'streakBonus', true);
   const { pop, wobble, playSfx, animatedStyle } = useGameFx();
-  const [left, setLeft] = useState(GAME_SECONDS);
-  const [lives, setLives] = useState(MAX_LIVES);
+  const [left, setLeft] = useState(duration);
+  const [lives, setLives] = useState(maxLives);
   const [score, setScore] = useState(0);
   const [correct, setCorrect] = useState(0);
   const [streak, setStreak] = useState(0);
-  const [question, setQuestion] = useState(() => makeQuestion());
+  const [question, setQuestion] = useState(() => makeQuestion(Math.random, congruentChance));
   const [done, setDone] = useState(false);
   const reported = useRef(false);
 
@@ -38,7 +43,7 @@ const ColorClashGame: React.FC<GameModuleProps> = ({ onExit, reportResult, hapti
   const choose = useCallback((id: string) => {
     if (done) return;
     if (id === question.ink.id) {
-      setScore(s => s + pointsFor(streak));
+      setScore(s => s + pointsFor(streak, streakBonus));
       setCorrect(c => c + 1);
       setStreak(s => s + 1);
       haptics('light');
@@ -49,13 +54,13 @@ const ColorClashGame: React.FC<GameModuleProps> = ({ onExit, reportResult, hapti
       haptics('warning');
       wobble();
     }
-    setQuestion(makeQuestion());
-  }, [done, question, streak, haptics, pop, wobble]);
+    setQuestion(makeQuestion(Math.random, congruentChance));
+  }, [done, question, streak, haptics, pop, wobble, streakBonus, congruentChance]);
 
   const restart = () => {
     reported.current = false;
-    setLeft(GAME_SECONDS); setLives(MAX_LIVES); setScore(0); setCorrect(0); setStreak(0);
-    setQuestion(makeQuestion()); setDone(false);
+    setLeft(duration); setLives(maxLives); setScore(0); setCorrect(0); setStreak(0);
+    setQuestion(makeQuestion(Math.random, congruentChance)); setDone(false);
   };
 
   return (
@@ -68,7 +73,7 @@ const ColorClashGame: React.FC<GameModuleProps> = ({ onExit, reportResult, hapti
       </View>
       {!done ? (
         <View style={styles.body}>
-          <View style={styles.track}><View style={[styles.fill, { width: `${(left / GAME_SECONDS) * 100}%` }]} /></View>
+          <View style={styles.track}><View style={[styles.fill, { width: `${(left / duration) * 100}%` }]} /></View>
           <Text style={styles.prompt}>Yazının rengini seç, ne yazdığına bakma</Text>
           <Animated.View style={[styles.card, animatedStyle]}>
             <Text style={[styles.word, { color: question.ink.hex }]} testID="cc-word" accessibilityLabel={`Yazı ${question.word.name}`}>{question.word.name}</Text>
