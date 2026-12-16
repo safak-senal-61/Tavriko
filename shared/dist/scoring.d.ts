@@ -5,6 +5,8 @@ export interface ScoreInput {
     totalTimeMs: number;
     currentStreak: number;
     penaltyForWrong: boolean;
+    /** Oda kapattıysa seri bonusu uygulanmaz. */
+    streakBonusEnabled?: boolean;
 }
 export interface ScoreCalculationResult {
     pointsAwarded: number;
@@ -25,7 +27,7 @@ export declare function calculateScore(input: ScoreInput): ScoreCalculationResul
  * High score first.
  * If tied, fastest average response time wins.
  */
-export declare function calculateRankings(players: PlayerResult[]): PlayerResult[];
+export declare function calculateRankings(players: PlayerResult[], tieBreaker?: 'response_time' | 'correct_answers'): PlayerResult[];
 /**
  * Shared authoritative helper: applies a player's submitted answer to room state,
  * updating score, streak, response time, and correctAnswersCount (+1 for correct, +0 for wrong).

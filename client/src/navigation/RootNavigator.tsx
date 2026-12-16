@@ -1334,10 +1334,18 @@ export const RootNavigator: React.FC = () => {
         subCategory: settings?.subCategory,
         difficulty: settings?.difficulty && settings.difficulty !== 'mixed' ? settings.difficulty : 'medium',
         maxPlayers: settings?.maxPlayers || 4,
+        minPlayers: settings?.minPlayers ?? 2,
         currentRound: 0,
         totalRounds: settings?.totalRounds || 7,
         questionTimeSec: settings?.questionTimeSec || 20,
         penaltyForWrong: settings?.penaltyForWrong ?? true,
+        wrongPenaltyPoints: settings?.wrongPenaltyPoints ?? (settings?.penaltyForWrong === false ? 0 : 50),
+        readyRequired: settings?.readyRequired ?? false,
+        autoStartSec: settings?.autoStartSec ?? 0,
+        streakBonus: settings?.streakBonus !== false,
+        lastRoundDouble: settings?.lastRoundDouble === true,
+        tieBreaker: settings?.tieBreaker ?? 'response_time',
+        noRepeatQuestions: settings?.noRepeatQuestions !== false,
         players: {
           [user.id]: {
             id: user.id,

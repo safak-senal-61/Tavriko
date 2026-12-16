@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { GameModuleProps } from '../../types';
+import { numberSetting, stringSetting } from '../../miniGameSettings';
 import {
   evaluateTap, generateSequence, GRID_SIZE, levelScore, MAX_LIVES, sequenceLengthForLevel, stepDurationMs,
 } from './logic';
@@ -16,14 +17,17 @@ type Phase = 'watch' | 'input' | 'feedback' | 'over';
  * Sıra Hafızası oyun modülü. Yalnızca `GameModuleProps` sözleşmesine bağımlıdır;
  * Tavriko bilgi yarışması veya başka bir oyunun durumuna dokunmaz.
  */
-const SequenceMemoryGame: React.FC<GameModuleProps> = ({ onExit, reportResult, haptics }) => {
+const SequenceMemoryGame: React.FC<GameModuleProps> = ({ onExit, reportResult, haptics, settings }) => {
   const insets = useSafeAreaInsets();
+  const startingLength = numberSetting(settings, 'startingLength', 3);
+  const maxLives = numberSetting(settings, 'maxLives', MAX_LIVES);
+  const speed = stringSetting(settings, 'speed', 'normal') as 'slow' | 'normal' | 'fast';
   const { width, height } = useWindowDimensions();
   const [level, setLevel] = useState(1);
-  const [lives, setLives] = useState(MAX_LIVES);
+  const [lives, setLives] = useState(maxLives);
   const [score, setScore] = useState(0);
   const [phase, setPhase] = useState<Phase>('watch');
-  const [sequence, setSequence] = useState<number[]>(() => generateSequence(sequenceLengthForLevel(1)));
+  const [sequence, setSequence] = useState<number[]>(() => generateSequence(sequenceLengthForLevel(1, startingLength)));
   const [taps, setTaps] = useState<number[]>([]);
   const [lit, setLit] = useState<number | null>(null);
   const [flash, setFlash] = useState<'ok' | 'bad' | null>(null);
@@ -39,14 +43,14 @@ const SequenceMemoryGame: React.FC<GameModuleProps> = ({ onExit, reportResult, h
     if (phase !== 'watch') return;
     clearTimers();
     setTaps([]);
-    const step = stepDurationMs(level);
+    const step = stepDurationMs(level, speed);
     sequence.forEach((cell, i) => {
       later(() => setLit(cell), 500 + i * step);
       later(() => setLit(null), 500 + i * step + step * 0.62);
     });
     later(() => setPhase('input'), 500 + sequence.length * step + 100);
     return clearTimers;
-  }, [phase, sequence, level]);
+  }, [phase, sequence, level, speed]);
 
   useEffect(() => () => clearTimers(), []);
 
@@ -78,7 +82,7 @@ const SequenceMemoryGame: React.FC<GameModuleProps> = ({ onExit, reportResult, h
         setFlash(null);
         const nextLevel = level + 1;
         setLevel(nextLevel);
-        setSequence(generateSequence(sequenceLengthForLevel(nextLevel)));
+        setSequence(generateSequence(sequenceLengthForLevel(nextLevel, startingLength)));
         setPhase('watch');
       }, 650);
       return;
@@ -93,7 +97,7 @@ const SequenceMemoryGame: React.FC<GameModuleProps> = ({ onExit, reportResult, h
     later(() => {
       setFlash(null);
       if (remaining <= 0) { finish(score, level); return; }
-      setSequence(generateSequence(sequenceLengthForLevel(level)));
+      setSequence(generateSequence(sequenceLengthForLevel(level, startingLength)));
       setPhase('watch');
     }, 800);
   };
@@ -102,8 +106,8 @@ const SequenceMemoryGame: React.FC<GameModuleProps> = ({ onExit, reportResult, h
     clearTimers();
     reported.current = false;
     mistakeThisLevel.current = false;
-    setLevel(1); setLives(MAX_LIVES); setScore(0); setFlash(null);
-    setSequence(generateSequence(sequenceLengthForLevel(1)));
+    setLevel(1); setLives(maxLives); setScore(0); setFlash(null);
+    setSequence(generateSequence(sequenceLengthForLevel(1, startingLength)));
     setPhase('watch');
   };
 
@@ -123,7 +127,7 @@ const SequenceMemoryGame: React.FC<GameModuleProps> = ({ onExit, reportResult, h
           <View style={styles.stat} accessibilityLabel={`${lives} hak kaldı`}>
             <Text style={styles.statLabel}>HAK</Text>
             <View style={styles.lives}>
-              {Array.from({ length: MAX_LIVES }, (_, i) => (
+              {Array.from({ length: maxLives }, (_, i) => (
                 <View key={i} style={[styles.life, i < lives ? styles.lifeOn : styles.lifeOff]} />
               ))}
             </View>

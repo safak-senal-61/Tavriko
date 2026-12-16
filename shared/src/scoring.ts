@@ -15,6 +15,8 @@ export interface ScoreInput {
   totalTimeMs: number;
   currentStreak: number;
   penaltyForWrong: boolean;
+  /** Oda kapattıysa seri bonusu uygulanmaz. */
+  streakBonusEnabled?: boolean;
 }
 
 export interface ScoreCalculationResult {
@@ -33,7 +35,7 @@ export const WRONG_ANSWER_PENALTY = 0;
  * Clean, logical scale: 100 base + 0..50 speed bonus + up to +50 streak bonus per correct answer.
  */
 export function calculateScore(input: ScoreInput): ScoreCalculationResult {
-  const { isCorrect, timeRemainingMs, totalTimeMs, currentStreak } = input;
+  const { isCorrect, timeRemainingMs, totalTimeMs, currentStreak, streakBonusEnabled = true } = input;
 
   if (!isCorrect) {
     return {
@@ -51,7 +53,7 @@ export function calculateScore(input: ScoreInput): ScoreCalculationResult {
   // Streak bonus: +10 for each streak level after 1, up to max +50
   const nextStreak = currentStreak + 1;
   let streakBonus = 0;
-  if (nextStreak > 1) {
+  if (streakBonusEnabled && nextStreak > 1) {
     streakBonus = Math.min(50, (nextStreak - 1) * 10);
   }
 
@@ -70,12 +72,18 @@ export function calculateScore(input: ScoreInput): ScoreCalculationResult {
  * High score first.
  * If tied, fastest average response time wins.
  */
-export function calculateRankings(players: PlayerResult[]): PlayerResult[] {
+export function calculateRankings(
+  players: PlayerResult[],
+  tieBreaker: 'response_time' | 'correct_answers' = 'response_time',
+): PlayerResult[] {
   return [...players].sort((a, b) => {
     if (b.score !== a.score) {
       return b.score - a.score;
     }
-    // Tie breaker: lower average response time wins
+    if (tieBreaker === 'correct_answers' && b.correctCount !== a.correctCount) {
+      return b.correctCount - a.correctCount;
+    }
+    // Son eşitlik kuralı: daha hızlı ortalama yanıt önde.
     return a.avgResponseTimeMs - b.avgResponseTimeMs;
   });
 }
@@ -108,14 +116,19 @@ export function applyPlayerRoundAnswer(
     totalTimeMs,
     currentStreak: player.currentStreak,
     penaltyForWrong: room.penaltyForWrong,
+    streakBonusEnabled: room.streakBonus !== false,
   });
   if (!isCorrect && modifier === 'streak_guard') scoreResult.streak = player.currentStreak;
-  if (!isCorrect && room.mode === 'friends_private' && room.penaltyForWrong && !rules?.shield) {
-    scoreResult.pointsAwarded = -Math.min(50, Math.max(0, player.score));
+  const wrongPenalty = Math.max(0, room.wrongPenaltyPoints ?? 50);
+  if (!isCorrect && room.mode === 'friends_private' && room.penaltyForWrong && wrongPenalty > 0 && !rules?.shield) {
+    scoreResult.pointsAwarded = -Math.min(wrongPenalty, Math.max(0, player.score));
   }
   if (isCorrect && modifier === 'double') scoreResult.pointsAwarded *= 2;
   if (isCorrect && modifier === 'lightning' && elapsedMs <= LIGHTNING_WINDOW_MS) {
     scoreResult.pointsAwarded = Math.round(scoreResult.pointsAwarded * 1.5);
+  }
+  if (isCorrect && room.lastRoundDouble && room.currentRound === room.totalRounds) {
+    scoreResult.pointsAwarded *= 2;
   }
 
   player.hasAnsweredCurrentRound = true;
@@ -154,7 +167,8 @@ export function buildRoomLeaderboard(room: GameRoom): PlayerScoreSummary[] {
           ? Math.round(p.totalResponseTimeMs / (p.correctAnswersCount || 1))
           : 999999,
       correctCount: p.correctAnswersCount,
-    }))
+    })),
+    room.tieBreaker,
   );
 
   return sorted.map((res, index) => {

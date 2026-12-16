@@ -30,9 +30,12 @@ function uniqueQuestions(candidates, limit = Infinity) {
     }
     return result;
 }
-
 /**
  * Doğru cevap yalnızca uzun olduğu için tahmin edilebiliyor mu?
+ *
+ * Oyuncular içeriği bilmese bile "en uzun şık doğrudur" stratejisiyle doğruyu
+ * bulabiliyordu. Burada doğru cevap, diğer şıkların en uzunundan belirgin
+ * biçimde uzunsa soru yanlı kabul edilir ve oyun havuzunda geri plana atılır.
  */
 function isAnswerLengthBiased(question, options = {}) {
     const list = Array.isArray(question.options) ? question.options : [];

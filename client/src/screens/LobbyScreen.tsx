@@ -15,6 +15,7 @@ import {
   Image,
   Modal,
   FlatList,
+  Switch,
 } from 'react-native';
 import { PageShimmer } from '../components/LoadingShimmer';
 import { DEFAULT_API_BASE } from '../config';
@@ -400,6 +401,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
 
   // --- Oyun içi arkadaş daveti ---
   const [friendInviteVisible, setFriendInviteVisible] = useState(false);
+  const [roomSettingsOpen, setRoomSettingsOpen] = useState(false);
   const token = useGameStore(state => state.token);
   const owner = user && !user.isGuest ? currentUserId : undefined;
   const blockedIds = useRef(new Set<string>());
@@ -499,7 +501,14 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
   const isHost = currentUserId === room.hostId;
   const myPlayer = room.players[currentUserId];
   const isReady = myPlayer?.isReady ?? false;
-  const canStart = players.length >= 2;
+  const minPlayers = Math.max(2, room.minPlayers ?? 2);
+  const connectedPlayers = players.filter(player => player.isConnected && !player.isBot);
+  const readyBlocked = room.readyRequired === true && connectedPlayers.some(player => !player.isReady);
+  const canStart = connectedPlayers.length >= minPlayers && !readyBlocked;
+  const updateSettings = (patch: Partial<GameRoom>) => {
+    sound.playSound('tap');
+    socketService.updateRoomSettings(room.code, currentUserId, patch);
+  };
 
   // Real-time WebSocket Reaksiyonları ve Canlı Süzülen Mesajlar (Veritabanına kaydedilmez)
   useEffect(() => {
@@ -832,9 +841,19 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
           </Reanimated.View>
           <Reanimated.View entering={FadeInDown.delay(240).duration(380)} style={styles.specChip}>
             <Text style={styles.specChipText}>
-              {room.penaltyForWrong ? ' -50p Ceza' : 'Cezasız'}
+              {room.penaltyForWrong ? ` -${room.wrongPenaltyPoints ?? 50}p Ceza` : 'Cezasız'}
             </Text>
           </Reanimated.View>
+          {isHost ? (
+            <TouchableOpacity
+              style={[styles.specChip, styles.settingsChip]}
+              accessibilityRole="button"
+              accessibilityLabel="Oda ayarlarını düzenle"
+              onPress={() => { sound.playSound('tap'); setRoomSettingsOpen(true); }}
+            >
+              <Text style={[styles.specChipText, styles.settingsChipText]}>Oda Ayarları</Text>
+            </TouchableOpacity>
+          ) : null}
         </View>
 
         {/* 3. OYUNCU LİSTESİ */}
@@ -987,7 +1006,7 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
                 <View style={styles.waitingContainer}>
                   <Text style={styles.waitingNoticeTitle}>Diğer oyuncular bekleniyor...</Text>
                   <Text style={styles.waitingSubNotice}>
-                    Oyunu başlatabilmek için en az 2 oyuncu olmalıdır.
+                    Oyunu başlatabilmek için en az {minPlayers} oyuncu olmalıdır.
                   </Text>
                   <View style={styles.disabledStartBtn}>
                     <Text style={styles.disabledStartBtnText}>Oyunu Başlat</Text>
@@ -1031,6 +1050,139 @@ export const LobbyScreen: React.FC<LobbyScreenProps> = ({
           )}
         </View>
       </ScrollView>
+
+      {/* ODA AYARLARI (yalnızca kurucu; sunucu tarafında da yetki doğrulanır) */}
+      <Modal visible={roomSettingsOpen} transparent animationType="fade" onRequestClose={() => setRoomSettingsOpen(false)}>
+        <View style={styles.friendModalOverlay}>
+          <View style={styles.settingsModalShell}>
+            <View accessibilityViewIsModal style={styles.settingsModalCard}>
+              <View style={styles.settingsModalHeader}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.friendModalTitle}>Oda Ayarları</Text>
+                  <Text style={styles.friendModalSub}>Değişiklikler lobideki herkese anında yansır.</Text>
+                </View>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel="Oda ayarlarını kapat"
+                  onPress={() => setRoomSettingsOpen(false)}
+                  style={styles.friendModalCloseBtn}
+                >
+                  <Text style={styles.friendModalCloseText}>✕</Text>
+                </TouchableOpacity>
+              </View>
+
+              <ScrollView style={styles.settingsScroll} showsVerticalScrollIndicator={false}>
+                <Text style={styles.settingsSectionLabel}>SORU SAYISI</Text>
+                <View style={styles.settingsStepper}>
+                  <TouchableOpacity style={styles.settingsStepBtn} accessibilityLabel="Soru sayısını azalt"
+                    onPress={() => updateSettings({ totalRounds: Math.max(1, (room.totalRounds || 7) - 1) })}>
+                    <Text style={styles.settingsStepText}>−</Text>
+                  </TouchableOpacity>
+                  <Text style={styles.settingsStepValue}>{room.totalRounds || 7}</Text>
+                  <TouchableOpacity style={styles.settingsStepBtn} accessibilityLabel="Soru sayısını artır"
+                    onPress={() => updateSettings({ totalRounds: Math.min(40, (room.totalRounds || 7) + 1) })}>
+                    <Text style={styles.settingsStepText}>+</Text>
+                  </TouchableOpacity>
+                </View>
+
+                <Text style={styles.settingsSectionLabel}>SORU SÜRESİ</Text>
+                <View style={styles.settingsOptionRow}>
+                  {[10, 15, 20, 30, 45, 60].map(sec => (
+                    <TouchableOpacity key={sec} style={[styles.settingsOption, room.questionTimeSec === sec && styles.settingsOptionActive]}
+                      onPress={() => updateSettings({ questionTimeSec: sec })}>
+                      <Text style={[styles.settingsOptionText, room.questionTimeSec === sec && styles.settingsOptionTextActive]}>{sec} sn</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+
+                <Text style={styles.settingsSectionLabel}>MAKSİMUM OYUNCU</Text>
+                <View style={styles.settingsOptionRow}>
+                  {[2, 3, 4, 5, 6, 7, 8].map(count => (
+                    <TouchableOpacity key={count} style={[styles.settingsOption, room.maxPlayers === count && styles.settingsOptionActive]}
+                      onPress={() => updateSettings({ maxPlayers: count, minPlayers: Math.min(room.minPlayers ?? 2, count) })}>
+                      <Text style={[styles.settingsOptionText, room.maxPlayers === count && styles.settingsOptionTextActive]}>{count}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+
+                <Text style={styles.settingsSectionLabel}>EN AZ OYUNCU</Text>
+                <View style={styles.settingsOptionRow}>
+                  {Array.from({ length: Math.max(1, (room.maxPlayers || 4) - 1) }, (_, i) => i + 2).map(count => (
+                    <TouchableOpacity key={count} style={[styles.settingsOption, (room.minPlayers ?? 2) === count && styles.settingsOptionActive]}
+                      onPress={() => updateSettings({ minPlayers: count })}>
+                      <Text style={[styles.settingsOptionText, (room.minPlayers ?? 2) === count && styles.settingsOptionTextActive]}>{count}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+
+                <Text style={styles.settingsSectionLabel}>OTOMATİK BAŞLATMA</Text>
+                <View style={styles.settingsOptionRow}>
+                  {[0, 10, 20, 30].map(sec => (
+                    <TouchableOpacity key={sec} style={[styles.settingsOption, (room.autoStartSec ?? 0) === sec && styles.settingsOptionActive]}
+                      onPress={() => updateSettings({ autoStartSec: sec })}>
+                      <Text style={[styles.settingsOptionText, (room.autoStartSec ?? 0) === sec && styles.settingsOptionTextActive]}>
+                        {sec === 0 ? 'Kapalı' : `${sec} sn`}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+
+                {[
+                  { key: 'readyRequired' as const, label: 'Herkes hazır olsun', value: room.readyRequired === true },
+                  { key: 'streakBonus' as const, label: 'Seri bonusu', value: room.streakBonus !== false },
+                  { key: 'lastRoundDouble' as const, label: 'Son tur çift puan', value: room.lastRoundDouble === true },
+                  { key: 'noRepeatQuestions' as const, label: 'Sorular tekrar etmesin', value: room.noRepeatQuestions !== false },
+                ].map(item => (
+                  <View key={item.key} style={styles.settingsSwitchRow}>
+                    <Text style={styles.settingsSwitchLabel}>{item.label}</Text>
+                    <Switch
+                      value={item.value}
+                      onValueChange={value => updateSettings({ [item.key]: value } as Partial<GameRoom>)}
+                      trackColor={{ false: 'rgba(255,255,255,0.2)', true: '#FFC43D' }}
+                      thumbColor={item.value ? '#12052C' : '#D9CDF5'}
+                      accessibilityLabel={item.label}
+                    />
+                  </View>
+                ))}
+
+                <Text style={styles.settingsSectionLabel}>YANLIŞ CEVAP CEZASI</Text>
+                <View style={styles.settingsStepper}>
+                  <TouchableOpacity style={styles.settingsStepBtn} accessibilityLabel="Ceza puanını azalt"
+                    onPress={() => {
+                      const next = Math.max(0, (room.wrongPenaltyPoints ?? 50) - 10);
+                      updateSettings({ wrongPenaltyPoints: next, penaltyForWrong: next > 0 });
+                    }}>
+                    <Text style={styles.settingsStepText}>−</Text>
+                  </TouchableOpacity>
+                  <Text style={styles.settingsStepValue}>{room.wrongPenaltyPoints ?? 50}</Text>
+                  <TouchableOpacity style={styles.settingsStepBtn} accessibilityLabel="Ceza puanını artır"
+                    onPress={() => {
+                      const next = Math.min(100, (room.wrongPenaltyPoints ?? 50) + 10);
+                      updateSettings({ wrongPenaltyPoints: next, penaltyForWrong: next > 0 });
+                    }}>
+                    <Text style={styles.settingsStepText}>+</Text>
+                  </TouchableOpacity>
+                </View>
+
+                <Text style={styles.settingsSectionLabel}>EŞİTLİK KURALI</Text>
+                <View style={styles.settingsOptionRow}>
+                  {([
+                    { id: 'response_time' as const, label: 'Hızlı cevap' },
+                    { id: 'correct_answers' as const, label: 'Çok doğru' },
+                  ]).map(option => (
+                    <TouchableOpacity key={option.id} style={[styles.settingsOption, (room.tieBreaker ?? 'response_time') === option.id && styles.settingsOptionActive]}
+                      onPress={() => updateSettings({ tieBreaker: option.id })}>
+                      <Text style={[styles.settingsOptionText, (room.tieBreaker ?? 'response_time') === option.id && styles.settingsOptionTextActive]}>{option.label}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+
+                <Text style={styles.settingsFootnote}>Oyun başladıktan sonra kurallar kilitlenir. Değişiklikler yalnızca lobide yapılabilir.</Text>
+              </ScrollView>
+            </View>
+          </View>
+        </View>
+      </Modal>
 
       {/* OYUN İÇİ ARKADAŞ DAVETİ MODALI */}
       <Modal
@@ -1304,6 +1456,13 @@ const styles = StyleSheet.create({
     color: '#D9CDF5',
     fontSize: 12,
     fontFamily: THEME.fonts.bold,
+  },
+  settingsChip: {
+    borderColor: 'rgba(255,196,61,0.65)',
+    backgroundColor: 'rgba(93,63,15,0.55)',
+  },
+  settingsChipText: {
+    color: '#FFD98A',
   },
 
   // 3. Oyuncu Listesi
@@ -1975,5 +2134,117 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: THEME.fonts.medium,
     color: '#FFFFFF',
+  },
+
+  settingsModalShell: {
+    width: '100%',
+    maxWidth: 460,
+    maxHeight: '86%',
+    borderRadius: THEME.radius.xl,
+    backgroundColor: '#160B37',
+    elevation: 14,
+  },
+  settingsModalCard: {
+    maxHeight: '100%',
+    borderRadius: THEME.radius.xl,
+    borderWidth: 1,
+    borderColor: '#6551A4',
+    backgroundColor: '#160B37',
+    padding: 16,
+  },
+  settingsModalHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+    paddingBottom: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#6954A5',
+  },
+  settingsScroll: {
+    marginTop: 8,
+  },
+  settingsSectionLabel: {
+    color: '#A796C8',
+    fontSize: 10,
+    letterSpacing: 1.2,
+    fontFamily: THEME.fonts.extraBold,
+    marginTop: 14,
+    marginBottom: 8,
+  },
+  settingsOptionRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  settingsOption: {
+    minHeight: 36,
+    minWidth: 44,
+    paddingHorizontal: 10,
+    borderRadius: THEME.radius.md,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.16)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  settingsOptionActive: {
+    borderColor: '#FFC43D',
+    backgroundColor: 'rgba(255,196,61,0.14)',
+  },
+  settingsOptionText: {
+    color: '#CFC0E6',
+    fontSize: 12,
+    fontFamily: THEME.fonts.bold,
+  },
+  settingsOptionTextActive: {
+    color: '#FFD98A',
+  },
+  settingsSwitchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    minHeight: 48,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: 'rgba(255,255,255,0.09)',
+  },
+  settingsSwitchLabel: {
+    color: '#F1E9FF',
+    fontSize: 13,
+    fontFamily: THEME.fonts.bold,
+    flex: 1,
+  },
+  settingsStepper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  settingsStepBtn: {
+    width: 40,
+    height: 38,
+    borderRadius: THEME.radius.md,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  settingsStepText: {
+    color: '#F1E9FF',
+    fontSize: 20,
+    fontFamily: THEME.fonts.bold,
+  },
+  settingsStepValue: {
+    color: '#FFD98A',
+    fontSize: 17,
+    fontFamily: THEME.fonts.extraBold,
+    minWidth: 42,
+    textAlign: 'center',
+  },
+  settingsFootnote: {
+    color: '#9182AE',
+    fontSize: 11,
+    lineHeight: 17,
+    fontFamily: THEME.fonts.medium,
+    marginTop: 16,
+    marginBottom: 8,
   },
 });

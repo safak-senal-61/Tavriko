@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { GameModuleProps } from '../../types';
+import { numberSetting } from '../../miniGameSettings';
 import { GUESS_QUESTIONS } from './questions';
 import { closenessScore, formatNumber, MAX_PLAYERS, parseGuess, pickQuestions, roundWinners } from './logic';
 
@@ -12,11 +13,12 @@ const ROUNDS = 6;
 
 type Phase = 'setup' | 'ask' | 'reveal' | 'over';
 
-const ClosestGuessGame: React.FC<GameModuleProps> = ({ onExit, reportResult, haptics, player }) => {
+const ClosestGuessGame: React.FC<GameModuleProps> = ({ onExit, reportResult, haptics, player, settings }) => {
   const insets = useSafeAreaInsets();
+  const roundCount = numberSetting(settings, 'rounds', ROUNDS);
   const [phase, setPhase] = useState<Phase>('setup');
   const [names, setNames] = useState<string[]>([player.displayName || 'Oyuncu']);
-  const [questions, setQuestions] = useState(() => pickQuestions(GUESS_QUESTIONS, ROUNDS));
+  const [questions, setQuestions] = useState(() => pickQuestions(GUESS_QUESTIONS, roundCount));
   const [round, setRound] = useState(0);
   const [turn, setTurn] = useState(0);
   const [guesses, setGuesses] = useState<number[]>([]);
@@ -33,7 +35,7 @@ const ClosestGuessGame: React.FC<GameModuleProps> = ({ onExit, reportResult, hap
     setNames(clean);
     setWins(clean.map(() => 0));
     setCloseness(clean.map(() => 0));
-    setQuestions(pickQuestions(GUESS_QUESTIONS, ROUNDS));
+    setQuestions(pickQuestions(GUESS_QUESTIONS, roundCount));
     setRound(0); setTurn(0); setGuesses([]); setInput(''); setError('');
     reported.current = false;
     setPhase('ask');

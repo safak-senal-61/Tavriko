@@ -16,7 +16,7 @@ exports.WRONG_ANSWER_PENALTY = 0;
  * Clean, logical scale: 100 base + 0..50 speed bonus + up to +50 streak bonus per correct answer.
  */
 function calculateScore(input) {
-    const { isCorrect, timeRemainingMs, totalTimeMs, currentStreak } = input;
+    const { isCorrect, timeRemainingMs, totalTimeMs, currentStreak, streakBonusEnabled = true } = input;
     if (!isCorrect) {
         return {
             pointsAwarded: 0,
@@ -31,7 +31,7 @@ function calculateScore(input) {
     // Streak bonus: +10 for each streak level after 1, up to max +50
     const nextStreak = currentStreak + 1;
     let streakBonus = 0;
-    if (nextStreak > 1) {
+    if (streakBonusEnabled && nextStreak > 1) {
         streakBonus = Math.min(50, (nextStreak - 1) * 10);
     }
     const pointsAwarded = exports.BASE_POINTS + speedBonus + streakBonus;
@@ -47,12 +47,15 @@ function calculateScore(input) {
  * High score first.
  * If tied, fastest average response time wins.
  */
-function calculateRankings(players) {
+function calculateRankings(players, tieBreaker = 'response_time') {
     return [...players].sort((a, b) => {
         if (b.score !== a.score) {
             return b.score - a.score;
         }
-        // Tie breaker: lower average response time wins
+        if (tieBreaker === 'correct_answers' && b.correctCount !== a.correctCount) {
+            return b.correctCount - a.correctCount;
+        }
+        // Son eşitlik kuralı: daha hızlı ortalama yanıt önde.
         return a.avgResponseTimeMs - b.avgResponseTimeMs;
     });
 }
@@ -75,16 +78,21 @@ function applyPlayerRoundAnswer(room, playerId, selectedOptionId, elapsedMs, mod
         totalTimeMs,
         currentStreak: player.currentStreak,
         penaltyForWrong: room.penaltyForWrong,
+        streakBonusEnabled: room.streakBonus !== false,
     });
     if (!isCorrect && modifier === 'streak_guard')
         scoreResult.streak = player.currentStreak;
-    if (!isCorrect && room.mode === 'friends_private' && room.penaltyForWrong && !rules?.shield) {
-        scoreResult.pointsAwarded = -Math.min(50, Math.max(0, player.score));
+    const wrongPenalty = Math.max(0, room.wrongPenaltyPoints ?? 50);
+    if (!isCorrect && room.mode === 'friends_private' && room.penaltyForWrong && wrongPenalty > 0 && !rules?.shield) {
+        scoreResult.pointsAwarded = -Math.min(wrongPenalty, Math.max(0, player.score));
     }
     if (isCorrect && modifier === 'double')
         scoreResult.pointsAwarded *= 2;
     if (isCorrect && modifier === 'lightning' && elapsedMs <= jokers_1.LIGHTNING_WINDOW_MS) {
         scoreResult.pointsAwarded = Math.round(scoreResult.pointsAwarded * 1.5);
+    }
+    if (isCorrect && room.lastRoundDouble && room.currentRound === room.totalRounds) {
+        scoreResult.pointsAwarded *= 2;
     }
     player.hasAnsweredCurrentRound = true;
     if (question.options?.some(option => option.id === selectedOptionId))
@@ -119,7 +127,7 @@ function buildRoomLeaderboard(room) {
             ? Math.round(p.totalResponseTimeMs / (p.correctAnswersCount || 1))
             : 999999,
         correctCount: p.correctAnswersCount,
-    })));
+    })), room.tieBreaker);
     return sorted.map((res, index) => {
         const p = room.players[res.playerId];
         return {

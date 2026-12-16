@@ -9,7 +9,11 @@ exports.SOCKET_EVENTS = {
     TOGGLE_READY: 'room:toggle_ready',
     START_GAME: 'room:start_game',
     KICK_PLAYER: 'room:kick_player',
+    /** Oda sahibi bir oyuncunun lobi sohbetini susturur/açar. */
+    MUTE_PLAYER: 'room:mute_player',
     UPDATE_ROOM_SETTINGS: 'room:update_settings',
+    /** Oyun bittikten sonra aynı oda ve aynı ayarlarla yeni oturum başlatır (yalnızca oda sahibi). */
+    REPLAY_GAME: 'room:replay',
     // Matchmaking
     FIND_MATCH: 'matchmaking:find',
     CANCEL_MATCH: 'matchmaking:cancel',

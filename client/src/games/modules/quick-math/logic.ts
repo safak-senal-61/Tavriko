@@ -56,11 +56,11 @@ export function makeQuestion(level: number, rng: Rng = Math.random): MathQuestio
   return { text, answer, options: makeOptions(answer, rng) };
 }
 
-export function levelForCorrect(correct: number): number {
-  return 1 + Math.floor(correct / 4);
+export function levelForCorrect(correct: number, startingLevel = 1): number {
+  return Math.max(1, Math.trunc(startingLevel)) + Math.floor(correct / 4);
 }
 
 /** Doğru cevap 10 puan; seri başına +2 (en fazla +10). */
-export function pointsFor(streak: number): number {
-  return 10 + Math.min(10, Math.max(0, streak) * 2);
+export function pointsFor(streak: number, streakBonus = true): number {
+  return 10 + (streakBonus ? Math.min(10, Math.max(0, streak) * 2) : 0);
 }

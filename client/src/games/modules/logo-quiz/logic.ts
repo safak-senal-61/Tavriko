@@ -41,7 +41,8 @@ export function buildRounds(all: LogoEntry[], count = ROUNDS, rng: Rng = Math.ra
 }
 
 /** Doğru: 10 puan + kalan süreye göre en çok 10 puan bonus. */
-export function roundScore(correct: boolean, secondsLeft: number): number {
+export function roundScore(correct: boolean, secondsLeft: number, maxSeconds = ROUND_SECONDS, speedBonus = true): number {
   if (!correct) return 0;
-  return 10 + Math.max(0, Math.min(ROUND_SECONDS, Math.ceil(secondsLeft)));
+  if (!speedBonus) return 10;
+  return 10 + Math.max(0, Math.min(maxSeconds, Math.ceil(secondsLeft)));
 }

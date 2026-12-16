@@ -29,6 +29,6 @@ export function makeQuestion(rng: Rng = Math.random, congruentChance = 0.2): Cla
   return { word, ink, congruent: false };
 }
 
-export function pointsFor(streak: number): number {
-  return 10 + Math.min(10, Math.max(0, streak) * 2);
+export function pointsFor(streak: number, streakBonus = true): number {
+  return 10 + (streakBonus ? Math.min(10, Math.max(0, streak) * 2) : 0);
 }
